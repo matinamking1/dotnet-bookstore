@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/Shop/">
+    <Project Path="Shop/Shop.Application/Shop.Application.csproj" />
+    <Project Path="Shop/Shop.Domain/Shop.Domain.csproj" />
+    <Project Path="Shop/Shop.Infrastructure/Shop.Infrastructure.csproj" />
+    <Project Path="Shop/Shop.Presentation.Facade/Shop.Presentation.Facade.csproj" />
+    <Project Path="Shop/Shop.Query/Shop.Query.csproj" />
+  </Folder>
+</Solution>
