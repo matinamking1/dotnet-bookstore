@@ -18,7 +18,7 @@ namespace Shop.Domain.RoleAgg
         }
 
         private List<RolePermission> _rolePermission = new();
-        public IReadOnlyCollection<RolePermission> RolePermissions => _rolePermission;
+        public IReadOnlyList<RolePermission> RolePermissions => _rolePermission;
 
         private Role()
         {

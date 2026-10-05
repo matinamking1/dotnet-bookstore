@@ -11,7 +11,7 @@ namespace Shop.Domain.OrderAgg
         public OrderStatus Status { get; private set; }
         public long UserGeneralInformationId { get; private set; }
         private readonly List<OrderItem> _orderItems = new();
-        public IReadOnlyCollection<OrderItem> OrderItems => _orderItems;
+        public IReadOnlyList<OrderItem> OrderItems => _orderItems;
         public Discount? Discount { get; private set; }
         public ShippingMethod? ShippingMethod { get; private set; }
 

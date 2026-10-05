@@ -18,9 +18,9 @@ namespace Shop.Domain.UserAgg
         private readonly List<Wallet> _wallets = new();
         private readonly List<UserGeneralInformation> _addresses = new();
 
-        public IReadOnlyCollection<UserRole> Roles => _roles;
-        public IReadOnlyCollection<Wallet> Wallets => _wallets;
-        public IReadOnlyCollection<UserGeneralInformation> Addresses => _addresses;
+        public IReadOnlyList<UserRole> Roles => _roles;
+        public IReadOnlyList<Wallet> Wallets => _wallets;
+        public IReadOnlyList<UserGeneralInformation> Addresses => _addresses;
 
 
         public User(string name, string family, string phoneNumber, string email, string password, Gender gender,

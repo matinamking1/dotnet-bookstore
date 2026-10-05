@@ -37,8 +37,12 @@ namespace Shop.Domain.SellerAgg
 
         public SellerStatus SellerStatus { get; private set; }
         private readonly List<SellerInventory> _sellerInventory = new();
-        public IReadOnlyCollection<SellerInventory> SellerInventories => _sellerInventory;
+        public IReadOnlyList<SellerInventory> SellerInventories => _sellerInventory;
         public DateTime UpdatedAt { get; private set; }
+
+        private Seller()
+        {
+        }
 
         public Seller(string nationalCode, long userId, string shopName)
         {
@@ -47,10 +51,9 @@ namespace Shop.Domain.SellerAgg
             ShopName = shopName;
         }
 
-        public void Edit(string nationalCode, long userId, string shopName)
+        public void Edit(string nationalCode, string shopName)
         {
             NationalCode = nationalCode;
-            UserId = userId;
             ShopName = shopName;
         }
 
