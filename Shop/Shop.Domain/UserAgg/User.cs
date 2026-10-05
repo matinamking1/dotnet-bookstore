@@ -93,6 +93,8 @@ namespace Shop.Domain.UserAgg
 
         public void SetRole(List<UserRole> roles)
         {
+            roles.ForEach(x => x.UserId = Id);
+
             _roles.Clear();
             _roles.AddRange(roles);
         }
