@@ -1,4 +1,4 @@
-﻿namespace Shop.Domain.UserAgg.Enums
+﻿namespace Shop.Domain.RoleAgg.Enums
 {
     public enum Permission
     {

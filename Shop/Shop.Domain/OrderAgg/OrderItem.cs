@@ -32,6 +32,7 @@ namespace Shop.Domain.OrderAgg
             {
                 if (value < 1)
                 {
+                    throw new InvalidDomainException("تعداد کالا نامعتبر است");
                 }
 
                 _count = value;

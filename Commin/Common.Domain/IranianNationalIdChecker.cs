@@ -4,7 +4,7 @@ namespace Common.Domain
 {
     public static class IranianNationalIdChecker
     {
-        public static bool IsValid(this string nationalId)
+        public static bool IsValidNationalCode(this string nationalId)
         {
             var isNumber = Regex.IsMatch(nationalId, @"^\d+$");
 

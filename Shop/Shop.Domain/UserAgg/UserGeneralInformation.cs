@@ -1,4 +1,5 @@
 ﻿using Common.Domain;
+using Common.Domain.Exceptions;
 
 namespace Shop.Domain.UserAgg
 {
@@ -11,12 +12,27 @@ namespace Shop.Domain.UserAgg
         public string PhoneNumber { get; private set; }
         public string Name { get; private set; }
         public string Family { get; private set; }
-        public string NatioalCode { get; private set; }
+        private string _nationalCode;
+
+        public string NationalCode
+        {
+            get => _nationalCode;
+            private set
+            {
+                if (!NationalCode.IsValidNationalCode())
+                {
+                    throw new InvalidDomainException("کد ملی نامعتبر است");
+                }
+
+                _nationalCode = value;
+            }
+        }
+
         public bool ActiveAddress { get; private set; }
         public bool IsDeleted { get; private set; }
 
         public UserGeneralInformation(long userId, long city, string postalCode, string postalAddres,
-            string phoneNumber, string name, string family, string natioalCode)
+            string phoneNumber, string name, string family, string nationalCode)
         {
             UserId = userId;
             CityId = city;
@@ -25,7 +41,7 @@ namespace Shop.Domain.UserAgg
             PhoneNumber = phoneNumber;
             Name = name;
             Family = family;
-            NatioalCode = natioalCode;
+            NationalCode = nationalCode;
             IsDeleted = false;
         }
 
@@ -39,7 +55,7 @@ namespace Shop.Domain.UserAgg
             PhoneNumber = phoneNumber;
             Name = name;
             Family = family;
-            NatioalCode = natioalCode;
+            NationalCode = natioalCode;
             ActiveAddress = false;
         }
 
