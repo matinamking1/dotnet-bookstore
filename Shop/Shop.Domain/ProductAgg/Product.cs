@@ -1,8 +1,8 @@
 ﻿using Common.Domain;
 using Common.Domain.Exceptions;
 using Common.Domain.Utils;
+using Common.Domain.ValueObjects;
 using Shop.Domain.ProductAgg.Services;
-using Shop.Domain.ProductAgg.ValueObjects;
 
 namespace Shop.Domain.ProductAgg
 {

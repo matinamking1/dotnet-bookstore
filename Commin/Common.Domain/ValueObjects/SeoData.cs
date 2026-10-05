@@ -1,4 +1,4 @@
-﻿namespace Shop.Domain.ProductAgg.ValueObjects
+﻿namespace Common.Domain.ValueObjects
 {
     public record SeoData
     {
