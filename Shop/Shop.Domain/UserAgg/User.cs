@@ -16,11 +16,11 @@ namespace Shop.Domain.UserAgg
 
         private readonly List<UserRole> _roles = new();
         private readonly List<Wallet> _wallets = new();
-        private readonly List<UserAddress> _addresses = new();
+        private readonly List<UserGeneralInformation> _addresses = new();
 
         public IReadOnlyCollection<UserRole> Roles => _roles;
         public IReadOnlyCollection<Wallet> Wallets => _wallets;
-        public IReadOnlyCollection<UserAddress> Addresses => _addresses;
+        public IReadOnlyCollection<UserGeneralInformation> Addresses => _addresses;
 
 
         public User(string name, string family, string phoneNumber, string email, string password, Gender gender,
@@ -64,16 +64,16 @@ namespace Shop.Domain.UserAgg
             Gender = gender;
         }
 
-        public void AddAddress(UserAddress address)
+        public void AddAddress(UserGeneralInformation generalInformation)
         {
-            address.UserId = Id;
-            _addresses.Add(address);
+            generalInformation.UserId = Id;
+            _addresses.Add(generalInformation);
         }
 
-        public void EditAddress(UserAddress address)
+        public void EditAddress(UserGeneralInformation generalInformation)
         {
-            RemoveAddress(address.Id);
-            _addresses.Add(address);
+            RemoveAddress(generalInformation.Id);
+            _addresses.Add(generalInformation);
         }
 
         public void RemoveAddress(long addressId)
@@ -88,6 +88,7 @@ namespace Shop.Domain.UserAgg
 
         public void ChargeWallet(Wallet wallet)
         {
+            wallet.UserId = Id;
             _wallets.Add(wallet);
         }
 

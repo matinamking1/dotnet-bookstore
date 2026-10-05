@@ -10,4 +10,8 @@
     <ProjectReference Include="..\..\Commin\Common.Domain\Common.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="OrderAgg\Services\" />
+  </ItemGroup>
+
 </Project>

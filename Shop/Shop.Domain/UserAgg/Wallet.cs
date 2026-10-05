@@ -6,7 +6,7 @@ namespace Shop.Domain.UserAgg
     public class Wallet : BaseEntity
     {
         public long UserId { get; internal set; }
-        public int Price { get; private set; }
+        public double Price { get; private set; }
         public string Description { get; private set; }
         public bool IsFinally { get; private set; }
         public DateTime? FinallyDate { get; private set; }
