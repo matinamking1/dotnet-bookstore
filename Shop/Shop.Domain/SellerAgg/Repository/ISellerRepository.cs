@@ -4,5 +4,6 @@ namespace Shop.Domain.SellerAgg.Repository
 {
     public interface ISellerRepository : IBaseRepository<Seller>
     {
+        public Task<InventoryResult> GetInventoryBy(long id);
     }
 }

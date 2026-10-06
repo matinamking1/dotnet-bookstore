@@ -46,9 +46,14 @@ namespace Shop.Domain.OrderAgg
 
         public void AddItem(OrderItem orderItem)
         {
-            if (_orderItems.Any(x => x.InventoryId == orderItem.InventoryId))
+            ChangeOrderGuard();
+
+            var oldOrderItem = _orderItems.FirstOrDefault(x => x.InventoryId == orderItem.InventoryId);
+
+            if (oldOrderItem != null)
             {
-                throw new InvalidDomainException("نمتوان یک محصول را دوبار اضافه کرد");
+                oldOrderItem.ChangeCount(oldOrderItem.Count + orderItem.Count);
+                return;
             }
 
             _orderItems.Add(orderItem);
@@ -56,6 +61,8 @@ namespace Shop.Domain.OrderAgg
 
         public void RemoveItem(long orderItemId)
         {
+            ChangeOrderGuard();
+
             var orderItem = CheckItem(orderItemId);
 
             _orderItems.Remove(orderItem);
@@ -63,6 +70,8 @@ namespace Shop.Domain.OrderAgg
 
         public void ChangeCountItem(long orderItemId, int count)
         {
+            ChangeOrderGuard();
+
             var orderItem = CheckItem(orderItemId);
 
             orderItem.ChangeCount(count);
@@ -79,6 +88,7 @@ namespace Shop.Domain.OrderAgg
 
         public void Checkout(long UserGeneralInformationId)
         {
+            ChangeOrderGuard();
             UserGeneralInformationId = UserGeneralInformationId;
         }
 
@@ -92,6 +102,14 @@ namespace Shop.Domain.OrderAgg
             }
 
             return orderItem;
+        }
+
+        private void ChangeOrderGuard()
+        {
+            if (Status == OrderStatus.Pending)
+            {
+                throw new InvalidDomainException();
+            }
         }
     }
 }

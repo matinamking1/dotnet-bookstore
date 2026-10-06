@@ -8,9 +8,9 @@
 
   <ItemGroup>
     <Folder Include="Cities\" />
+    <Folder Include="Orders\RemoveItem\" />
     <Folder Include="States\" />
     <Folder Include="SiteEntities\" />
-    <Folder Include="Orders\" />
     <Folder Include="Sellers\" />
     <Folder Include="Users\" />
     <Folder Include="Roles\" />
