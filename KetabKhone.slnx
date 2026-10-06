@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/Common/">
+    <Project Path="Commin/Common.Application/Common.Application.csproj" Id="7f5ad789-12a8-4a64-bdb0-41955aff3df7" />
     <Project Path="Commin/Common.Domain/Common.Domain.csproj" />
   </Folder>
   <Folder Name="/Shop/">
