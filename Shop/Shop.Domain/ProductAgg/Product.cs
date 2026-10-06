@@ -53,7 +53,7 @@ namespace Shop.Domain.ProductAgg
 
         private string? _slug;
 
-        public string Slug
+        public string? Slug
         {
             get => _slug;
             private set
@@ -139,6 +139,8 @@ namespace Shop.Domain.ProductAgg
 
         private void SlugGuardForCreate(string slug, IProductDomainService domainService)
         {
+            SlugGuard(slug);
+
             if (domainService.SlugIsExist(slug))
             {
                 throw new SlugIsDuplicateDomainException("اسلاگ تکراری است");
@@ -147,6 +149,8 @@ namespace Shop.Domain.ProductAgg
 
         private void SlugGuardForEdit(string slug, IProductDomainService domainService)
         {
+            SlugGuard(slug);
+
             if (slug != Slug)
             {
                 if (domainService.SlugIsExist(slug))
