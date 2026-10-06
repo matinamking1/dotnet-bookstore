@@ -1,0 +1,52 @@
+﻿using Common.Application;
+using Common.Application.Validation;
+using FluentValidation;
+using Shop.Domain.CommentAgg.Enums;
+using Shop.Domain.CommentAgg.Repository;
+
+namespace Shop.Application.Comments.ChangeStatus
+{
+    public record ChangeStatusCommentCommand : IBaseCommand
+    {
+        public long Id { get; set; }
+        public CommentStatus CommentStatus { get; set; }
+    }
+
+    public class ChangeStatusCommentCommandHandler : IBaseCommandHandler<ChangeStatusCommentCommand>
+    {
+        private readonly ICommentRepository _commentRepository;
+
+        public ChangeStatusCommentCommandHandler(ICommentRepository commentRepository)
+        {
+            _commentRepository = commentRepository;
+        }
+
+        public async Task<OperationResult> Handle(ChangeStatusCommentCommand request,
+            CancellationToken cancellationToken)
+        {
+            var comment = await _commentRepository.GetTracking(request.Id);
+
+            if (comment == null)
+            {
+                return OperationResult.NotFound();
+            }
+
+            comment.ChangeStatus(request.CommentStatus);
+
+            await _commentRepository.Save();
+
+            return OperationResult.Success();
+        }
+    }
+
+    public class ChangeStatusCommentCommandValidator : AbstractValidator<ChangeStatusCommentCommand>
+    {
+        public ChangeStatusCommentCommandValidator()
+        {
+            RuleFor(x => x.CommentStatus)
+                .NotEmpty()
+                .NotNull()
+                .WithMessage(ValidationMessages.required("وضعیت"));
+        }
+    }
+}
