@@ -35,9 +35,10 @@ namespace Shop.Domain.CategoryAgg
 
         public SeoData SeoData { get; private set; }
         public long? ParentId { get; private set; }
-        public List<Category> Childes { get; private set; }
+        private readonly List<Category> _childes = new();
+        private IReadOnlyList<Category> Childes => _childes;
 
-        public Category(string title, string? slug, SeoData seoData, long parentId,
+        public Category(string title, string? slug, SeoData seoData,
             ICategoryDomainService domainService)
         {
             Slug = slug;
@@ -45,10 +46,9 @@ namespace Shop.Domain.CategoryAgg
 
             Title = title;
             SeoData = seoData;
-            ParentId = parentId;
         }
 
-        public void Edit(string title, string? slug, SeoData seoData, long parentId,
+        public void Edit(string title, string? slug, SeoData seoData,
             ICategoryDomainService domainService)
         {
             Slug = slug;
@@ -56,17 +56,16 @@ namespace Shop.Domain.CategoryAgg
 
             Title = title;
             SeoData = seoData;
-            ParentId = parentId;
         }
 
-        public void AddChild(string title, string? slug, SeoData seoData, long parentId,
+        public void AddChild(string title, string? slug, SeoData seoData,
             ICategoryDomainService domainService)
         {
-            Childes.Add(new Category(title, slug, seoData, parentId, domainService))
-            {
-                ParentId = Id;
-            }
-            ;
+            _childes.Add(new Category(title, slug, seoData, domainService)
+                {
+                    ParentId = Id
+                }
+            );
         }
 
         private void SlugGuard(string slug)

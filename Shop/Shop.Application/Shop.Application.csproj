@@ -7,7 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Categories\" />
     <Folder Include="Comments\" />
     <Folder Include="Cities\" />
     <Folder Include="States\" />
@@ -17,6 +16,11 @@
     <Folder Include="Users\" />
     <Folder Include="Roles\" />
     <Folder Include="Products\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Commin\Common.Application\Common.Application.csproj" />
+    <ProjectReference Include="..\Shop.Domain\Shop.Domain.csproj" />
   </ItemGroup>
 
 </Project>
