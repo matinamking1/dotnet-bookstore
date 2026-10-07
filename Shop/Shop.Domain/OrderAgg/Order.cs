@@ -75,9 +75,24 @@ namespace Shop.Domain.OrderAgg
             var orderItem = CheckItem(orderItemId);
 
             orderItem.ChangeCount(count);
+        }
 
-            _orderItems.Remove(orderItem);
-            _orderItems.Add(orderItem);
+        public void DecreaseCountItem(long orderItemId, int count)
+        {
+            ChangeOrderGuard();
+
+            var orderItem = CheckItem(orderItemId);
+
+            orderItem.DecreaseCount(count);
+        }
+
+        public void IncreaseCountItem(long orderItemId, int count)
+        {
+            ChangeOrderGuard();
+
+            var orderItem = CheckItem(orderItemId);
+
+            orderItem.IncreaseCount(count);
         }
 
         public void ChangeStatus(OrderStatus status)

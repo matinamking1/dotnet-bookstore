@@ -54,6 +54,16 @@ namespace Shop.Domain.OrderAgg
             Count = newCount;
         }
 
+        public void IncreaseCount(int newCount)
+        {
+            Count += newCount;
+        }
+
+        public void DecreaseCount(int newCount)
+        {
+            Count -= newCount;
+        }
+
         public void SetPrice(double price)
         {
             Price = price;

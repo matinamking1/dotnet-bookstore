@@ -7,10 +7,11 @@ namespace Shop.Application.Orders.AddItem
     {
         public AddItemOrderCommandValidator()
         {
-            RuleFor(x => x.OrderItem)
+            RuleFor(x => x.Count)
                 .NotEmpty()
                 .NotNull()
-                .WithMessage(ValidationMessages.required("ایتم"));
+                .GreaterThanOrEqualTo(1)
+                .WithMessage(ValidationMessages.minLength("تعداد", 1));
         }
     }
 }
