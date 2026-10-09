@@ -1,10 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Shop.Application._Utilities
+﻿namespace Shop.Application._Utilities
 {
-    internal class Directories
+    public static class Directories
     {
+        public const string ProductImages = "wwwroot/images/products";
+        public const string ProductGalleryImages = "";
     }
 }

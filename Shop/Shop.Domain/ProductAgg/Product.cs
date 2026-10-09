@@ -88,19 +88,28 @@ namespace Shop.Domain.ProductAgg
             SeoData = seoData;
         }
 
-        public void Edit(IProductDomainService domainService, string title, string imageName, string description,
+        public void Edit(IProductDomainService domainService, string title, string description,
             long categoryId, long subCategoryId,
             long secondarySubCategoryId, string slug, SeoData seoData)
         {
             Slug = slug;
             SlugGuardForEdit(Slug, domainService);
             Title = title;
-            ImageName = imageName;
             Description = description;
             CategoryId = categoryId;
             SubCategoryId = subCategoryId;
             SecondarySubCategoryId = secondarySubCategoryId;
             SeoData = seoData;
+        }
+
+        public void SetProductImage(string imageName)
+        {
+            if (ImageName == null)
+            {
+                return;
+            }
+
+            ImageName = imageName;
         }
 
         public void AddImage(ProductImage productImage)
