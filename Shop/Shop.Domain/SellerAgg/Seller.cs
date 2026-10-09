@@ -1,6 +1,7 @@
 ﻿using Common.Domain;
 using Common.Domain.Exceptions;
 using Shop.Domain.SellerAgg.Enums;
+using Shop.Domain.SellerAgg.Services;
 
 namespace Shop.Domain.SellerAgg
 {
@@ -44,15 +45,29 @@ namespace Shop.Domain.SellerAgg
         {
         }
 
-        public Seller(string nationalCode, long userId, string shopName)
+        public Seller(string nationalCode, long userId, string shopName, ISellerDomainService sellerDomainService)
         {
             NationalCode = nationalCode;
             UserId = userId;
             ShopName = shopName;
+            SellerStatus = SellerStatus.Now;
+
+            if (sellerDomainService.CheckSellerInfo(this) == false)
+            {
+                throw new InvalidDomainException("اطلاعات نامعتبر است");
+            }
         }
 
-        public void Edit(string nationalCode, string shopName)
+        public void Edit(string nationalCode, string shopName, ISellerDomainService sellerDomainService)
         {
+            if (nationalCode != NationalCode)
+            {
+                if (sellerDomainService.NationalCodeIsExist(nationalCode))
+                {
+                    throw new InvalidDomainException("کد ملی متعلق به شخص دیگریست");
+                }
+            }
+
             NationalCode = nationalCode;
             ShopName = shopName;
         }

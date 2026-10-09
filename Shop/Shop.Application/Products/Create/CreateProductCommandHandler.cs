@@ -38,7 +38,7 @@ namespace Shop.Application.Products.Create
                 request.SeoData
             );
 
-            await _productRepository.Add(product);
+            await _productRepository.AddAsync(product);
 
             var productSpecification = new List<ProductSpecification>();
             request.ProductSpecification.ToList().ForEach(specification =>

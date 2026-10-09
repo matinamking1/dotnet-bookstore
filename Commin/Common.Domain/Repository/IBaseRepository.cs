@@ -6,7 +6,8 @@ namespace Common.Domain.Repository
     {
         public Task<T> GetAsync(long id);
         public Task<T> GetTracking(long id);
-        public Task Add(T entity);
+        public Task AddAsync(T entity);
+        public void Add(T entity);
         public Task AddRange(ICollection<T> entities);
         public void Update(T entity);
         public Task<long> Save();

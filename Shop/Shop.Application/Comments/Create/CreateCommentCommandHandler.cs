@@ -17,7 +17,7 @@ namespace Shop.Application.Comments.Create
         {
             var comment = new Comment(request.UserId, request.ProductId, request.Text);
 
-            await _commentRepository.Add(comment);
+            await _commentRepository.AddAsync(comment);
             await _commentRepository.Save();
 
             return OperationResult.Success();

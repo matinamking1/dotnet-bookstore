@@ -24,7 +24,7 @@ namespace Shop.Application.Roles.Create
 
             var role = new Role(request.Title, rolePermissions, _domainService);
 
-            await _roleRepository.Add(role);
+            await _roleRepository.AddAsync(role);
             await _roleRepository.Save();
 
             return OperationResult.Success();

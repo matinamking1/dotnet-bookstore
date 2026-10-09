@@ -21,7 +21,7 @@ namespace Shop.Application.Categories.Create
         {
             var category = new Category(request.Title, request.Slug, request.SeoData, _categoryDomainService);
 
-            await _categoryRepository.Add(category);
+            await _categoryRepository.AddAsync(category);
             await _categoryRepository.Save();
 
             return OperationResult.Success();
