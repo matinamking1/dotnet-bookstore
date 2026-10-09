@@ -5,12 +5,11 @@ namespace Shop.Domain.RoleAgg
 {
     public class RolePermission : BaseEntity
     {
-        public long RoleId;
+        public long RoleId { get; internal set; }
         public Permission Permission { get; private set; }
 
-        public RolePermission(long roleId, Permission permission)
+        public RolePermission(Permission permission)
         {
-            RoleId = roleId;
             Permission = permission;
         }
     }

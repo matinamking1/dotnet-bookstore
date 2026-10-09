@@ -118,7 +118,7 @@ namespace Shop.Domain.ProductAgg
             _productImages.Add(productImage);
         }
 
-        public void RemoveImage(long id)
+        public string RemoveImage(long id)
         {
             if (ProductImages.Count == 0)
             {
@@ -132,7 +132,11 @@ namespace Shop.Domain.ProductAgg
                 throw new InvalidDomainException("عکس وجود ندارد");
             }
 
+            var oldProductImageName = productImage.ImageName;
+
             _productImages.Remove(productImage);
+
+            return oldProductImageName;
         }
 
         public void SetSpecification(List<ProductSpecification> productSpecifications)

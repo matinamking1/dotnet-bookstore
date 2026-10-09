@@ -1,5 +1,6 @@
 ﻿using Common.Domain;
 using Common.Domain.Exceptions;
+using Shop.Domain.RoleAgg.Services;
 
 namespace Shop.Domain.RoleAgg
 {
@@ -24,14 +25,25 @@ namespace Shop.Domain.RoleAgg
         {
         }
 
-        public Role(string title)
+        public Role(string title, IRoleDomainService roleDomainService)
         {
+            if (roleDomainService.TitleIsExist(title))
+            {
+                throw new InvalidDomainException();
+            }
+
             Title = title;
         }
 
-        public Role(string title, List<RolePermission> rolePermissions)
+        public Role(string title, List<RolePermission> rolePermissions, IRoleDomainService roleDomainService)
         {
+            if (roleDomainService.TitleIsExist(title))
+            {
+                throw new InvalidDomainException();
+            }
+
             Title = title;
+            rolePermissions.ForEach(x => x.RoleId = Id);
             _rolePermission = rolePermissions;
         }
 
@@ -42,6 +54,7 @@ namespace Shop.Domain.RoleAgg
 
         public void AddPermissions(List<RolePermission> rolePermissions)
         {
+            rolePermissions.ForEach(x => x.RoleId = Id);
             _rolePermission = rolePermissions;
         }
 
@@ -52,6 +65,7 @@ namespace Shop.Domain.RoleAgg
                 throw new InvalidDomainException("این دسترسی وجود دارد");
             }
 
+            rolePermission.RoleId = Id;
             _rolePermission.Add(rolePermission);
         }
 

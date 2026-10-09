@@ -12,7 +12,6 @@
     <Folder Include="SiteEntities\" />
     <Folder Include="Sellers\" />
     <Folder Include="Users\" />
-    <Folder Include="Roles\" />
   </ItemGroup>
 
   <ItemGroup>
