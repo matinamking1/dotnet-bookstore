@@ -1,5 +1,6 @@
 ﻿using Common.Application;
 using Common.Application.FileUtil.Interfaces;
+using Shop.Application._Utilities;
 using Shop.Domain.ProductAgg;
 using Shop.Domain.ProductAgg.Repository;
 using Shop.Domain.ProductAgg.Services;
@@ -22,7 +23,9 @@ namespace Shop.Application.Products.Create
 
         public async Task<OperationResult> Handle(CreateProductCommand request, CancellationToken cancellationToken)
         {
-            var imageName = "";
+            var imageName =
+                await _localFileService.SaveFileAndGenerateName(request.ImageName, Directories.ProductImages);
+
             var product = new Product(
                 _productDomainService,
                 request.Title,
@@ -34,6 +37,20 @@ namespace Shop.Application.Products.Create
                 request.Slug,
                 request.SeoData
             );
+
+            await _productRepository.Add(product);
+
+            var productSpecification = new List<ProductSpecification>();
+            request.ProductSpecification.ToList().ForEach(specification =>
+            {
+                productSpecification.Add(new ProductSpecification(specification.Key, specification.Value));
+            });
+
+            product.SetSpecification(productSpecification);
+
+            await _productRepository.Save();
+
+            return OperationResult.Success();
         }
     }
 }
