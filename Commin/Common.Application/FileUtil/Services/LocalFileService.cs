@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace Common.Application.FileUtil.Services
 {
-    public class FileService : IFileService
+    public class LocalFileService : ILocalFileService
     {
         public void DeleteDirectory(string directoryPath)
         {

@@ -2,7 +2,7 @@
 
 namespace Common.Application.FileUtil.Interfaces
 {
-    public interface IFileService
+    public interface ILocalFileService
     {
         /// <summary>
         /// Save File With Origin FileName
