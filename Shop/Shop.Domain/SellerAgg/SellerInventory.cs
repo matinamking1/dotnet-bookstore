@@ -39,9 +39,25 @@ namespace Shop.Domain.SellerAgg
             }
         }
 
+        private int? _discountPercentage;
+
+        public int? DiscountPercentage
+        {
+            get => _discountPercentage;
+            private set
+            {
+                if (value < 1)
+                {
+                    throw new InvalidDomainException("درصد تخفیف کالا نامعتبر است");
+                }
+
+                _discountPercentage = value;
+            }
+        }
+
         public bool IsActive { get; private set; }
 
-        public SellerInventory(long sellerId, long productId, int count, double price)
+        public SellerInventory(long sellerId, long productId, int count, double price, int? discountPercentage)
         {
             SellerId = sellerId;
             ProductId = productId;
@@ -50,10 +66,8 @@ namespace Shop.Domain.SellerAgg
             IsActive = false;
         }
 
-        public void Edit(long sellerId, long productId, int count, double price)
+        public void Edit(int count, double price, int? discountPercentage)
         {
-            SellerId = sellerId;
-            ProductId = productId;
             Count = count;
             Price = price;
         }

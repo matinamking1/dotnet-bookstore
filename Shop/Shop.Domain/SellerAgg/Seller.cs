@@ -88,11 +88,16 @@ namespace Shop.Domain.SellerAgg
             _sellerInventory.Add(sellerInventory);
         }
 
-        public void EditInventory(SellerInventory sellerInventory)
+        public void EditInventory(long sellerInventoryId, int count, double price, int? discountPercentage)
         {
-            RemoveInventory(sellerInventory.Id);
+            var sellerInventory = _sellerInventory.FirstOrDefault(x => x.Id == sellerInventoryId);
 
-            _sellerInventory.Add(sellerInventory);
+            if (sellerInventory == null)
+            {
+                throw new InvalidDomainException("محصول یافت نشد");
+            }
+
+            sellerInventory.Edit(count, price, discountPercentage);
         }
 
         public void RemoveInventory(long sellerInventoryId)

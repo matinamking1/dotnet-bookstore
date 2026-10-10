@@ -2,7 +2,7 @@
 
 namespace Shop.Application.Sellers.Edit
 {
-    public class EditSellerCommand : IBaseCommand
+    public record EditSellerCommand : IBaseCommand
     {
         public long SellerId { get; set; }
         public long UserId { get; private set; }
