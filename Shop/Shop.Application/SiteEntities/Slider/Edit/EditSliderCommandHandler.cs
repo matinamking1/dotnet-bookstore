@@ -39,7 +39,7 @@ namespace Shop.Application.SiteEntities.Slider.Edit
 
             await _sliderRepository.Save();
 
-            if (oldImage != null)
+            if (string.IsNullOrWhiteSpace(oldImage))
             {
                 _localFileService.DeleteFile(Directories.SliderImages, oldImage);
             }
