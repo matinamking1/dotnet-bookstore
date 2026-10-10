@@ -8,8 +8,8 @@
 
   <ItemGroup>
     <Folder Include="Cities\" />
+    <Folder Include="SiteEntities\Slider\" />
     <Folder Include="States\" />
-    <Folder Include="SiteEntities\" />
     <Folder Include="Users\" />
   </ItemGroup>
 
