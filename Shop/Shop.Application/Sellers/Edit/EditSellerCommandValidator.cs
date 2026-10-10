@@ -17,6 +17,11 @@ namespace Shop.Application.Sellers.Edit
                 .NotEmpty()
                 .WithMessage(ValidationMessages.required("کد ملی"))
                 .ValidNationalId();
+
+            RuleFor(x => x.SellerStatus)
+                .NotEmpty()
+                .NotNull()
+                .WithMessage(ValidationMessages.required("وضعیت"));
         }
     }
 }

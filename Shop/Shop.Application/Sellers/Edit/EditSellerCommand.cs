@@ -1,4 +1,5 @@
 ﻿using Common.Application;
+using Shop.Domain.SellerAgg.Enums;
 
 namespace Shop.Application.Sellers.Edit
 {
@@ -9,13 +10,15 @@ namespace Shop.Application.Sellers.Edit
         public string ShopName { get; private set; }
 
         public string NationalCode { get; private set; }
+        public SellerStatus SellerStatus { get; private set; }
 
-        public EditSellerCommand(long sellerId, long userId, string shopName, string nationalCode)
+        public EditSellerCommand(long sellerId, long userId, string shopName, string nationalCode, SellerStatus sellerStatus)
         {
             SellerId = sellerId;
             UserId = userId;
             ShopName = shopName;
             NationalCode = nationalCode;
+            SellerStatus = sellerStatus;
         }
     }
 }

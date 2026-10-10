@@ -8,8 +8,6 @@
 
   <ItemGroup>
     <Folder Include="Cities\" />
-    <Folder Include="Sellers\ChangeStatus\" />
-    <Folder Include="Sellers\DeleteInventory\" />
     <Folder Include="States\" />
     <Folder Include="SiteEntities\" />
     <Folder Include="Users\" />

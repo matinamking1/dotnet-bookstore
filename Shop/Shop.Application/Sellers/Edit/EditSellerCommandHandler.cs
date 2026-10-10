@@ -25,6 +25,7 @@ namespace Shop.Application.Sellers.Edit
             }
 
             seller.Edit(request.NationalCode, request.ShopName, _sellerDomainService);
+            seller.ChangeStatus(request.SellerStatus);
 
             await _sellerRepository.Save();
 
