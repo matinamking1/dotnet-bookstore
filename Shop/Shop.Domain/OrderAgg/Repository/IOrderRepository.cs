@@ -4,6 +4,6 @@ namespace Shop.Domain.OrderAgg.Repository
 {
     public interface IOrderRepository : IBaseRepository<Order>
     {
-        public Task<Order> CurrentOrderBy(long userId);
+        public Task<Order?> CurrentOrderBy(long userId);
     }
 }

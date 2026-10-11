@@ -9,7 +9,7 @@ namespace Shop.Domain.OrderAgg
     {
         public long UserId { get; private set; }
         public OrderStatus Status { get; private set; }
-        public long UserGeneralInformationId { get; private set; }
+        public OrderAddress Address { get; private set; }
         private readonly List<OrderItem> _orderItems = new();
         public IReadOnlyList<OrderItem> OrderItems => _orderItems;
         public Discount? Discount { get; private set; }
@@ -101,10 +101,12 @@ namespace Shop.Domain.OrderAgg
             UpdatedAt = DateTime.Now;
         }
 
-        public void Checkout(long UserGeneralInformationId)
+        public void Checkout(OrderAddress address)
         {
             ChangeOrderGuard();
-            UserGeneralInformationId = UserGeneralInformationId;
+
+            address.OrderId = Id;
+            Address = address;
         }
 
         private OrderItem CheckItem(long orderItemId)

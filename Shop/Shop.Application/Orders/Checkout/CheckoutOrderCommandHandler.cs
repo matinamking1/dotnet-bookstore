@@ -1,4 +1,5 @@
 ﻿using Common.Application;
+using Shop.Domain.OrderAgg;
 using Shop.Domain.OrderAgg.Repository;
 
 namespace Shop.Application.Orders.Checkout
@@ -14,14 +15,17 @@ namespace Shop.Application.Orders.Checkout
 
         public async Task<OperationResult> Handle(CheckoutOrderCommand request, CancellationToken cancellationToken)
         {
-            var order = await _orderRepository.CurrentOrderBy(request.UserId);
+            var order = await _orderRepository.CurrentOrderBy(request.OrderId);
 
             if (order == null)
             {
                 return OperationResult.NotFound();
             }
 
-            order.Checkout(request.UserGeneralInformationId);
+            var orderAddress = new OrderAddress(request.CityId, request.PostalCode, request.PostalAddress,
+                request.PhoneNumber, request.Name, request.Family, request.NationalCode);
+
+            order.Checkout(orderAddress);
 
             return OperationResult.Success();
         }

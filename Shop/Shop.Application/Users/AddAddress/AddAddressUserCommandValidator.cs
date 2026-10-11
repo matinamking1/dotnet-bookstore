@@ -43,7 +43,7 @@ namespace Shop.Application.Users.AddAddress
                 .MinimumLength(2)
                 .WithMessage("تعداد کاراکتر نامعبتر است");
 
-            RuleFor(x => x.Family)
+            RuleFor(x => x.NationalCode)
                 .NotEmpty()
                 .NotNull()
                 .WithMessage(ValidationMessages.required("کد ملی"))

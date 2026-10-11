@@ -36,7 +36,7 @@ namespace Shop.Domain.CategoryAgg
         public SeoData SeoData { get; private set; }
         public long? ParentId { get; private set; }
         private readonly List<Category> _childes = new();
-        private IReadOnlyList<Category> Childes => _childes;
+        public IReadOnlyList<Category> Childes => _childes;
 
         public Category(string title, string? slug, SeoData seoData,
             ICategoryDomainService domainService)

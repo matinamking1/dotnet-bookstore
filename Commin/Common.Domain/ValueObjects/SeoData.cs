@@ -7,21 +7,21 @@
         public string MetaKeyWords { get; private set; }
         public bool IndexPage { get; private set; }
         public string Canonical { get; private set; }
-        public string Schima { get; private set; }
+        public string Schema { get; private set; }
 
         private SeoData()
         {
         }
 
         public SeoData(string metaTitle, string metaDescription, string metaKeyWords, bool indexPage, string canonical,
-            string schima)
+            string schema)
         {
             MetaTitle = metaTitle;
             MetaDescription = metaDescription;
             MetaKeyWords = metaKeyWords;
             IndexPage = indexPage;
             Canonical = canonical;
-            Schima = schima;
+            Schema = schema;
         }
 
         public static SeoData CreateEmpty()
