@@ -3,7 +3,7 @@ using Shop.Domain.UserAgg.Enums;
 
 namespace Shop.Application.Users.Edit
 {
-    public class EditUserCommand : IBaseCommand
+    public record EditUserCommand : IBaseCommand
     {
         public long UserId { get; private set; }
         public string Name { get; private set; }
