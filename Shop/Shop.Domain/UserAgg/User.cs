@@ -1,5 +1,6 @@
 ﻿using Common.Domain;
 using Common.Domain.Exceptions;
+using MediatR;
 using Shop.Domain.UserAgg.Enums;
 using Shop.Domain.UserAgg.Services;
 
@@ -121,10 +122,18 @@ namespace Shop.Domain.UserAgg
             _addresses.Add(generalInformation);
         }
 
-        public void EditAddress(UserGeneralInformation generalInformation)
+        public void EditAddress(UserGeneralInformation generalInformation, long generalInformationId)
         {
-            RemoveAddress(generalInformation.Id);
-            _addresses.Add(generalInformation);
+            var oldGeneralInformation = Addresses.FirstOrDefault(x => x.Id == generalInformationId);
+
+            if (oldGeneralInformation == null)
+            {
+                throw new InvalidDomainException("آدرس انتخاب شده اشتباه است");
+            }
+
+            oldGeneralInformation.Edit(generalInformation.CityId, generalInformation.PostalCode,
+                generalInformation.PostalAddress, generalInformation.PhoneNumber, generalInformation.Name,
+                generalInformation.Family, generalInformation.NationalCode);
         }
 
         public void RemoveAddress(long addressId)
