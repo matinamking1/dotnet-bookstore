@@ -24,9 +24,9 @@ namespace Shop.Domain.UserAgg
 
 
         public User(string name, string family, string phoneNumber, string email, string password, Gender gender,
-            IDomainUserService domainUserService)
+            IUserDomainService userDomainService)
         {
-            CheckUniquenessForCreate(phoneNumber, email, domainUserService);
+            CheckUniquenessForCreate(phoneNumber, email, userDomainService);
 
             Name = name;
             Family = family;
@@ -36,26 +36,26 @@ namespace Shop.Domain.UserAgg
             Gender = gender;
         }
 
-        private User(string email, string password, IDomainUserService domainUserService)
+        private User(string email, string password, IUserDomainService userDomainService)
         {
             EmailGuard(email);
 
-            if (domainUserService.IsEmailExist(email))
+            if (userDomainService.IsEmailExist(email))
                 throw new InvalidDomainException("ایمیل موجود است");
 
             Email = email;
             Password = password;
         }
 
-        public static User Register(string email, string password, IDomainUserService domainUserService)
+        public static User Register(string email, string password, IUserDomainService userDomainService)
         {
-            return new User(email, password, domainUserService);
+            return new User(email, password, userDomainService);
         }
 
         public void Edit(string name, string family, string phoneNumber, string email, Gender gender,
-            IDomainUserService domainUserService)
+            IUserDomainService userDomainService)
         {
-            CheckUniquenessForEdit(phoneNumber, email, domainUserService);
+            CheckUniquenessForEdit(phoneNumber, email, userDomainService);
 
             Name = name;
             Family = family;
@@ -119,20 +119,20 @@ namespace Shop.Domain.UserAgg
                 throw new InvalidDomainException("ایمیل نامعبر است");
         }
 
-        private void CheckUniquenessForCreate(string phoneNumber, string email, IDomainUserService domainUserService)
+        private void CheckUniquenessForCreate(string phoneNumber, string email, IUserDomainService userDomainService)
         {
             PhoneNumberGuard(phoneNumber);
 
             EmailGuard(email);
 
-            if (domainUserService.IsPhoneNumberExist(phoneNumber))
+            if (userDomainService.IsPhoneNumberExist(phoneNumber))
                 throw new InvalidDomainException("شماره موجود است");
 
-            if (domainUserService.IsEmailExist(email))
+            if (userDomainService.IsEmailExist(email))
                 throw new InvalidDomainException("ایمیل موجود است");
         }
 
-        private void CheckUniquenessForEdit(string phoneNumber, string email, IDomainUserService domainUserService)
+        private void CheckUniquenessForEdit(string phoneNumber, string email, IUserDomainService userDomainService)
         {
             PhoneNumberGuard(phoneNumber);
 
@@ -140,7 +140,7 @@ namespace Shop.Domain.UserAgg
 
             if (PhoneNumber != phoneNumber)
             {
-                if (domainUserService.IsPhoneNumberExist(phoneNumber))
+                if (userDomainService.IsPhoneNumberExist(phoneNumber))
                 {
                     throw new InvalidDomainException("شماره موجود است");
                 }
@@ -148,7 +148,7 @@ namespace Shop.Domain.UserAgg
 
             if (Email != email)
             {
-                if (domainUserService.IsEmailExist(email))
+                if (userDomainService.IsEmailExist(email))
                 {
                     throw new InvalidDomainException("ایمیل موجود است");
                 }
