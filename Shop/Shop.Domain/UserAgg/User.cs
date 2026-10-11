@@ -7,11 +7,56 @@ namespace Shop.Domain.UserAgg
 {
     public class User : AggregateRoot
     {
-        public string Name { get; private set; }
-        public string Family { get; private set; }
+        private string _name;
+
+        public string Name
+        {
+            get => _name;
+            private set
+            {
+                NullOrEmptyDomainException.CheckString(value, nameof(Name));
+                _name = value;
+            }
+        }
+
+        private string _family;
+
+        public string Family
+        {
+            get => _family;
+            private set
+            {
+                NullOrEmptyDomainException.CheckString(value, nameof(Family));
+                _family = value;
+            }
+        }
+
+        private string _avatarName;
+
+        public string AvatarName
+        {
+            get => _avatarName;
+            private set
+            {
+                NullOrEmptyDomainException.CheckString(value, nameof(AvatarName));
+                _avatarName = value;
+            }
+        }
+
         public string PhoneNumber { get; private set; }
         public string Email { get; private set; }
-        public string Password { get; private set; }
+        private string _password;
+
+        public string Password
+        {
+            get => _password;
+            private set
+            {
+                NullOrEmptyDomainException.CheckString(value, nameof(Password));
+                _password = value;
+            }
+        }
+
         public Gender Gender { get; private set; }
 
         private readonly List<UserRole> _roles = new();
@@ -34,6 +79,7 @@ namespace Shop.Domain.UserAgg
             Email = email;
             Password = password;
             Gender = gender;
+            AvatarName = "avatar.png";
         }
 
         private User(string email, string password, IUserDomainService userDomainService)
@@ -62,6 +108,11 @@ namespace Shop.Domain.UserAgg
             PhoneNumber = phoneNumber;
             Email = email;
             Gender = gender;
+        }
+
+        public void SetAvatar(string avatarName)
+        {
+            AvatarName = avatarName;
         }
 
         public void AddAddress(UserGeneralInformation generalInformation)

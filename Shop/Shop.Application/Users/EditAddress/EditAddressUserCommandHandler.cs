@@ -1,4 +1,5 @@
 ﻿using Common.Application;
+using Shop.Domain.UserAgg;
 using Shop.Domain.UserAgg.Repository;
 using Shop.Domain.UserAgg.Services;
 
@@ -22,14 +23,10 @@ namespace Shop.Application.Users.EditAddress
                 return OperationResult.NotFound();
             }
 
-            var userGeneralInformation = user.Addresses.FirstOrDefault(x => x.Id == request.UserGeneralInformationId);
+            var userGeneralInformation = new UserGeneralInformation(request.CityId, request.PostalCode,
+                request.PostalAddress, request.PhoneNumber, request.Name, request.Family, request.NationalCode);
 
-            if (userGeneralInformation == null)
-            {
-                return OperationResult.NotFound();
-            }
-
-            user.EditAddress(userGeneralInformation);
+            user.EditAddress(userGeneralInformation, request.UserGeneralInformationId);
 
             await _userRepository.Save();
 

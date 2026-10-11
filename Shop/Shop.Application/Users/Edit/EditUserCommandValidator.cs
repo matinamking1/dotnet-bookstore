@@ -30,6 +30,9 @@ namespace Shop.Application.Users.Edit
                 .WithMessage(ValidationMessages.required("ایمیل"))
                 .EmailAddress()
                 .WithMessage("ایمیل نامعتبر است");
+
+            RuleFor(x => x.AvatarName)
+                .JustImageFile();
         }
     }
 }
