@@ -12,12 +12,12 @@ namespace Shop.Domain.UserAgg
         public DateTime? FinallyDate { get; private set; }
         public WalletType WalletType { get; private set; }
 
-        public Wallet(int price, string description, bool isFinally, DateTime? finallyDate, WalletType walletType)
+        public Wallet(double price, string description, bool isFinally, WalletType walletType)
         {
             Price = price;
             Description = description;
             IsFinally = isFinally;
-            FinallyDate = finallyDate;
+            FinallyDate = isFinally ? DateTime.Now : null;
             WalletType = walletType;
         }
 

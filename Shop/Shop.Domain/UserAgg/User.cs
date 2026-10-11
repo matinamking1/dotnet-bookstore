@@ -1,6 +1,5 @@
 ﻿using Common.Domain;
 using Common.Domain.Exceptions;
-using MediatR;
 using Shop.Domain.UserAgg.Enums;
 using Shop.Domain.UserAgg.Services;
 
@@ -136,9 +135,9 @@ namespace Shop.Domain.UserAgg
                 generalInformation.Family, generalInformation.NationalCode);
         }
 
-        public void RemoveAddress(long addressId)
+        public void RemoveAddress(long generalInformationId)
         {
-            var oldAddress = _addresses.FirstOrDefault(x => x.Id == addressId);
+            var oldAddress = _addresses.FirstOrDefault(x => x.Id == generalInformationId);
 
             if (oldAddress == null)
                 throw new NullOrEmptyDomainException("Address Not Found");
