@@ -2,6 +2,7 @@
   <Folder Name="/Common/">
     <Project Path="Commin/Common.Application/Common.Application.csproj" Id="7f5ad789-12a8-4a64-bdb0-41955aff3df7" />
     <Project Path="Commin/Common.Domain/Common.Domain.csproj" />
+    <Project Path="Commin/Common.Query/Common.Query.csproj" Id="b933c7bd-2900-4e2f-8c19-f588a29e6935" />
   </Folder>
   <Folder Name="/Shop/">
     <Project Path="Shop/Shop.Application/Shop.Application.csproj" />
