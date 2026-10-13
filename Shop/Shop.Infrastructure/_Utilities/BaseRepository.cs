@@ -18,7 +18,6 @@ namespace Shop.Infrastructure._Utilities
         public virtual async Task<TEntity?> GetAsync(long id)
         {
             return await Context.Set<TEntity>().FirstOrDefaultAsync(t => t.Id.Equals(id));
-            ;
         }
 
         public async Task<TEntity?> GetTracking(long id)
@@ -64,7 +63,6 @@ namespace Shop.Infrastructure._Utilities
         public TEntity? Get(long id)
         {
             return Context.Set<TEntity>().FirstOrDefault(t => t.Id.Equals(id));
-            ;
         }
     }
 }

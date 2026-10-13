@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Shop.Domain.CityAgg;
+using Shop.Domain.StateAgg;
 
 namespace Shop.Infrastructure.Persistent.Ef.CityAgg
 {
@@ -8,7 +9,13 @@ namespace Shop.Infrastructure.Persistent.Ef.CityAgg
     {
         public void Configure(EntityTypeBuilder<City> builder)
         {
-            throw new NotImplementedException();
+            builder.ToTable("Cities", "address");
+
+            builder.HasKey(x => x.Id);
+
+            builder.HasOne<State>()
+                .WithMany()
+                .HasForeignKey(x => x.StateId);
         }
     }
 }

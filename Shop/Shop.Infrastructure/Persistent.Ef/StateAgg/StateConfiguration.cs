@@ -8,7 +8,13 @@ namespace Shop.Infrastructure.Persistent.Ef.StateAgg
     {
         public void Configure(EntityTypeBuilder<State> builder)
         {
-            throw new NotImplementedException();
+            builder.ToTable("States", "address");
+
+            builder.HasKey(x => x.Id);
+
+            builder.Property(x => x.Name)
+                .IsRequired()
+                .HasMaxLength(100);
         }
     }
 }
