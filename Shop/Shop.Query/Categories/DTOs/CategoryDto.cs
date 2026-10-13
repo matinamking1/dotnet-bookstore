@@ -3,7 +3,7 @@ using Common.Query;
 
 namespace Shop.Query.Categories.DTOs
 {
-    public class CategoryDto : BaseDto
+    public class CategoryDto : AbstractBaseDto
     {
         public string Title { get; set; }
         public string? Slug { get; set; }

@@ -4,7 +4,7 @@ using Shop.Query.Categories.DTOs;
 
 namespace Shop.Query.Categories
 {
-    public static class CategoryMapper
+    internal static class CategoryMapper
     {
         public static CategoryDto Map(this Category? category)
         {
@@ -20,7 +20,7 @@ namespace Shop.Query.Categories
                 Slug = category.Slug,
                 SeoData = category.SeoData,
                 ChildCategory = category.Childes.MapChildCategory(),
-                CreatedAt = category.CreatedAt.ToString(CultureInfo.InvariantCulture)
+                CreatedAt = category.CreatedAt
             };
         }
 
@@ -34,7 +34,7 @@ namespace Shop.Query.Categories
                 SeoData = category.SeoData,
                 ParentId = category.ParentId,
                 SecondaryChildCategory = category.Childes.MapSecondaryChildCategory(),
-                CreatedAt = category.CreatedAt.ToString(CultureInfo.InvariantCulture)
+                CreatedAt = category.CreatedAt
             };
         }
 
@@ -52,7 +52,7 @@ namespace Shop.Query.Categories
                     SeoData = category.SeoData,
                     ParentId = category.ParentId,
                     SecondaryChildCategory = category.Childes.MapSecondaryChildCategory(),
-                    CreatedAt = category.CreatedAt.ToString(CultureInfo.InvariantCulture)
+                    CreatedAt = category.CreatedAt
                 });
             }
 
@@ -73,7 +73,7 @@ namespace Shop.Query.Categories
                     Slug = category.Slug,
                     SeoData = category.SeoData,
                     ParentId = category.ParentId,
-                    CreatedAt = category.CreatedAt.ToString(CultureInfo.InvariantCulture)
+                    CreatedAt = category.CreatedAt
                 });
             }
 
