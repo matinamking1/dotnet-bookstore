@@ -1,0 +1,32 @@
+using Common.Application;
+using Shop.Domain.Catalog.Editions.Repository;
+using Shop.Domain.Marketplace.Listings;
+using Shop.Domain.Marketplace.Sellers.Enums;
+using Shop.Domain.Marketplace.Sellers.Repository;
+namespace Shop.Application.Marketplace.Listings.Create
+{
+    public class AddInventorySellerCommandHandler : IBaseCommandHandler<AddInventorySellerCommand>
+    {
+        private readonly ISellerRepository _sellers;
+        private readonly IListingRepository _listings;
+        private readonly IBookEditionRepository _editions;
+        public AddInventorySellerCommandHandler(ISellerRepository sellers, IListingRepository listings, IBookEditionRepository editions)
+        { _sellers = sellers; _listings = listings; _editions = editions; }
+
+        public async Task<OperationResult> Handle(AddInventorySellerCommand request, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var seller = await _sellers.GetTracking(request.SellerId);
+            if (seller == null || await _editions.GetAsync(request.BookEditionId) == null) return OperationResult.NotFound();
+            if (seller.SellerStatus != SellerStatus.Accepted) return OperationResult.Error("فروشنده تأیید نشده است");
+            var listing = new Listing(request.SellerId, request.BookEditionId, request.Count, request.Price,
+                request.DiscountPercentage, request.Condition, request.ConditionDescription, request.ActualImageName);
+            listing.Activate(seller.SellerStatus == SellerStatus.Accepted);
+            seller.ParticipateInSale();
+            await _listings.AddAsync(listing);
+            cancellationToken.ThrowIfCancellationRequested();
+            await _listings.Save();
+            return OperationResult.Success();
+        }
+    }
+}

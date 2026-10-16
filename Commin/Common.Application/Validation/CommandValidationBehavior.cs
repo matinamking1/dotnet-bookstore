@@ -1,5 +1,5 @@
-﻿using System.Text;
 using FluentValidation;
+using FluentValidation.Results;
 using MediatR;
 
 namespace Common.Application.Validation
@@ -8,35 +8,24 @@ namespace Common.Application.Validation
         where TRequest : IRequest<TResponse>
     {
         private readonly IEnumerable<IValidator<TRequest>> _validators;
-
-        public CommandValidationBehavior(IEnumerable<IValidator<TRequest>> validators)
-        {
-            _validators = validators;
-        }
+        public CommandValidationBehavior(IEnumerable<IValidator<TRequest>> validators) => _validators = validators;
 
         public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next,
             CancellationToken cancellationToken)
         {
-            var errors = _validators
-                .Select(v => v.Validate(request))
-                .SelectMany(result => result.Errors)
-                .Where(error => error != null)
-                .ToList();
-
-            if (errors.Any())
+            cancellationToken.ThrowIfCancellationRequested();
+            var errors = new List<ValidationFailure>();
+            // Scoped validators may share a context; run sequentially.
+            foreach (var validator in _validators)
             {
-                var errorBuilder = new StringBuilder();
-
-                foreach (var error in errors)
-                {
-                    errorBuilder.AppendLine(error.ErrorMessage);
-                }
-
-                throw new InvalidCommandException(errorBuilder.ToString(), null);
+                var result = await validator.ValidateAsync(request, cancellationToken);
+                errors.AddRange(result.Errors);
             }
-
-            var response = await next();
-            return response;
+            if (errors.Count > 0)
+                throw new InvalidCommandException(string.Join(Environment.NewLine, errors.Select(x => x.ErrorMessage)),
+                    null, errors.Select(x => new CommandValidationError(x.PropertyName, x.ErrorCode, x.ErrorMessage)));
+            cancellationToken.ThrowIfCancellationRequested();
+            return await next(cancellationToken);
         }
     }
 }

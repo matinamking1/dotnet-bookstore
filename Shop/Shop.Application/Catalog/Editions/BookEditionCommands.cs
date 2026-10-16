@@ -21,6 +21,7 @@ namespace Shop.Application.Catalog.Editions
 
         public async Task<OperationResult<long>> Handle(CreateBookEditionCommand request, CancellationToken cancellationToken)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var book = await _books.GetAsync(request.BookId);
             if (book == null) return OperationResult<long>.NotFound();
             if (book.Authors.Count == 0) return OperationResult<long>.Error("نویسنده کتاب مشخص نشده است");
@@ -29,12 +30,14 @@ namespace Shop.Application.Catalog.Editions
             if (edition.Isbn != null && await _editions.ExistsAsync(x => x.Isbn == edition.Isbn))
                 return OperationResult<long>.Error("شابک تکراری است");
             await _editions.AddAsync(edition);
+            cancellationToken.ThrowIfCancellationRequested();
             await _editions.Save();
             return OperationResult<long>.Success(edition.Id);
         }
 
         public async Task<OperationResult> Handle(EditBookEditionCommand request, CancellationToken cancellationToken)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var edition = await _editions.GetTracking(request.Id);
             if (edition == null) return OperationResult.NotFound();
             var isbn = BookEdition.NormalizeIsbn(request.Isbn);
@@ -42,6 +45,7 @@ namespace Shop.Application.Catalog.Editions
                 return OperationResult.Error("شابک تکراری است");
             edition.Edit(isbn, request.Publisher, request.Translator, request.Language,
                 request.PublicationYear, request.EditionNumber, request.PageCount, request.Format);
+            cancellationToken.ThrowIfCancellationRequested();
             await _editions.Save();
             return OperationResult.Success();
         }

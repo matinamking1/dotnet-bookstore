@@ -45,6 +45,17 @@ namespace Shop.Infrastructure
         public static void Init(IServiceCollection services, string connectionString, CheckoutPolicy checkoutPolicy)
         {
             services.AddSingleton(TimeProvider.System);
+            services.AddScoped<Common.Application.Files.IFileStorage>(_ => new Files.LocalFileStorage(
+                Directory.GetCurrentDirectory(), new Dictionary<string, string>
+                {
+                    ["book-covers"] = "wwwroot/images/products",
+                    ["book-gallery"] = "wwwroot/images/products/gallery",
+                    ["banners"] = "wwwroot/images/banners",
+                    ["sliders"] = "wwwroot/images/sliders",
+                    ["avatars"] = "wwwroot/images/users"
+                }));
+            services.AddSingleton<Common.Application.Files.IFileContentValidator, Files.ImageContentValidator>();
+            services.AddSingleton<Common.Application.Security.IPasswordHasher, Security.Pbkdf2PasswordHasher>();
             services.AddSingleton(checkoutPolicy);
             services.AddScoped<IBookEditionRepository, BookEditionRepository>();
             services.AddScoped<IListingRepository, ListingRepository>();

@@ -22,6 +22,7 @@ namespace Shop.Application.Customers.Wishlists
 
         public async Task<OperationResult<Guid>> Handle(AddWishlistItemCommand request, CancellationToken cancellationToken)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (await _users.GetAsync(request.UserId) == null || await _books.GetAsync(request.BookId) == null)
                 return OperationResult<Guid>.NotFound();
             if (request.BookEditionId.HasValue)
@@ -30,17 +31,23 @@ namespace Shop.Application.Customers.Wishlists
                 if (edition?.BookId != request.BookId) return OperationResult<Guid>.Error("نسخه متعلق به کتاب انتخابی نیست");
             }
             var wishlist = await _wishlists.GetByUser(request.UserId);
-            if (wishlist == null) { wishlist = new Wishlist(request.UserId); await _wishlists.AddAsync(wishlist); }
+            var isNew = wishlist == null;
+            wishlist ??= new Wishlist(request.UserId);
+            cancellationToken.ThrowIfCancellationRequested();
             var id = wishlist.Add(request.BookId, request.BookEditionId, request.MaximumPrice, request.WorstAcceptableCondition);
+            if (isNew) await _wishlists.AddAsync(wishlist);
+            cancellationToken.ThrowIfCancellationRequested();
             await _wishlists.Save();
             return OperationResult<Guid>.Success(id);
         }
 
         public async Task<OperationResult> Handle(RemoveWishlistItemCommand request, CancellationToken cancellationToken)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var wishlist = await _wishlists.GetByUser(request.UserId);
             if (wishlist == null) return OperationResult.NotFound();
             wishlist.Remove(request.ItemId);
+            cancellationToken.ThrowIfCancellationRequested();
             await _wishlists.Save();
             return OperationResult.Success();
         }

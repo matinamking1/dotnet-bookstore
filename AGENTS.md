@@ -7,7 +7,7 @@
 - تغییر و قالب‌بندی را به محدوده درخواست محدود کن. پکیج، ابزار و وابستگی تازه را بدون نیاز به پروژه اضافه نکن. اسرار و connection string واقعی را در کد، تست یا گزارش ننویس.
 
 ## ساختار معماری
-- Solution ریشه `KetabKhone.slnx` است: سه پروژه Common، پنج پروژه Shop و `Test/Test.Domain`؛ هدف همگی net10.0 است. پوشه واقعی مشترک `Commin` است.
+- Solution ریشه `KetabKhone.slnx` است: سه پروژه Common، پنج پروژه Shop و پنج پروژه تست Domain، Application، Infrastructure، Query و Presentation.Facade؛ هدف همگی net10.0 است. پوشه واقعی مشترک `Commin` است.
 - `Common.Domain`: SeedWork، BaseEntity، AggregateRoot، BaseDomainEvent، استثناها، قرارداد Repository و ابزارهای پایه. وابستگی پکیجی ندارد؛ MediatR و نگاشت persistence نباید به آن برگردند.
 - `Shop.Domain` فقط به Common.Domain ارجاع دارد. پوشه‌ها بخش‌های کسب‌وکار یک برنامه یکپارچه‌اند، نه microserviceهای مستقل:
   - `Catalog/Books`: اثر کتاب، نویسندگان، تصاویر و مشخصات تکمیلی.
@@ -17,12 +17,12 @@
   - `Sales/Orders`: سبد، snapshot خرید، پرداخت و مرسوله‌های فروشندگان.
   - `Customers/Users`، `Customers/Wallets` و `Customers/Wishlists`: پروفایل، حساب مالی مستقل و علاقه‌مندی.
   - `Identity/Roles`، `Geography`، `Content` و `Shared`: دسترسی، نشانی جغرافیایی، محتوای سایت و قواعد مشترک همان دامنه.
-- `Common.Application` → Common.Domain: قرارداد Command/Handler، OperationResult، اعتبارسنجی و ابزارهای برنامه.
+- `Common.Application` → Common.Domain: قرارداد Command/Handler، OperationResult، اعتبارسنجی و ابزارهای مستقل از تکنولوژی و portهای فایل/امنیت؛ IFormFile، MVC، decoder و الگوریتم hash در آن نیستند.
 - `Shop.Application` → Common.Application و Shop.Domain: هماهنگی use caseها؛ دسترسی مستقیم به EF/ShopContext ممنوع است.
 - `Common.Query`: قرارداد Query/Handler، DTO و فیلتر مشترک.
-- `Shop.Infrastructure` → Shop.Domain: EF Core/SQL Server، Repository، پیاده‌سازی Domain Service و DI.
+- `Shop.Infrastructure` → Shop.Domain و Common.Application: EF Core/SQL Server، Repository، پیاده‌سازی Domain Service، IFileStorage، IFileContentValidator، IPasswordHasher و ابزار پردازش تصویر و DI.
 - `Shop.Query` → Common.Query و Shop.Infrastructure: خواندن با EF و DTO. وابستگی مستقیم Query به ShopContext الگوی عمدی موجود است.
-- Facade فعلاً کتابخانه‌ای خالی است؛ میزبان Web/API و راه‌اندازی اجرایی ASP.NET Core در Solution وجود ندارد.
+- Facade کتابخانه‌ای برای adapter فایل HTTP، validation نمایشی و قالب‌بندی است؛ میزبان Web/API و راه‌اندازی اجرایی ASP.NET Core در Solution وجود ندارد.
 - `tools/DatabaseScripts` ابزار کنسولی خارج از Solution برای تولید SQL و مقایسه snapshot است؛ اتصال به دیتابیس یا اجرای migration انجام نمی‌دهد.
 - جزئیات تصمیم‌ها در `docs/DOMAIN.md` و راهنمای داده در `docs/DATABASE.md` است.
 
@@ -50,6 +50,7 @@
 - DomainEvent فعلاً قرارداد و collection دارد؛ انتشار خودکار و outbox پیاده نشده‌اند و نباید موجود فرض شوند.
 
 ## CQRS و هماهنگی use case
+- پوشه‌های Application با بخش‌های کسب‌وکار Domain هماهنگ‌اند؛ راهنمای اختصاصی در Shop/Shop.Application/AGENTS.md و جزئیات در docs/APPLICATION.md است.
 - Commandها در Application با IBaseCommand/IBaseCommandHandler و OperationResult باشند؛ Handler هماهنگی می‌کند و invariant در Domain می‌ماند.
 - ورودی‌ها با FluentValidation بررسی شوند؛ اعتبارسنجی Handler/Validator جایگزین Guard دامنه نیست. ثبت‌ها در ApplicationBootstrapper و QueryBootstrapper بررسی شوند.
 - Queryها فقط DTO بخوانند و هیچ Save، mutation یا عملیات مالی انجام ندهند. فیلتر، شمارش، ترتیب پایدار و صفحه‌بندی تا جای ممکن در SQL اجرا شوند.

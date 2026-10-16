@@ -1,0 +1,35 @@
+using Common.Application;
+using Shop.Domain.Customers.Users.Enums;
+using Shop.Domain.Customers.Users.Repository;
+using Shop.Domain.Customers.Wallets;
+
+namespace Shop.Application.Customers.Wallets.RequestDeposit
+{
+    public class ChargeWalletUserCommandHandler : IBaseCommandHandler<ChargeWalletUserCommand>
+    {
+        private readonly IWalletAccountRepository _wallets;
+        private readonly IUserRepository _users;
+        public ChargeWalletUserCommandHandler(IWalletAccountRepository wallets, IUserRepository users)
+        { _wallets = wallets; _users = users; }
+        public async Task<OperationResult> Handle(ChargeWalletUserCommand request, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (request.IsFinally || request.WalletType != WalletType.Deposit)
+                return OperationResult.Error("این فرمان فقط درخواست شارژ ثبت می‌کند؛ تأیید از سمت پرداخت انجام می‌شود");
+            if (await _users.GetAsync(request.UserId) == null) return OperationResult.NotFound();
+            var account = await _wallets.GetByUser(request.UserId);
+            var isNew = account == null;
+            if (account == null)
+            {
+                account = new WalletAccount(request.UserId);
+
+            }
+            cancellationToken.ThrowIfCancellationRequested();
+            var transactionId = account.RequestDeposit(request.Price, request.Description);
+            if (isNew) await _wallets.AddAsync(account);
+            cancellationToken.ThrowIfCancellationRequested();
+            await _wallets.Save();
+            return OperationResult.Success(transactionId.ToString());
+        }
+    }
+}

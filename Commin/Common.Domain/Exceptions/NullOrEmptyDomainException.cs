@@ -10,7 +10,7 @@
         {
         }
 
-        public static void CheckString(string value, string nameofField)
+        public static void CheckString(string? value, string nameofField)
         {
             if (string.IsNullOrWhiteSpace(value))
                 throw new NullOrEmptyDomainException($"{nameofField} Is Null Or Empty");

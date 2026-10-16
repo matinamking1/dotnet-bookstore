@@ -1,4 +1,4 @@
-﻿namespace Common.Application.Validation
+namespace Common.Application.Validation
 {
     public static class ValidationMessages
     {
@@ -8,10 +8,11 @@
         public const string MaxLength = "تعداد کاراکتر های وارد شده بیشتر از حد مجاز است";
         public const string MinLength = "تعداد کاراکتر های وارد شده کمتر از حد مجاز است";
 
-        public static string required(string field) => $"{field} اجباری است ";
-        public static string maxLength(string field, int maxLength) => $"{field} باید کمتر از {maxLength} کاراکتر باشد";
+        public static string RequiredField(string field) => $"{field} اجباری است ";
+        public static string MaximumLength(string field, int maxLength) => $"{field} باید حداکثر {maxLength} کاراکتر باشد";
 
-        public static string minLength(string field, int minLength) =>
-            $"{field} باید بیشتر از {minLength} کاراکتر باشد";
+        public static string MinimumLength(string field, int minLength) =>
+            $"{field} باید حداقل {minLength} کاراکتر باشد";
+        public static string MinimumValue(string field, int minimum) => $"{field} باید حداقل {minimum} باشد";
     }
 }

@@ -1,6 +1,7 @@
 using Common.Application;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Shop.Application
 {
@@ -14,7 +15,7 @@ namespace Shop.Application
             {
                 foreach (var contract in type.GetInterfaces().Where(x => x.IsGenericType &&
                     x.GetGenericTypeDefinition() == typeof(IValidator<>)))
-                    services.AddTransient(contract, type);
+                    services.TryAddEnumerable(ServiceDescriptor.Transient(contract, type));
             }
         }
     }

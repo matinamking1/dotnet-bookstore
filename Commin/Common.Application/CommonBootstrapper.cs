@@ -1,6 +1,7 @@
-﻿using Common.Application.Validation;
+using Common.Application.Validation;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Common.Application
 {
@@ -8,7 +9,7 @@ namespace Common.Application
     {
         public static void Init(IServiceCollection service)
         {
-            service.AddTransient(typeof(IPipelineBehavior<,>), typeof(CommandValidationBehavior<,>));
+            service.TryAddEnumerable(ServiceDescriptor.Transient(typeof(IPipelineBehavior<,>), typeof(CommandValidationBehavior<,>)));
         }
     }
 }

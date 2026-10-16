@@ -1,26 +1,23 @@
-using System.Text.RegularExpressions;
-
 namespace Common.Domain.Utils
 {
     public static class TextHelper
     {
-        public static bool IsText(this string value)
+        public static bool IsText(this string? value)
         {
-            var isNumber = Regex.IsMatch(value, @"^\d+$");
-            return !isNumber;
+            return !string.IsNullOrWhiteSpace(value) && !value.All(char.IsDigit);
         }
 
         public static string SetUnReadableEmail(this string email)
         {
-            email = email.Split("@")[0];
-            var emailLenght = email.Length;
-            email = "..." + email.Substring(0, emailLenght - 1);
-
-            return email;
+            ArgumentNullException.ThrowIfNull(email);
+            var separatorIndex = email.IndexOf('@');
+            var localPart = separatorIndex < 0 ? email : email[..separatorIndex];
+            return localPart.Length == 0 ? "..." : localPart[..1] + "...";
         }
 
         public static string ToSlug(this string url)
         {
+            ArgumentNullException.ThrowIfNull(url);
             return url.Trim().ToLowerInvariant()
                 .Replace("$", "")
                 .Replace("+", "")
@@ -44,6 +41,7 @@ namespace Common.Domain.Utils
 
         public static bool IsUniCode(this string value)
         {
+            ArgumentNullException.ThrowIfNull(value);
             return value.Any(x => x > 255);
         }
     }
