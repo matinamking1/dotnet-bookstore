@@ -71,6 +71,7 @@ namespace Test.Domain.Persistence
             services.AddSingleton<TimeProvider>(new FixedTime());
             services.AddSingleton<IOrderPaymentVerifier, TestGateway>();
             ApplicationBootstrapper.Init(services);
+            services.AddSingleton<Shop.Query.Security.IQueryIdentity>(new QueryAdministrator());
             QueryBootstrapper.Init(services);
             _provider = services.BuildServiceProvider();
             using var scope = Provider.CreateScope();
@@ -326,6 +327,12 @@ namespace Test.Domain.Persistence
             Assert.Empty(listing.Reservations);
         }
 
+        private sealed class QueryAdministrator : Shop.Query.Security.IQueryIdentity
+        {
+            public long? UserId => null;
+            public long? SellerId => null;
+            public bool IsAdministrator => true;
+        }
         private sealed class FixedTime : TimeProvider
         {
             public override DateTimeOffset GetUtcNow() => new(Now);

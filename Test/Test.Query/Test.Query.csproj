@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <ProjectReference Include="../../Shop/Shop.Query/Shop.Query.csproj" />
   </ItemGroup>
 
 </Project>

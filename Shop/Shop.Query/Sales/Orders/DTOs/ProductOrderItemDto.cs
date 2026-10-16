@@ -1,0 +1,18 @@
+using Common.Query;
+
+namespace Shop.Query.Orders.DTOs
+{
+    public class ProductOrderItemDto : AbstractDto
+    {
+        public long BookEditionId { get; set; }
+        public long SellerId { get; set; }
+        public string? Isbn { get; set; }
+        public string Publisher { get; set; } = string.Empty;
+        public string? Translator { get; set; }
+        public Shop.Domain.Marketplace.Listings.BookCondition Condition { get; set; }
+        public string ConditionDescription { get; set; } = string.Empty;
+        public string ProductTitle { get; set; } = string.Empty;
+        public string Slug { get; set; } = string.Empty;
+        public string ImageName { get; set; } = string.Empty;
+    }
+}

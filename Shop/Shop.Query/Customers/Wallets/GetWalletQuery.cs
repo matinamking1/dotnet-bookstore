@@ -1,0 +1,69 @@
+using Common.Query;
+using Common.Query.Pagination;
+using System.Data;
+using System.Data.Common;
+using Dapper;
+using Shop.Infrastructure.Persistent.Dapper;
+using Shop.Query.Security;
+
+namespace Shop.Query.Customers.Wallets
+{
+    public sealed record GetWalletQuery(long UserId, int Page = 1, int Take = 20) : IQuery<WalletDto?>;
+
+    public sealed class WalletDto
+    {
+        public long Id { get; set; }
+        public long UserId { get; set; }
+        public decimal Balance { get; set; }
+        public string Currency => "IRR";
+        public int TotalCount { get; set; }
+        public IReadOnlyList<WalletEntryDto> Entries { get; set; } = Array.Empty<WalletEntryDto>();
+    }
+
+    public sealed class WalletEntryDto
+    {
+        public Guid TransactionId { get; set; }
+        public decimal Price { get; set; }
+        public string Description { get; set; } = string.Empty;
+        public Shop.Domain.Customers.Users.Enums.WalletType WalletType { get; set; }
+        public bool IsFinally { get; set; }
+        public DateTime? FinallyDate { get; set; }
+        public string? Reference { get; set; }
+    }
+
+    public sealed class GetWalletQueryHandler : IQueryHandler<GetWalletQuery, WalletDto?>
+    {
+        private readonly DapperContext _context;
+        private readonly QueryAccess _access;
+        public GetWalletQueryHandler(DapperContext context, QueryAccess access) { _context = context; _access = access; }
+
+        public async Task<WalletDto?> Handle(GetWalletQuery request, CancellationToken cancellationToken)
+        {
+            _access.RequireUser(request.UserId);
+            var skip = PageRequest.Validate(request.Page, request.Take);
+            cancellationToken.ThrowIfCancellationRequested();
+            await using var connection = (DbConnection)_context.CreateConnection();
+            await connection.OpenAsync(cancellationToken);
+            // Keep the balance/count and entry page coherent while concurrent wallet commands commit.
+            await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+            // Two bounded result sets, no owned-graph materialization or row multiplication.
+            WalletDto? wallet;
+            using (var rows = await connection.QueryMultipleAsync(new CommandDefinition(@"
+SELECT w.[Id],w.[UserId],w.[Balance],
+       (SELECT COUNT(*) FROM [user].[WalletEntries] e WHERE e.[WalletAccountId]=w.[Id]) AS TotalCount
+FROM [user].[WalletAccounts] w WHERE w.[UserId]=@UserId;
+SELECT e.[TransactionId],e.[Price],e.[Description],e.[WalletType],e.[IsFinally],e.[FinallyDate],e.[Reference]
+FROM [user].[WalletEntries] e JOIN [user].[WalletAccounts] w ON w.[Id]=e.[WalletAccountId]
+WHERE w.[UserId]=@UserId ORDER BY e.[TransactionId] OFFSET @Skip ROWS FETCH NEXT @Take ROWS ONLY;",
+                new { request.UserId, Skip = skip, request.Take }, transaction: transaction, commandTimeout: 30, cancellationToken: cancellationToken)))
+            {
+                wallet = await rows.ReadSingleOrDefaultAsync<WalletDto>();
+                var entries = (await rows.ReadAsync<WalletEntryDto>()).AsList();
+                if (wallet != null) wallet.Entries = entries;
+            }
+            cancellationToken.ThrowIfCancellationRequested();
+            await transaction.CommitAsync(cancellationToken);
+            return wallet;
+        }
+    }
+}
