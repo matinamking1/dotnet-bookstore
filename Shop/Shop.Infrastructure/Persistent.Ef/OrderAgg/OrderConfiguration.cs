@@ -1,8 +1,9 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Shop.Domain.CityAgg;
-using Shop.Domain.OrderAgg;
-using Shop.Domain.UserAgg;
+using Shop.Domain.Customers.Users;
+using Shop.Domain.Geography.Cities;
+using Shop.Domain.Marketplace.Listings;
+using Shop.Domain.Sales.Orders;
 
 namespace Shop.Infrastructure.Persistent.Ef.OrderAgg
 {
@@ -11,87 +12,70 @@ namespace Shop.Infrastructure.Persistent.Ef.OrderAgg
         public void Configure(EntityTypeBuilder<Order> builder)
         {
             builder.ToTable("Orders", "order");
-
-            builder.HasKey(x => x.Id);
-
-            builder.HasOne<User>()
-                .WithMany()
-                .HasForeignKey(x => x.UserId)
-                .IsRequired();
-
-            builder.HasIndex(b => b.UserId);
-
-            builder.Property(x => x.Status)
-                .IsRequired();
-
-            builder.OwnsOne(x => x.Address, option =>
+            builder.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
+            builder.HasIndex(x => x.UserId).IsUnique().HasFilter("[Status] = 0");
+            builder.HasIndex(x => x.PaymentReference).IsUnique().HasFilter("[PaymentReference] IS NOT NULL");
+            builder.Property(x => x.PaymentReference).HasMaxLength(150);
+            builder.Property(x => x.Version).IsConcurrencyToken();
+            builder.HasIndex(x => new { x.Status, x.ReservationExpiresAt });
+            builder.OwnsOne(x => x.Address, address =>
             {
-                option.ToTable("OrderAddress", "order");
-
-                option.HasKey(x => x.Id);
-
-                option.HasOne<City>()
-                    .WithMany()
-                    .HasForeignKey(x => x.CityId)
-                    .OnDelete(DeleteBehavior.NoAction);
-
-                option.Property(x => x.PostalCode)
-                    .IsRequired()
-                    .HasMaxLength(40);
-
-                option.Property(x => x.PostalAddress)
-                    .IsRequired()
-                    .HasMaxLength(500);
-
-                option.Property(x => x.PhoneNumber)
-                    .IsRequired()
-                    .HasMaxLength(15);
-
-                option.Property(x => x.Name)
-                    .IsRequired()
-                    .HasMaxLength(100);
-
-                option.Property(x => x.Family)
-                    .IsRequired()
-                    .HasMaxLength(100);
-
-                option.Property(x => x.NationalCode)
-                    .IsRequired()
-                    .HasMaxLength(11);
+                address.ToTable("OrderAddresses", "order");
+                address.HasOne<City>().WithMany().HasForeignKey(x => x.CityId).OnDelete(DeleteBehavior.Restrict);
+                address.Property(x => x.PostalCode).HasMaxLength(10).IsRequired();
+                address.Property(x => x.PostalAddress).HasMaxLength(500).IsRequired();
+                address.Property(x => x.PhoneNumber).HasMaxLength(11).IsRequired();
+                address.Property(x => x.Name).HasMaxLength(50).IsRequired();
+                address.Property(x => x.Family).HasMaxLength(50).IsRequired();
+                address.Property(x => x.NationalCode).HasMaxLength(10).IsRequired();
             });
-
-            builder.OwnsMany(x => x.OrderItems, option =>
+            builder.OwnsMany(x => x.OrderItems, item =>
             {
-                option.ToTable("OrderItems", "order");
-
-                option.HasKey(x => x.Id);
-
-                option.HasIndex(b => b.InventoryId);
-
-                option.HasIndex(b => b.OrderId);
-
-                option.Ignore(x => x.TotalPrice);
+                item.ToTable("OrderItems", "order", table =>
+                    table.HasCheckConstraint("CK_OrderItems_QuantityPrice", "[Count] > 0 AND [Price] > 0"));
+                item.WithOwner().HasForeignKey(x => x.OrderId);
+                item.HasKey(x => x.Id);
+                item.Property(x => x.Id).ValueGeneratedOnAdd();
+                item.HasOne<Listing>().WithMany().HasForeignKey(x => x.ListingId).OnDelete(DeleteBehavior.Restrict);
+                item.HasIndex(x => new { x.OrderId, x.ListingId }).IsUnique();
+                item.Property(x => x.Price).HasPrecision(18, 2);
+                item.Ignore(x => x.TotalPrice);
+                item.OwnsOne(x => x.Book, snapshot =>
+                {
+                    snapshot.Property(x => x.Title).HasMaxLength(200).IsRequired();
+                    snapshot.Property(x => x.Isbn).HasMaxLength(13);
+                    snapshot.Property(x => x.Publisher).HasMaxLength(200).IsRequired();
+                    snapshot.Property(x => x.Translator).HasMaxLength(200);
+                    snapshot.Property(x => x.ShopName).HasMaxLength(200).IsRequired();
+                    snapshot.Property(x => x.Slug).HasMaxLength(200).IsRequired();
+                    snapshot.Property(x => x.ImageName).HasMaxLength(120).IsRequired();
+                    snapshot.Property(x => x.ConditionDescription).HasMaxLength(2000).IsRequired();
+                });
+                item.Navigation(x => x.Book).IsRequired();
             });
-
-            builder.OwnsOne(x => x.Discount, option =>
+            builder.OwnsMany(x => x.Shipments, shipment =>
             {
-                option.Property(x => x.DiscountTitle)
-                    .IsRequired()
-                    .HasMaxLength(100);
+                shipment.ToTable("OrderShipments", "order");
+                shipment.WithOwner().HasForeignKey("OrderId");
+                shipment.HasKey(x => x.Id);
+                shipment.Property(x => x.Id).ValueGeneratedOnAdd();
+                shipment.HasIndex("OrderId", nameof(OrderShipment.SellerId)).IsUnique();
+                shipment.Property(x => x.ShippingCost).HasPrecision(18, 2);
+                shipment.Property(x => x.TrackingCode).HasMaxLength(100);
             });
-
-            builder.OwnsOne(x => x.ShippingMethod, option =>
+            builder.OwnsOne(x => x.Discount, discount =>
             {
-                option.Property(x => x.ShipingType)
-                    .IsRequired(false)
-                    .HasMaxLength(100);
+                discount.Property(x => x.DiscountTitle).IsRequired().HasMaxLength(100);
+                discount.Property(x => x.DiscountAmount).HasPrecision(18, 2);
             });
-
+            builder.OwnsOne(x => x.ShippingMethod, shipping =>
+            {
+                shipping.Property(x => x.ShipingType).IsRequired().HasMaxLength(100);
+                shipping.Property(x => x.ShippingCost).HasPrecision(18, 2);
+            });
             builder.Ignore(x => x.TotalPrice);
-
+            builder.Ignore(x => x.Subtotal);
             builder.Ignore(x => x.ItemCount);
-
-            builder.Property(x => x.CreatedAt);
         }
     }
 }

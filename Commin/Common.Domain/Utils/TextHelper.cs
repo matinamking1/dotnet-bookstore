@@ -1,4 +1,4 @@
-﻿using System.Text.RegularExpressions;
+using System.Text.RegularExpressions;
 
 namespace Common.Domain.Utils
 {
@@ -21,7 +21,7 @@ namespace Common.Domain.Utils
 
         public static string ToSlug(this string url)
         {
-            return url.Trim().ToLower()
+            return url.Trim().ToLowerInvariant()
                 .Replace("$", "")
                 .Replace("+", "")
                 .Replace("%", "")

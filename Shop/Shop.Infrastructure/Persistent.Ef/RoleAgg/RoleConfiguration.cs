@@ -1,6 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Shop.Domain.RoleAgg;
+using Shop.Domain.Identity.Roles;
 
 namespace Shop.Infrastructure.Persistent.Ef.RoleAgg
 {
@@ -9,6 +9,7 @@ namespace Shop.Infrastructure.Persistent.Ef.RoleAgg
         public void Configure(EntityTypeBuilder<Role> builder)
         {
             builder.ToTable("Roles", "role");
+            builder.HasIndex(x => x.Title).IsUnique();
             builder.Property(b => b.Title)
                 .IsRequired()
                 .HasMaxLength(60);

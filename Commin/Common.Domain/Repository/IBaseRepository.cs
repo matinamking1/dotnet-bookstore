@@ -2,7 +2,7 @@
 
 namespace Common.Domain.Repository
 {
-    public interface IBaseRepository<T> where T : BaseEntity
+    public interface IBaseRepository<T> where T : AggregateRoot
     {
         Task<T?> GetAsync(long id);
         Task<T?> GetTracking(long id);

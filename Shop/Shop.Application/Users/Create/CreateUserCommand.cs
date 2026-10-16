@@ -1,5 +1,5 @@
-﻿using Common.Application;
-using Shop.Domain.UserAgg.Enums;
+using Common.Application;
+using Shop.Domain.Customers.Users.Enums;
 
 namespace Shop.Application.Users.Create
 {

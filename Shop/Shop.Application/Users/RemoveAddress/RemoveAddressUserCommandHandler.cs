@@ -1,5 +1,5 @@
-﻿using Common.Application;
-using Shop.Domain.UserAgg.Repository;
+using Common.Application;
+using Shop.Domain.Customers.Users.Repository;
 
 namespace Shop.Application.Users.RemoveAddress
 {

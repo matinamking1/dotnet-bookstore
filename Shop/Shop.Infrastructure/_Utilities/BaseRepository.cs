@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Shop.Infrastructure._Utilities
 {
-    public class BaseRepository<TEntity> : IBaseRepository<TEntity> where TEntity : BaseEntity
+    public class BaseRepository<TEntity> : IBaseRepository<TEntity> where TEntity : AggregateRoot
     {
         protected readonly ShopContext Context;
 
@@ -20,7 +20,7 @@ namespace Shop.Infrastructure._Utilities
             return await Context.Set<TEntity>().FirstOrDefaultAsync(t => t.Id.Equals(id));
         }
 
-        public async Task<TEntity?> GetTracking(long id)
+        public virtual async Task<TEntity?> GetTracking(long id)
         {
             return await Context.Set<TEntity>().AsTracking().FirstOrDefaultAsync(t => t.Id.Equals(id));
         }

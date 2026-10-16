@@ -1,0 +1,72 @@
+# پایگاه داده و اجرای بررسی‌ها
+
+## فایل‌ها و دامنه تغییر
+
+نگاشت‌های EF، migration اولیه، Designer، ShopContextModelSnapshot و InitialBookstore.sql در Shop/Shop.Infrastructure/Persistent.Ef قرار دارند. provider فعلی SQL Server و نسخه EF Core همان 10.0.12 است.
+
+این تغییر هیچ migrationی روی دیتابیس موجود کاربر اجرا نمی‌کند. تست یکپارچه فقط دیتابیس موقت خودش در LocalDB را می‌سازد و حذف می‌کند.
+
+جدول‌های اصلی جدید:
+- catalog.Books، BookAuthors، BookImages، BookSpecifications و BookEditions
+- seller.Sellers، Listings و StockReservations
+- order.Orders، OrderItems، OrderAddresses و OrderShipments
+- user.Users، Addresses، UserRoles، WalletAccounts، WalletEntries، Wishlists و WishlistItems
+- جدول‌های دسته‌بندی، نظر، نقش، شهر/استان و محتوای سایت
+
+قیمت‌ها decimal(18,2)، شابک نرمال‌شده یکتا و nullable، مرجع پرداخت یکتا، و یک سبد باز به‌ازای هر کاربر با index فیلترشده هستند. Version برای Rootهای رقابتی concurrency token است. روابط فروشنده/کاتالوگ و سابقه سفارش حذف آبشاری ناخواسته ندارند.
+
+## دیتابیس خالی
+
+InitialBookstore فقط برای دیتابیس خالی مناسب است. وجود جدول‌های schema قدیمی مانند product.Products، seller.Inventories یا user.Users بدون سابقه migration، با پیام روشن رد می‌شود.
+
+SQL قابل بررسی idempotent است و از __EFMigrationsHistory استفاده می‌کند. برای تولید مجدد یا بررسی هماهنگی snapshot، از ریشه مخزن:
+
+```powershell
+dotnet restore tools/DatabaseScripts/DatabaseScripts.csproj
+dotnet run --project tools/DatabaseScripts/DatabaseScripts.csproj --no-restore -- --check
+dotnet run --project tools/DatabaseScripts/DatabaseScripts.csproj --no-restore -- --output Shop/Shop.Infrastructure/Persistent.Ef/Migrations/InitialBookstore.sql
+```
+
+DatabaseScripts هیچ اتصال یا database update انجام نمی‌دهد. اجرای SQL روی یک دیتابیس منتخب، عملی جداگانه است که باید پس از بررسی و با مجوز همان محیط انجام شود.
+
+برای migration بعدی باید ابزار design-time سازگار EF Core 10 در محیط توسعه آماده باشد. ابزار موقت تولید migration در این تغییر از cache محلی استفاده کرده است؛ EF Design به وابستگی‌های برنامه اضافه نشده و نصب سراسری ابزار مفروض نیست.
+
+## دیتابیس قدیمی دارای داده
+
+از InitialBookstore برای تبدیل خودکار دیتابیس قدیمی استفاده نکنید. در نبود migration/snapshot قبلی و داده واقعی، تبدیل ایمن به Edition و Listing قابل حدس نیست.
+
+مسیر تبدیل پیشنهادی:
+1. نسخه پشتیبان و schema واقعی/تعداد رکوردها را از محیط مجاز ثبت و روی کپی داده آزمایش کنید.
+2. محصولات قبلی را با حفظ شناسه یا جدول نگاشت، به Book متصل کنید؛ نویسندگان و دسته‌بندی‌ها را تطبیق دهید.
+3. اطلاعات ناشر، مترجم، زبان، شابک و مشخصات انتشار را استخراج کنید. برای هر محصولی که چند انتشار را مخلوط کرده، Editionهای جدا بسازید؛ برای شابک ناموجود، مقدار جعلی تولید نکنید.
+4. برای هر موجودی قبلی، EditionId، فروشنده، وضعیت فیزیکی و عکس واقعی را تعیین کنید. عرضه نامعلوم را فعال نکنید.
+5. واحد مبلغ قدیمی را مشخص کنید. در صورت تأیید تومان بودن، تبدیل به ریال باید در migration داده صریح باشد. تبدیل float به decimal نیازمند سیاست گردکردن و مقایسه مجموع‌هاست.
+6. سفارش‌های قبلی را با snapshot قیمت و مشخصات تاریخی پر کنید. اگر سابقه تاریخی در داده نیست، مقدار فعلی کاتالوگ را بدون برچسب به‌عنوان تاریخ واقعی جا نزنید.
+7. سوابق Wallet را به حساب و entry تبدیل و مانده تأییدشده را با دفتر قبلی تطبیق دهید؛ وضعیت و مرجع تراکنش‌های مبهم باید تعیین تکلیف شوند.
+8. پس از پاک‌سازی موارد تکراری/نامعتبر، FKها، unique indexها و constraintها را فعال و کنترل‌های مالی/تعداد رکورد را اجرا کنید.
+9. migration انتقال داده باید جدا و بر اساس همین نگاشت واقعی نوشته شود؛ حذف جدول‌های قبلی پیش از بررسی و تأیید انتقال مجاز نیست.
+
+## Build و تست
+
+```powershell
+dotnet build KetabKhone.slnx --no-restore
+dotnet test Test/Test.Domain/Test.Domain.csproj --no-restore
+```
+
+تست‌های رفتار Domain و ساخت مدل SQL Server بدون اتصال اجرا می‌شوند. تست‌های LocalDB به‌صورت پیش‌فرض skip هستند؛ برای اجرای صریح روی SQL Server LocalDB نصب‌شده:
+
+```powershell
+$env:KETABKHONE_TEST_LOCALDB = "1"
+dotnet test Test/Test.Domain/Test.Domain.csproj --no-restore --logger "trx;LogFileName=workflow.trx"
+```
+
+این تست‌ها connection string محیط واقعی دریافت نمی‌کنند. نام دیتابیس هر تست KetabKhone_Test_<GUID> است و cleanup تنها همان نام تولیدشده را قبول می‌کند.
+
+پوشش تست‌های یکپارچه شامل اجرای migration و تطابق snapshot، اجرای Queryهای جست‌وجو/علاقه‌مندی/دسته‌بندی/نظر/سفارش، رقابت دو Context برای آخرین نسخه، rollback سفارش و رزرو، تکرار پرداخت، پرداخت تأییدنشده، مالکیت Checkout، لغو و محافظت از schema موجود است.
+
+حداقل SDK سازگار net10.0 لازم است. اگر dependencies در cache موجودند و دریافت شبکه مجاز نیست:
+```powershell
+dotnet restore KetabKhone.slnx --source "$env:USERPROFILE/.nuget/packages" -p:NuGetAudit=false
+```
+
+تست خالی UnitTest1 کاربر حفظ شده است و به‌تنهایی پوشش کسب‌وکار محسوب نمی‌شود. پکیج جدیدی به پروژه‌های برنامه و تست اضافه نشده است.

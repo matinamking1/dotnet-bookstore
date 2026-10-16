@@ -1,7 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Shop.Domain.OrderAgg;
-using Shop.Domain.OrderAgg.Enums;
-using Shop.Domain.OrderAgg.Repository;
+using Microsoft.EntityFrameworkCore;
+using Shop.Domain.Sales.Orders;
+using Shop.Domain.Sales.Orders.Enums;
+using Shop.Domain.Sales.Orders.Repository;
 using Shop.Infrastructure._Utilities;
 
 namespace Shop.Infrastructure.Persistent.Ef.OrderAgg

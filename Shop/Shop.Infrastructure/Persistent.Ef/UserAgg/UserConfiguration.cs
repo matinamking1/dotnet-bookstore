@@ -1,7 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Shop.Domain.CityAgg;
-using Shop.Domain.UserAgg;
+using Shop.Domain.Customers.Users;
+using Shop.Domain.Geography.Cities;
+using Shop.Domain.Identity.Roles;
 
 namespace Shop.Infrastructure.Persistent.Ef.UserAgg
 {
@@ -10,69 +11,37 @@ namespace Shop.Infrastructure.Persistent.Ef.UserAgg
         public void Configure(EntityTypeBuilder<User> builder)
         {
             builder.ToTable("Users", "user");
-            builder.HasIndex(b => b.PhoneNumber).IsUnique();
-            builder.HasIndex(b => b.Email).IsUnique();
-
-            builder.Property(b => b.Email)
-                .IsRequired(false)
-                .HasMaxLength(256);
-
-            builder.Property(b => b.PhoneNumber)
-                .IsRequired()
-                .HasMaxLength(11);
-
-            builder.Property(b => b.Name)
-                .IsRequired(false)
-                .HasMaxLength(80);
-
-            builder.Property(b => b.Family)
-                .IsRequired(false)
-                .HasMaxLength(80);
-
-            builder.Property(b => b.Password)
-                .IsRequired()
-                .HasMaxLength(50);
-
-            builder.OwnsMany(b => b.Addresses, option =>
+            builder.HasIndex(x => x.Email).IsUnique();
+            builder.HasIndex(x => x.PhoneNumber).IsUnique().HasFilter("[PhoneNumber] IS NOT NULL");
+            builder.Property(x => x.Email).HasMaxLength(256).IsRequired();
+            builder.Property(x => x.PhoneNumber).HasMaxLength(11).IsRequired(false);
+            builder.Property(x => x.Name).HasMaxLength(80);
+            builder.Property(x => x.Family).HasMaxLength(80);
+            builder.Property(x => x.AvatarName).HasMaxLength(120).IsRequired();
+            builder.Property(x => x.Password).HasMaxLength(512).IsRequired();
+            builder.Property(x => x.Version).IsConcurrencyToken();
+            builder.OwnsMany(x => x.Addresses, address =>
             {
-                option.HasIndex(b => b.UserId);
-                option.ToTable("Addresses", "user");
-
-                option.HasOne<City>()
-                    .WithMany()
-                    .HasForeignKey(x => x.CityId)
-                    .OnDelete(DeleteBehavior.NoAction);
-
-                option.Property(b => b.Name)
-                    .IsRequired().HasMaxLength(50);
-
-                option.Property(b => b.Family)
-                    .IsRequired().HasMaxLength(50);
-
-                option.Property(b => b.PhoneNumber)
-                    .IsRequired().HasMaxLength(12);
-
-                option.Property(b => b.NationalCode)
-                    .IsRequired().HasMaxLength(10);
-
-                option.Property(b => b.PostalCode)
-                    .IsRequired().HasMaxLength(20);
+                address.ToTable("Addresses", "user");
+                address.WithOwner().HasForeignKey(x => x.UserId);
+                address.HasKey(x => x.Id);
+                address.Property(x => x.Id).ValueGeneratedOnAdd();
+                address.HasOne<City>().WithMany().HasForeignKey(x => x.CityId).OnDelete(DeleteBehavior.Restrict);
+                address.Property(x => x.Name).HasMaxLength(50).IsRequired();
+                address.Property(x => x.Family).HasMaxLength(50).IsRequired();
+                address.Property(x => x.PhoneNumber).HasMaxLength(11).IsRequired();
+                address.Property(x => x.NationalCode).HasMaxLength(10).IsRequired();
+                address.Property(x => x.PostalCode).HasMaxLength(10).IsRequired();
+                address.Property(x => x.PostalAddress).HasMaxLength(500).IsRequired();
             });
-
-            builder.OwnsMany(b => b.Wallets, option =>
+            builder.OwnsMany(x => x.Roles, role =>
             {
-                option.ToTable("Wallets", "user");
-                option.HasIndex(b => b.UserId);
-
-                option.Property(b => b.Description)
-                    .IsRequired(false)
-                    .HasMaxLength(500);
-            });
-
-            builder.OwnsMany(b => b.Roles, option =>
-            {
-                option.ToTable("Roles", "user");
-                option.HasIndex(b => b.UserId);
+                role.ToTable("UserRoles", "user");
+                role.WithOwner().HasForeignKey(x => x.UserId);
+                role.HasKey(x => x.Id);
+                role.Property(x => x.Id).ValueGeneratedOnAdd();
+                role.HasIndex(x => new { x.UserId, x.RoleId }).IsUnique();
+                role.HasOne<Role>().WithMany().HasForeignKey(x => x.RoleId).OnDelete(DeleteBehavior.Restrict);
             });
         }
     }

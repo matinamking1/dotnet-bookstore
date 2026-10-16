@@ -1,7 +1,7 @@
-﻿using Common.Application;
-using Shop.Domain.RoleAgg;
-using Shop.Domain.RoleAgg.Repository;
-using Shop.Domain.RoleAgg.Services;
+using Common.Application;
+using Shop.Domain.Identity.Roles;
+using Shop.Domain.Identity.Roles.Repository;
+using Shop.Domain.Identity.Roles.Services;
 
 namespace Shop.Application.Roles.Create
 {

@@ -1,6 +1,6 @@
-﻿using Common.Application;
-using Shop.Domain.SellerAgg.Repository;
-using Shop.Domain.SellerAgg.Services;
+using Common.Application;
+using Shop.Domain.Marketplace.Sellers.Repository;
+using Shop.Domain.Marketplace.Sellers.Services;
 
 namespace Shop.Application.Sellers.Edit
 {

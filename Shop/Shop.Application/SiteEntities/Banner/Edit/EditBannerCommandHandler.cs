@@ -1,7 +1,7 @@
-﻿using Common.Application;
+using Common.Application;
 using Common.Application.FileUtil.Interfaces;
 using Shop.Application._Utilities;
-using Shop.Domain.SiteEntity.Repository;
+using Shop.Domain.Content.Repository;
 
 namespace Shop.Application.SiteEntities.Banner.Edit
 {

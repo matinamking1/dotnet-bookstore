@@ -1,21 +1,21 @@
-﻿using Common.Application;
+using Common.Application;
 using Common.Application.FileUtil.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Shop.Application._Utilities;
-using Shop.Domain.ProductAgg;
-using Shop.Domain.ProductAgg.Repository;
-using Shop.Domain.ProductAgg.Services;
+using Shop.Domain.Catalog.Books;
+using Shop.Domain.Catalog.Books.Repository;
+using Shop.Domain.Catalog.Books.Services;
 
 namespace Shop.Application.Products.Edit
 {
     public class EditProductCommandHandler : IBaseCommandHandler<EditProductCommand>
     {
-        private readonly IProductRepository _productRepository;
-        private readonly IProductDomainService _productDomainService;
+        private readonly IBookRepository _productRepository;
+        private readonly IBookDomainService _productDomainService;
         private readonly ILocalFileService _localFileService;
 
-        public EditProductCommandHandler(IProductRepository productRepository,
-            IProductDomainService productDomainService, ILocalFileService localFileService)
+        public EditProductCommandHandler(IBookRepository productRepository,
+            IBookDomainService productDomainService, ILocalFileService localFileService)
         {
             _productRepository = productRepository;
             _productDomainService = productDomainService;
@@ -24,7 +24,7 @@ namespace Shop.Application.Products.Edit
 
         public async Task<OperationResult> Handle(EditProductCommand request, CancellationToken cancellationToken)
         {
-            var product = await _productRepository.GetTracking(request.ProductId);
+            var product = await _productRepository.GetTracking(request.BookId);
 
             if (product == null)
             {
@@ -47,19 +47,20 @@ namespace Shop.Application.Products.Edit
             if (request.ImageName != null)
             {
                 var imageName = await _localFileService.SaveFileAndGenerateName(request.ImageName,
-                    Directories.ProductImages);
+                    Directories.BookImages);
 
-                product.SetProductImage(imageName);
+                product.SetBookImage(imageName);
             }
 
-            var productSpecification = new List<ProductSpecification>();
+            var productSpecification = new List<BookSpecification>();
 
-            request.ProductSpecification.ToList().ForEach(specification =>
+            request.BookSpecification.ToList().ForEach(specification =>
             {
-                productSpecification.Add(new ProductSpecification(specification.Key, specification.Value));
+                productSpecification.Add(new BookSpecification(specification.Key, specification.Value));
             });
 
             product.SetSpecification(productSpecification);
+            product.SetAuthors(request.Authors);
 
             await _productRepository.Save();
 
@@ -68,11 +69,11 @@ namespace Shop.Application.Products.Edit
             return OperationResult.Success();
         }
 
-        private void RemoveOldImage(IFormFile formFile, string oldImageName)
+        private void RemoveOldImage(IFormFile? formFile, string oldImageName)
         {
             if (formFile != null)
             {
-                _localFileService.DeleteFile(Directories.ProductImages, oldImageName);
+                _localFileService.DeleteFile(Directories.BookImages, oldImageName);
             }
         }
     }

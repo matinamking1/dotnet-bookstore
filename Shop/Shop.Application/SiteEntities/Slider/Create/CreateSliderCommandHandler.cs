@@ -1,7 +1,7 @@
-﻿using Common.Application;
+using Common.Application;
 using Common.Application.FileUtil.Interfaces;
 using Shop.Application._Utilities;
-using Shop.Domain.SiteEntity.Repository;
+using Shop.Domain.Content.Repository;
 
 namespace Shop.Application.SiteEntities.Slider.Create
 {
@@ -21,7 +21,7 @@ namespace Shop.Application.SiteEntities.Slider.Create
             var imageName =
                 await _localFileService.SaveFileAndGenerateName(request.ImageName, Directories.SliderImages);
 
-            var slider = new Domain.SiteEntity.Slider(request.Title, request.Link, imageName);
+            var slider = new Domain.Content.Slider(request.Title, request.Link, imageName);
 
             _sliderRepository.Add(slider);
             await _sliderRepository.Save();

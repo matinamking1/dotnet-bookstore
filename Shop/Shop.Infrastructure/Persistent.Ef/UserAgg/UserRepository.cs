@@ -1,5 +1,5 @@
-﻿using Shop.Domain.UserAgg;
-using Shop.Domain.UserAgg.Repository;
+using Shop.Domain.Customers.Users;
+using Shop.Domain.Customers.Users.Repository;
 using Shop.Infrastructure._Utilities;
 
 namespace Shop.Infrastructure.Persistent.Ef.UserAgg

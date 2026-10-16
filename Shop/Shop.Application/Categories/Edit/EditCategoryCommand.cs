@@ -1,5 +1,5 @@
-﻿using Common.Application;
-using Common.Domain.ValueObjects;
+using Common.Application;
+using Shop.Domain.Catalog.Shared;
 
 namespace Shop.Application.Categories.Edit
 {

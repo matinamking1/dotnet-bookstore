@@ -1,64 +1,52 @@
-﻿using AngleSharp.Io;
 using Common.Application;
-using Shop.Domain.OrderAgg;
-using Shop.Domain.OrderAgg.Repository;
-using Shop.Domain.SellerAgg.Repository;
+using Shop.Domain.Catalog.Books.Repository;
+using Shop.Domain.Catalog.Editions.Repository;
+using Shop.Domain.Marketplace.Listings;
+using Shop.Domain.Marketplace.Sellers.Enums;
+using Shop.Domain.Marketplace.Sellers.Repository;
+using Shop.Domain.Sales.Orders;
+using Shop.Domain.Sales.Orders.Repository;
 
 namespace Shop.Application.Orders.AddItem
 {
     public class AddItemOrderCommandHandler : IBaseCommandHandler<AddItemOrderCommand>
     {
-        private readonly IOrderRepository _orderRepository;
-        private readonly ISellerRepository _sellerRepository;
-
-        public AddItemOrderCommandHandler(IOrderRepository orderRepository)
+        private readonly IOrderRepository _orders;
+        private readonly IListingRepository _listings;
+        private readonly IBookEditionRepository _editions;
+        private readonly IBookRepository _books;
+        private readonly ISellerRepository _sellers;
+        private readonly TimeProvider _time;
+        public AddItemOrderCommandHandler(IOrderRepository orders, IListingRepository listings,
+            IBookEditionRepository editions, IBookRepository books, ISellerRepository sellers, TimeProvider time)
         {
-            _orderRepository = orderRepository;
+            _orders = orders; _listings = listings; _editions = editions; _books = books; _sellers = sellers; _time = time;
         }
 
         public async Task<OperationResult> Handle(AddItemOrderCommand request, CancellationToken cancellationToken)
         {
-            var inventory = await _sellerRepository.GetInventoryBy(request.InventoryId);
-
-            if (inventory == null)
-            {
-                return OperationResult.NotFound("همچین چیزی وجود نداره");
-            }
-
-            if (inventory.Count < request.Count)
-            {
-                return OperationResult.Error("تعداد بیشتر از موجودیست");
-            }
-
-            var order = await _orderRepository.CurrentOrderBy(request.UserId);
-
-            if (order == null)
-            {
-                order = new Order(request.UserId);
-            }
-
-            order.AddItem(new OrderItem(order.Id, request.InventoryId, inventory.Price, request.Count));
-
-            if (ItemCountBiggerThanInventoryCount(request.InventoryId, order, inventory))
-            {
-                return OperationResult.Error("تعداد بیشتر از موجودیست");
-            }
-
-            await _orderRepository.Save();
-
+            var listing = await _listings.GetAsync(request.InventoryId);
+            if (listing == null) return OperationResult.NotFound();
+            var seller = await _sellers.GetAsync(listing.SellerId);
+            if (seller?.SellerStatus != SellerStatus.Accepted || !listing.IsActive)
+                return OperationResult.Error("عرضه یا فروشنده فعال نیست");
+            var edition = await _editions.GetAsync(listing.BookEditionId);
+            if (edition == null) return OperationResult.NotFound();
+            var book = await _books.GetAsync(edition.BookId);
+            if (book == null) return OperationResult.NotFound();
+            var order = await _orders.CurrentOrderBy(request.UserId);
+            var isNew = order == null;
+            order ??= new Order(request.UserId);
+            var existingCount = order.OrderItems.FirstOrDefault(x => x.ListingId == listing.Id)?.Count ?? 0;
+            if ((long)existingCount + request.Count > listing.AvailableCount(_time.GetUtcNow().UtcDateTime))
+                return OperationResult.Error("موجودی کافی نیست");
+            var snapshot = new PurchasedBook(book.Id, edition.Id, seller.Id, book.Title, edition.Isbn,
+                edition.Publisher, edition.Translator, seller.ShopName, book.Slug,
+                listing.ActualImageName ?? book.ImageName, listing.Condition, listing.ConditionDescription);
+            order.AddItem(listing.Id, listing.SalePrice, request.Count, snapshot);
+            if (isNew) await _orders.AddAsync(order);
+            await _orders.Save();
             return OperationResult.Success();
-        }
-
-        private bool ItemCountBiggerThanInventoryCount(long inventoryId, Order order, InventoryResult inventory)
-        {
-            var orderItem = order.OrderItems.First(x => x.InventoryId == inventoryId);
-
-            if (inventory.Count < orderItem.Count)
-            {
-                return true;
-            }
-
-            return false;
         }
     }
 }

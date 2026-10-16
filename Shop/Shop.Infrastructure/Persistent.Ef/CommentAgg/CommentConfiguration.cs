@@ -1,8 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Shop.Domain.CommentAgg;
-using Shop.Domain.ProductAgg;
-using Shop.Domain.UserAgg;
+using Shop.Domain.Catalog.Reviews;
+using Shop.Domain.Catalog.Books;
+using Shop.Domain.Customers.Users;
 
 namespace Shop.Infrastructure.Persistent.Ef.CommentAgg
 {
@@ -18,13 +18,13 @@ namespace Shop.Infrastructure.Persistent.Ef.CommentAgg
                 .WithMany()
                 .HasForeignKey(x => x.UserId);
 
-            builder.HasOne<Product>()
+            builder.HasOne<Book>()
                 .WithMany()
-                .HasForeignKey(x => x.ProductId);
+                .HasForeignKey(x => x.BookId);
 
             builder.Property(x => x.Text)
                 .IsRequired()
-                .HasMaxLength(255);
+                .HasMaxLength(4000);
         }
     }
 }

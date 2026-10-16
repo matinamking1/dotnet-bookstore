@@ -1,5 +1,5 @@
-﻿using Shop.Domain.SiteEntity;
-using Shop.Domain.SiteEntity.Repository;
+using Shop.Domain.Content;
+using Shop.Domain.Content.Repository;
 using Shop.Infrastructure._Utilities;
 
 namespace Shop.Infrastructure.Persistent.Ef.SiteEntity.Repositories

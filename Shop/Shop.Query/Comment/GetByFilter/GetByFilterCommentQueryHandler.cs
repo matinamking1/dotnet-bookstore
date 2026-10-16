@@ -1,4 +1,4 @@
-﻿using Common.Query;
+using Common.Query;
 using Microsoft.EntityFrameworkCore;
 using Shop.Infrastructure.Persistent.Ef;
 using Shop.Query.Comment.DTOs.Filter;
@@ -45,6 +45,7 @@ namespace Shop.Query.Comment.GetByFilter
             var commentFilter = new CommentFilterResult
             {
                 Data = await result
+                    .OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id)
                     .Skip(skip)
                     .Take(@params.Take)
                     .Select(x => x.Map())

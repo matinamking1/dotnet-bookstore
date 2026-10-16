@@ -1,10 +1,10 @@
-﻿using Common.Application;
+using Common.Application;
 
 namespace Shop.Application.Products.RemoveImage
 {
     public record RemoveImageProductCommand : IBaseCommand
     {
-        public long ProductId { get; set; }
-        public long ProductImageId { get; set; }
+        public long BookId { get; set; }
+        public long BookImageId { get; set; }
     }
 }

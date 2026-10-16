@@ -1,4 +1,4 @@
-﻿using Common.Application;
+using Common.Application;
 
 namespace Shop.Application.Comments.Edit
 {
@@ -6,7 +6,7 @@ namespace Shop.Application.Comments.Edit
     {
         public long Id { get; set; }
         public long UserId { get; set; }
-        public long ProductId { get; set; }
+        public long BookId { get; set; }
         public string Text { get; set; }
     }
 }

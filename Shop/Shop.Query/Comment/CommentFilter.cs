@@ -1,11 +1,11 @@
-﻿using Shop.Query.Comment.DTOs;
+using Shop.Query.Comment.DTOs;
 
 
 namespace Shop.Query.Comment
 {
     internal static class CommentFilter
     {
-        public static CommentDto? Map(this Domain.CommentAgg.Comment? comment)
+        public static CommentDto? Map(this Domain.Catalog.Reviews.Comment? comment)
         {
             if (comment == null)
             {
@@ -16,7 +16,7 @@ namespace Shop.Query.Comment
             {
                 Id = comment.Id,
                 CreatedAt = comment.CreatedAt,
-                ProductID = comment.ProductId,
+                BookID = comment.BookId,
                 UserId = comment.UserId,
                 Text = comment.Text,
                 CommentStatus = comment.CommentStatus

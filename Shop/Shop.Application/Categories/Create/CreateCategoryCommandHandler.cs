@@ -1,7 +1,7 @@
-﻿using Common.Application;
-using Shop.Domain.CategoryAgg;
-using Shop.Domain.CategoryAgg.Repository;
-using Shop.Domain.CategoryAgg.Services;
+using Common.Application;
+using Shop.Domain.Catalog.Categories;
+using Shop.Domain.Catalog.Categories.Repository;
+using Shop.Domain.Catalog.Categories.Services;
 
 namespace Shop.Application.Categories.Create
 {

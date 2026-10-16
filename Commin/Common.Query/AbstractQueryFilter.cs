@@ -3,8 +3,8 @@
 namespace Common.Query
 {
     public abstract class AbstractQueryFilter<TResponse, TParam> : IQuery<TResponse>
-        where TResponse : AbstractBaseFilter
-        where TParam : AbstractBaseFilterParam
+        where TResponse : AbstractFilter
+        where TParam : AbstractFilterParam
     {
         public TParam FilterParams { get; set; }
 

@@ -1,7 +1,7 @@
-﻿using Common.Application;
-using Shop.Domain.CityAgg;
-using Shop.Domain.CityAgg.Repository;
-using Shop.Domain.CityAgg.Services;
+using Common.Application;
+using Shop.Domain.Geography.Cities;
+using Shop.Domain.Geography.Cities.Repository;
+using Shop.Domain.Geography.Cities.Services;
 
 namespace Shop.Application.Cities.Create
 {

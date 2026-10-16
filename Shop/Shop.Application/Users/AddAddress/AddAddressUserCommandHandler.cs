@@ -1,7 +1,7 @@
-﻿using Common.Application;
-using Shop.Domain.UserAgg;
-using Shop.Domain.UserAgg.Repository;
-using Shop.Domain.UserAgg.Services;
+using Common.Application;
+using Shop.Domain.Customers.Users;
+using Shop.Domain.Customers.Users.Repository;
+using Shop.Domain.Customers.Users.Services;
 
 namespace Shop.Application.Users.AddAddress
 {

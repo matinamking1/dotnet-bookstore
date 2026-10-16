@@ -1,20 +1,20 @@
-﻿using Common.Application;
+using Common.Application;
 using Common.Application.FileUtil.Interfaces;
 using Shop.Application._Utilities;
-using Shop.Domain.ProductAgg;
-using Shop.Domain.ProductAgg.Repository;
-using Shop.Domain.ProductAgg.Services;
+using Shop.Domain.Catalog.Books;
+using Shop.Domain.Catalog.Books.Repository;
+using Shop.Domain.Catalog.Books.Services;
 
 namespace Shop.Application.Products.Create
 {
     public class CreateProductCommandHandler : IBaseCommandHandler<CreateProductCommand>
     {
-        private readonly IProductRepository _productRepository;
-        private readonly IProductDomainService _productDomainService;
+        private readonly IBookRepository _productRepository;
+        private readonly IBookDomainService _productDomainService;
         private readonly ILocalFileService _localFileService;
 
-        public CreateProductCommandHandler(IProductRepository productRepository,
-            IProductDomainService productDomainService, ILocalFileService localFileService)
+        public CreateProductCommandHandler(IBookRepository productRepository,
+            IBookDomainService productDomainService, ILocalFileService localFileService)
         {
             _productRepository = productRepository;
             _productDomainService = productDomainService;
@@ -24,9 +24,9 @@ namespace Shop.Application.Products.Create
         public async Task<OperationResult> Handle(CreateProductCommand request, CancellationToken cancellationToken)
         {
             var imageName =
-                await _localFileService.SaveFileAndGenerateName(request.ImageName, Directories.ProductImages);
+                await _localFileService.SaveFileAndGenerateName(request.ImageName, Directories.BookImages);
 
-            var product = new Product(
+            var product = new Book(
                 _productDomainService,
                 request.Title,
                 imageName,
@@ -40,13 +40,14 @@ namespace Shop.Application.Products.Create
 
             await _productRepository.AddAsync(product);
 
-            var productSpecification = new List<ProductSpecification>();
-            request.ProductSpecification.ToList().ForEach(specification =>
+            var productSpecification = new List<BookSpecification>();
+            request.BookSpecification.ToList().ForEach(specification =>
             {
-                productSpecification.Add(new ProductSpecification(specification.Key, specification.Value));
+                productSpecification.Add(new BookSpecification(specification.Key, specification.Value));
             });
 
             product.SetSpecification(productSpecification);
+            product.SetAuthors(request.Authors);
 
             await _productRepository.Save();
 

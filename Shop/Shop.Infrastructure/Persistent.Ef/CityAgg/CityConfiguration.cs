@@ -1,7 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Shop.Domain.CityAgg;
-using Shop.Domain.StateAgg;
+using Shop.Domain.Geography.Cities;
+using Shop.Domain.Geography.States;
 
 namespace Shop.Infrastructure.Persistent.Ef.CityAgg
 {
@@ -12,6 +12,7 @@ namespace Shop.Infrastructure.Persistent.Ef.CityAgg
             builder.ToTable("Cities", "address");
 
             builder.HasKey(x => x.Id);
+            builder.HasIndex(x => new { x.StateId, x.Name }).IsUnique();
 
             builder.HasOne<State>()
                 .WithMany()

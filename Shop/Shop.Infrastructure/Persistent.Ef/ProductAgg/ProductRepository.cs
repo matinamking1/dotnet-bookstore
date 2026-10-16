@@ -1,10 +1,10 @@
-﻿using Shop.Domain.ProductAgg;
-using Shop.Domain.ProductAgg.Repository;
+using Shop.Domain.Catalog.Books;
+using Shop.Domain.Catalog.Books.Repository;
 using Shop.Infrastructure._Utilities;
 
 namespace Shop.Infrastructure.Persistent.Ef.ProductAgg
 {
-    internal class ProductRepository : BaseRepository<Product>, IProductRepository
+    internal class ProductRepository : BaseRepository<Book>, IBookRepository
     {
         public ProductRepository(ShopContext context) : base(context)
         {

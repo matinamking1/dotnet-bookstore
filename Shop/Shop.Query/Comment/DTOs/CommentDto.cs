@@ -1,11 +1,11 @@
-﻿using Common.Query;
-using Shop.Domain.CommentAgg.Enums;
+using Common.Query;
+using Shop.Domain.Catalog.Reviews.Enums;
 
 namespace Shop.Query.Comment.DTOs
 {
-    public class CommentDto : AbstractBaseDto
+    public class CommentDto : AbstractDto
     {
-        public long ProductID { get; set; }
+        public long BookID { get; set; }
         public long UserId { get; set; }
         public string UserFullName { get; set; }
         public string ProductTitle { get; set; }

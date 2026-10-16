@@ -1,5 +1,5 @@
-﻿using Common.Application;
-using Shop.Domain.SellerAgg.Enums;
+using Common.Application;
+using Shop.Domain.Marketplace.Sellers.Enums;
 
 namespace Shop.Application.Sellers.Edit
 {

@@ -1,6 +1,7 @@
-﻿using Shop.Domain.CategoryAgg;
-using Shop.Domain.CategoryAgg.Repository;
+using Shop.Domain.Catalog.Categories;
+using Shop.Domain.Catalog.Categories.Repository;
 using Shop.Infrastructure._Utilities;
+using Microsoft.EntityFrameworkCore;
 
 namespace Shop.Infrastructure.Persistent.Ef.CategoryAgg
 {
@@ -9,5 +10,8 @@ namespace Shop.Infrastructure.Persistent.Ef.CategoryAgg
         public CategoryRepository(ShopContext context) : base(context)
         {
         }
+
+        public override Task<Category?> GetTracking(long id) => Context.Categories.AsTracking()
+            .Include(x => x.Childes).ThenInclude(x => x.Childes).FirstOrDefaultAsync(x => x.Id == id);
     }
 }

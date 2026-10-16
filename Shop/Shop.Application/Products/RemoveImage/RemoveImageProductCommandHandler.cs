@@ -1,16 +1,16 @@
-﻿using Common.Application;
+using Common.Application;
 using Common.Application.FileUtil.Interfaces;
 using Shop.Application._Utilities;
-using Shop.Domain.ProductAgg.Repository;
+using Shop.Domain.Catalog.Books.Repository;
 
 namespace Shop.Application.Products.RemoveImage
 {
     public class RemoveImageProductCommandHandler : IBaseCommandHandler<RemoveImageProductCommand>
     {
-        private readonly IProductRepository _productRepository;
+        private readonly IBookRepository _productRepository;
         private readonly ILocalFileService _localLocalFileService;
 
-        public RemoveImageProductCommandHandler(IProductRepository productRepository,
+        public RemoveImageProductCommandHandler(IBookRepository productRepository,
             ILocalFileService localLocalFileService)
         {
             _productRepository = productRepository;
@@ -20,18 +20,18 @@ namespace Shop.Application.Products.RemoveImage
         public async Task<OperationResult> Handle(RemoveImageProductCommand request,
             CancellationToken cancellationToken)
         {
-            var product = await _productRepository.GetTracking(request.ProductId);
+            var product = await _productRepository.GetTracking(request.BookId);
 
             if (product == null)
             {
                 return OperationResult.NotFound();
             }
 
-            var oldProductImage = product.RemoveImage(request.ProductImageId);
+            var oldBookImage = product.RemoveImage(request.BookImageId);
 
             await _productRepository.Save();
 
-            _localLocalFileService.DeleteFile(Directories.ProductGalleryImages, oldProductImage);
+            _localLocalFileService.DeleteFile(Directories.ProductGalleryImages, oldBookImage);
 
             return OperationResult.Success();
         }

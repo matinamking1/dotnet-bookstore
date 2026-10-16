@@ -1,6 +1,6 @@
-﻿using Common.Application;
-using Shop.Domain.CommentAgg;
-using Shop.Domain.CommentAgg.Repository;
+using Common.Application;
+using Shop.Domain.Catalog.Reviews;
+using Shop.Domain.Catalog.Reviews.Repository;
 
 namespace Shop.Application.Comments.Create
 {
@@ -15,7 +15,7 @@ namespace Shop.Application.Comments.Create
 
         public async Task<OperationResult> Handle(CreateCommentCommand request, CancellationToken cancellationToken)
         {
-            var comment = new Comment(request.UserId, request.ProductId, request.Text);
+            var comment = new Comment(request.UserId, request.BookId, request.Text);
 
             await _commentRepository.AddAsync(comment);
             await _commentRepository.Save();

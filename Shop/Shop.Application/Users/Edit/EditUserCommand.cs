@@ -1,6 +1,6 @@
-﻿using Common.Application;
+using Common.Application;
 using Microsoft.AspNetCore.Http;
-using Shop.Domain.UserAgg.Enums;
+using Shop.Domain.Customers.Users.Enums;
 
 namespace Shop.Application.Users.Edit
 {

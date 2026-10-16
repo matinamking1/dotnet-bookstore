@@ -1,9 +1,9 @@
-﻿using Common.Query.Filter;
-using Shop.Domain.CommentAgg.Enums;
+using Common.Query.Filter;
+using Shop.Domain.Catalog.Reviews.Enums;
 
 namespace Shop.Query.Comment.DTOs.Filter
 {
-    public class CommentFilterParam : AbstractBaseFilterParam
+    public class CommentFilterParam : AbstractFilterParam
     {
         public long? UserId { get; set; }
         public DateTime? StartDate { get; set; }

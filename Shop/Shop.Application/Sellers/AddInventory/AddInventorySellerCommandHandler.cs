@@ -1,35 +1,29 @@
-﻿using Common.Application;
-using Shop.Domain.SellerAgg;
-using Shop.Domain.SellerAgg.Repository;
-
+using Common.Application;
+using Shop.Domain.Catalog.Editions.Repository;
+using Shop.Domain.Marketplace.Listings;
+using Shop.Domain.Marketplace.Sellers.Enums;
+using Shop.Domain.Marketplace.Sellers.Repository;
 namespace Shop.Application.Sellers.AddInventory
 {
     public class AddInventorySellerCommandHandler : IBaseCommandHandler<AddInventorySellerCommand>
     {
-        private readonly ISellerRepository _sellerRepository;
+        private readonly ISellerRepository _sellers;
+        private readonly IListingRepository _listings;
+        private readonly IBookEditionRepository _editions;
+        public AddInventorySellerCommandHandler(ISellerRepository sellers, IListingRepository listings, IBookEditionRepository editions)
+        { _sellers = sellers; _listings = listings; _editions = editions; }
 
-        public AddInventorySellerCommandHandler(ISellerRepository sellerRepository)
+        public async Task<OperationResult> Handle(AddInventorySellerCommand request, CancellationToken cancellationToken)
         {
-            _sellerRepository = sellerRepository;
-        }
-
-        public async Task<OperationResult> Handle(AddInventorySellerCommand request,
-            CancellationToken cancellationToken)
-        {
-            var seller = await _sellerRepository.GetTracking(request.SellerId);
-
-            if (seller == null)
-            {
-                return OperationResult.NotFound();
-            }
-
-            var sellerInventory = new SellerInventory(request.SellerId, request.ProductId, request.Count, request.Price,
-                request.DiscountPercentage);
-
-            seller.AddInventory(sellerInventory);
-
-            await _sellerRepository.Save();
-
+            var seller = await _sellers.GetTracking(request.SellerId);
+            if (seller == null || await _editions.GetAsync(request.BookEditionId) == null) return OperationResult.NotFound();
+            if (seller.SellerStatus != SellerStatus.Accepted) return OperationResult.Error("فروشنده تأیید نشده است");
+            var listing = new Listing(request.SellerId, request.BookEditionId, request.Count, request.Price,
+                request.DiscountPercentage, request.Condition, request.ConditionDescription, request.ActualImageName);
+            listing.Activate(seller.SellerStatus == SellerStatus.Accepted);
+            seller.EnsureCanSell();
+            await _listings.AddAsync(listing);
+            await _listings.Save();
             return OperationResult.Success();
         }
     }

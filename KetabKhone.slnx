@@ -11,4 +11,7 @@
     <Project Path="Shop/Shop.Presentation.Facade/Shop.Presentation.Facade.csproj" />
     <Project Path="Shop/Shop.Query/Shop.Query.csproj" />
   </Folder>
+  <Folder Name="/Test/">
+    <Project Path="Test/Test.Domain/Test.Domain.csproj" Id="1ff989f1-9c25-451d-ac1e-5517651c0b88" />
+  </Folder>
 </Solution>

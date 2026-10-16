@@ -1,5 +1,5 @@
-﻿using Common.Application;
-using Shop.Domain.CommentAgg.Repository;
+using Common.Application;
+using Shop.Domain.Catalog.Reviews.Repository;
 
 namespace Shop.Application.Comments.Edit
 {

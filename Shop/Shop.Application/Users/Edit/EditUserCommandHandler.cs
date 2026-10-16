@@ -1,8 +1,8 @@
-﻿using Common.Application;
+using Common.Application;
 using Common.Application.FileUtil.Interfaces;
 using Shop.Application._Utilities;
-using Shop.Domain.UserAgg.Repository;
-using Shop.Domain.UserAgg.Services;
+using Shop.Domain.Customers.Users.Repository;
+using Shop.Domain.Customers.Users.Services;
 
 namespace Shop.Application.Users.Edit
 {

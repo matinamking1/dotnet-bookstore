@@ -1,6 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Shop.Domain.StateAgg;
+using Shop.Domain.Geography.States;
 
 namespace Shop.Infrastructure.Persistent.Ef.StateAgg
 {

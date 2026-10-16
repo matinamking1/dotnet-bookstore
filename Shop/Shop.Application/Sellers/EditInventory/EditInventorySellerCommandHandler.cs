@@ -1,31 +1,20 @@
-﻿using Common.Application;
-using Shop.Domain.SellerAgg.Repository;
-
+using Common.Application;
+using Shop.Domain.Marketplace.Listings;
 namespace Shop.Application.Sellers.EditInventory
 {
     public class EditInventorySellerCommandHandler : IBaseCommandHandler<EditInventorySellerCommand>
     {
-        private readonly ISellerRepository _sellerRepository;
-
-        public EditInventorySellerCommandHandler(ISellerRepository sellerRepository)
+        private readonly IListingRepository _listings;
+        private readonly TimeProvider _time;
+        public EditInventorySellerCommandHandler(IListingRepository listings, TimeProvider time)
+        { _listings = listings; _time = time; }
+        public async Task<OperationResult> Handle(EditInventorySellerCommand request, CancellationToken cancellationToken)
         {
-            _sellerRepository = sellerRepository;
-        }
-
-        public async Task<OperationResult> Handle(EditInventorySellerCommand request,
-            CancellationToken cancellationToken)
-        {
-            var seller = await _sellerRepository.GetTracking(request.SellerId);
-
-            if (seller == null)
-            {
-                return OperationResult.NotFound();
-            }
-
-            seller.EditInventory(request.InventoryId, request.Count, request.Price, request.DiscountPercentage);
-
-            await _sellerRepository.Save();
-
+            var listing = await _listings.GetTracking(request.InventoryId);
+            if (listing == null || listing.SellerId != request.SellerId) return OperationResult.NotFound();
+            listing.Edit(request.Count, request.Price, request.DiscountPercentage, request.Condition,
+                request.ConditionDescription, request.ActualImageName, _time.GetUtcNow().UtcDateTime);
+            await _listings.Save();
             return OperationResult.Success();
         }
     }

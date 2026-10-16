@@ -1,6 +1,6 @@
-﻿using Common.Application;
-using Shop.Domain.StateAgg;
-using Shop.Domain.StateAgg.Repository;
+using Common.Application;
+using Shop.Domain.Geography.States;
+using Shop.Domain.Geography.States.Repository;
 
 namespace Shop.Application.States.Create
 {

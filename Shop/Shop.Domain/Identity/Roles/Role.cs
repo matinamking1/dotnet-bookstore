@@ -1,0 +1,46 @@
+using Common.Domain;
+using Common.Domain.Exceptions;
+using Shop.Domain.Identity.Roles.Services;
+
+namespace Shop.Domain.Identity.Roles
+{
+    public class Role : AggregateRoot
+    {
+        public string Title { get; private set; } = string.Empty;
+        private readonly List<RolePermission> _rolePermission = new();
+        public IReadOnlyList<RolePermission> RolePermissions => _rolePermission.AsReadOnly();
+        private Role() { }
+        public Role(string title, IRoleDomainService service) => Edit(title, service);
+        public Role(string title, List<RolePermission> permissions, IRoleDomainService service) : this(title, service) =>
+            AddPermissions(permissions);
+
+        public void Edit(string title, IRoleDomainService service)
+        {
+            var validTitle = DomainGuard.Text(title, nameof(Title), 60);
+            if (Title != validTitle && service.TitleIsExist(validTitle)) throw new InvalidDomainException("نام نقش تکراری است");
+            Title = validTitle;
+        }
+
+        public void AddPermissions(List<RolePermission> permissions)
+        {
+            if (permissions.Select(x => x.Permission).Distinct().Count() != permissions.Count)
+                throw new InvalidDomainException("دسترسی تکراری است");
+            var copy = permissions.Select(x => new RolePermission(x.Permission) { RoleId = Id }).ToList();
+            _rolePermission.Clear();
+            _rolePermission.AddRange(copy);
+        }
+
+        public void AddPermission(RolePermission permission)
+        {
+            if (_rolePermission.Any(x => x.Permission == permission.Permission)) throw new InvalidDomainException("دسترسی تکراری است");
+            _rolePermission.Add(new RolePermission(permission.Permission) { RoleId = Id });
+        }
+
+        public void RemovePermission(long id)
+        {
+            var permission = _rolePermission.FirstOrDefault(x => x.Id == id)
+                ?? throw new InvalidDomainException("دسترسی وجود ندارد");
+            _rolePermission.Remove(permission);
+        }
+    }
+}

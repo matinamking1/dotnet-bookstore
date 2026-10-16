@@ -1,8 +1,8 @@
-﻿using Common.Application;
+using Common.Application;
 using Common.Application.Validation;
 using FluentValidation;
-using Shop.Domain.CommentAgg.Enums;
-using Shop.Domain.CommentAgg.Repository;
+using Shop.Domain.Catalog.Reviews.Enums;
+using Shop.Domain.Catalog.Reviews.Repository;
 
 namespace Shop.Application.Comments.ChangeStatus
 {

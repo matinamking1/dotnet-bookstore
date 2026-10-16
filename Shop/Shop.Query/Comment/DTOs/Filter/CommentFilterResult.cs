@@ -2,7 +2,7 @@
 
 namespace Shop.Query.Comment.DTOs.Filter
 {
-    public class CommentFilterResult : AbstractBaseFilter<CommentDto, CommentFilterParam>
+    public class CommentFilterResult : AbstractFilter<CommentDto, CommentFilterParam>
     {
     }
 }

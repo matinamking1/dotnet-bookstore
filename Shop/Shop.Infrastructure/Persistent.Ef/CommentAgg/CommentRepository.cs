@@ -1,5 +1,5 @@
-﻿using Shop.Domain.CommentAgg;
-using Shop.Domain.CommentAgg.Repository;
+using Shop.Domain.Catalog.Reviews;
+using Shop.Domain.Catalog.Reviews.Repository;
 using Shop.Infrastructure._Utilities;
 
 namespace Shop.Infrastructure.Persistent.Ef.CommentAgg

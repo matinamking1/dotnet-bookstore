@@ -1,6 +1,6 @@
-﻿using Common.Application;
+using Common.Application;
 using Microsoft.AspNetCore.Http;
-using Shop.Domain.SiteEntity.Enums;
+using Shop.Domain.Content.Enums;
 
 namespace Shop.Application.SiteEntities.Banner.Edit
 {

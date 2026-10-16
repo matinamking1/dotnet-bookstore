@@ -1,34 +1,30 @@
-﻿using Common.Application;
-using Shop.Domain.UserAgg;
-using Shop.Domain.UserAgg.Repository;
+using Common.Application;
+using Shop.Domain.Customers.Users.Enums;
+using Shop.Domain.Customers.Users.Repository;
+using Shop.Domain.Customers.Wallets;
 
 namespace Shop.Application.Users.ChargeWallet
 {
     public class ChargeWalletUserCommandHandler : IBaseCommandHandler<ChargeWalletUserCommand>
     {
-        private readonly IUserRepository _userRepository;
-
-        public ChargeWalletUserCommandHandler(IUserRepository userRepository)
-        {
-            _userRepository = userRepository;
-        }
-
+        private readonly IWalletAccountRepository _wallets;
+        private readonly IUserRepository _users;
+        public ChargeWalletUserCommandHandler(IWalletAccountRepository wallets, IUserRepository users)
+        { _wallets = wallets; _users = users; }
         public async Task<OperationResult> Handle(ChargeWalletUserCommand request, CancellationToken cancellationToken)
         {
-            var user = await _userRepository.GetTracking(request.UserId);
-
-            if (user == null)
+            if (request.IsFinally || request.WalletType != WalletType.Deposit)
+                return OperationResult.Error("این فرمان فقط درخواست شارژ ثبت می‌کند؛ تأیید از سمت پرداخت انجام می‌شود");
+            if (await _users.GetAsync(request.UserId) == null) return OperationResult.NotFound();
+            var account = await _wallets.GetByUser(request.UserId);
+            if (account == null)
             {
-                return OperationResult.NotFound();
+                account = new WalletAccount(request.UserId);
+                await _wallets.AddAsync(account);
             }
-
-            var wallet = new Wallet(request.Price, request.Description, request.IsFinally, request.WalletType);
-
-            user.ChargeWallet(wallet);
-
-            await _userRepository.Save();
-
-            return OperationResult.Success();
+            var transactionId = account.RequestDeposit(request.Price, request.Description);
+            await _wallets.Save();
+            return OperationResult.Success(transactionId.ToString());
         }
     }
 }

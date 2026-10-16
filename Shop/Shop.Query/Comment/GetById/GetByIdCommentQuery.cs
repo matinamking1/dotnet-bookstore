@@ -1,4 +1,4 @@
-﻿using Common.Query;
+using Common.Query;
 using Microsoft.EntityFrameworkCore;
 using Shop.Infrastructure.Persistent.Ef;
 using Shop.Query.Comment.DTOs;
@@ -19,13 +19,12 @@ namespace Shop.Query.Comment.GetById
             _shopContext = shopContext;
         }
 
-        public Task<CommentDto> Handle(GetByIdCommentQuery request, CancellationToken cancellationToken)
+        public async Task<CommentDto> Handle(GetByIdCommentQuery request, CancellationToken cancellationToken)
         {
-            var comment = _shopContext.Comments
-                .Select(x => x.Map())
+            var comment = await _shopContext.Comments
                 .FirstOrDefaultAsync(x => x.Id == request.CommentId, cancellationToken: cancellationToken);
 
-            return comment;
+            return comment.Map();
         }
     }
 }

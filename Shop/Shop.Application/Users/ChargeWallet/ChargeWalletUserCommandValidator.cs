@@ -1,4 +1,4 @@
-﻿using Common.Application.Validation;
+using Common.Application.Validation;
 using FluentValidation;
 
 namespace Shop.Application.Users.ChargeWallet
@@ -15,8 +15,8 @@ namespace Shop.Application.Users.ChargeWallet
             RuleFor(x => x.Price)
                 .NotEmpty()
                 .NotNull()
-                .GreaterThanOrEqualTo(1000)
-                .WithMessage("حداقل 1000 تومان باید شارژ شود");
+                .GreaterThanOrEqualTo(Shop.Domain.Customers.Wallets.WalletAccount.MinimumDeposit)
+                .WithMessage("حداقل شارژ هزار تومان، معادل ده هزار ریال است");
         }
     }
 }

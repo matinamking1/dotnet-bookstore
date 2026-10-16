@@ -1,5 +1,5 @@
-﻿using Common.Application;
-using Shop.Domain.RoleAgg.Enums;
+using Common.Application;
+using Shop.Domain.Identity.Roles.Enums;
 
 namespace Shop.Application.Roles.Edit
 {

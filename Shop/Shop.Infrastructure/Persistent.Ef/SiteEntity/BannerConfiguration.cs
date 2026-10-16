@@ -1,6 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Shop.Domain.SiteEntity;
+using Shop.Domain.Content;
 
 namespace Shop.Infrastructure.Persistent.Ef.SiteEntity
 {

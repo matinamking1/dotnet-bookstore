@@ -1,5 +1,5 @@
-﻿using Common.Application;
-using Shop.Domain.OrderAgg.Repository;
+using Common.Application;
+using Shop.Domain.Sales.Orders.Repository;
 
 namespace Shop.Application.Orders.DecreaseCountItem
 {

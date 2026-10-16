@@ -1,6 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Shop.Domain.CategoryAgg;
+using Shop.Domain.Catalog.Categories;
 
 namespace Shop.Infrastructure.Persistent.Ef.CategoryAgg
 {
@@ -17,15 +17,15 @@ namespace Shop.Infrastructure.Persistent.Ef.CategoryAgg
 
             builder.Property(b => b.Slug)
                 .IsRequired()
-                .IsUnicode(false);
+                .HasMaxLength(200);
 
-            builder.Property(b => b.Title)
+            builder.Property(b => b.Title).HasMaxLength(200)
                 .IsRequired();
 
             builder
                 .HasMany(b => b.Childes)
                 .WithOne()
-                .HasForeignKey(b => b.ParentId);
+                .HasForeignKey(b => b.ParentId).OnDelete(DeleteBehavior.Restrict);
 
             builder.OwnsOne(b => b.SeoData, config =>
             {

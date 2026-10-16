@@ -1,7 +1,7 @@
-﻿using Common.Application;
+using Common.Application;
 using Common.Application.FileUtil.Interfaces;
 using Shop.Application._Utilities;
-using Shop.Domain.SiteEntity.Repository;
+using Shop.Domain.Content.Repository;
 
 namespace Shop.Application.SiteEntities.Banner.Create
 {
@@ -21,7 +21,7 @@ namespace Shop.Application.SiteEntities.Banner.Create
             var imageName =
                 await _localFileService.SaveFileAndGenerateName(request.ImageName, Directories.BannerImages);
 
-            var banner = new Domain.SiteEntity.Banner(request.Link, imageName, request.BannerPosition);
+            var banner = new Domain.Content.Banner(request.Link, imageName, request.BannerPosition);
 
             _bannerRepository.Add(banner);
             await _bannerRepository.Save();

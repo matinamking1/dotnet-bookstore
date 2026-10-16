@@ -1,9 +1,9 @@
-﻿using Common.Domain.ValueObjects;
+using Shop.Domain.Catalog.Shared;
 using Common.Query;
 
 namespace Shop.Query.Categories.DTOs
 {
-    public class ChildCategoryDto : AbstractBaseDto
+    public class ChildCategoryDto : AbstractDto
     {
         public string Title { get; set; }
         public string? Slug { get; set; }

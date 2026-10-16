@@ -1,5 +1,5 @@
-﻿using System.Globalization;
-using Shop.Domain.CategoryAgg;
+using System.Globalization;
+using Shop.Domain.Catalog.Categories;
 using Shop.Query.Categories.DTOs;
 
 namespace Shop.Query.Categories
