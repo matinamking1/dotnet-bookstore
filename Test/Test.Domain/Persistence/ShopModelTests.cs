@@ -1,9 +1,6 @@
 using Common.Domain;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Shop.Domain.Catalog.Books;
-using Shop.Domain.Catalog.Editions;
 using Shop.Domain.Customers.Wallets;
 using Shop.Domain.Marketplace.Listings;
 using Shop.Domain.Sales.Orders;
@@ -14,7 +11,8 @@ namespace Test.Domain.Persistence
     public class ShopModelTests
     {
         private static ShopContext Context() => new(new DbContextOptionsBuilder<ShopContext>()
-            .UseSqlServer("Server=(localdb)\\MSSQLLocalDB;Database=ModelOnly;Integrated Security=true;TrustServerCertificate=true")
+            .UseSqlServer(
+                "Server=(localdb)\\MSSQLLocalDB;Database=ModelOnly;Integrated Security=true;TrustServerCertificate=true")
             .Options);
 
         [Fact]
@@ -43,10 +41,14 @@ namespace Test.Domain.Persistence
                 Assert.NotNull(entity);
                 Assert.True(entity.FindProperty("Version")?.IsConcurrencyToken);
             }
-            foreach (var type in context.Model.GetEntityTypes().Where(x => typeof(AggregateRoot).IsAssignableFrom(x.ClrType)))
+
+            foreach (var type in context.Model.GetEntityTypes()
+                         .Where(x => typeof(AggregateRoot).IsAssignableFrom(x.ClrType)))
                 Assert.Null(type.FindNavigation(nameof(AggregateRoot.DomainEvents)));
-            Assert.DoesNotContain(typeof(Book).Assembly.GetReferencedAssemblies(), x => x.Name is "MediatR" or "Microsoft.EntityFrameworkCore");
-            Assert.DoesNotContain(typeof(AggregateRoot).Assembly.GetReferencedAssemblies(), x => x.Name is "MediatR" or "Microsoft.EntityFrameworkCore");
+            Assert.DoesNotContain(typeof(Book).Assembly.GetReferencedAssemblies(),
+                x => x.Name is "MediatR" or "Microsoft.EntityFrameworkCore");
+            Assert.DoesNotContain(typeof(AggregateRoot).Assembly.GetReferencedAssemblies(),
+                x => x.Name is "MediatR" or "Microsoft.EntityFrameworkCore");
         }
 
         [Fact]

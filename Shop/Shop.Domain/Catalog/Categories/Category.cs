@@ -13,6 +13,8 @@ namespace Shop.Domain.Catalog.Categories
         public SeoData SeoData { get; private set; } = SeoData.CreateEmpty();
         public long? ParentId { get; private set; }
         private readonly List<Category> _childes = new();
+        public IReadOnlyList<Category> Children => _childes.AsReadOnly();
+        // Historical mapped navigation retained for schema compatibility.
         public IReadOnlyList<Category> Childes => _childes.AsReadOnly();
 
         private Category()
@@ -24,7 +26,7 @@ namespace Shop.Domain.Catalog.Categories
             var normalized = NormalizeSlug(slug);
             if (service.SlugIsExist(normalized)) throw new SlugIsDuplicateDomainException("اسلاگ تکراری است");
             Title = DomainGuard.Text(title, nameof(Title), 200);
-            ArgumentNullException.ThrowIfNull(seoData);
+            DomainGuard.Required(seoData, nameof(seoData)).EnsureValidForCategory();
             Slug = normalized;
             SeoData = seoData;
         }
@@ -35,7 +37,7 @@ namespace Shop.Domain.Catalog.Categories
             if (normalized != Slug && service.SlugIsExist(normalized))
                 throw new SlugIsDuplicateDomainException("اسلاگ تکراری است");
             var validTitle = DomainGuard.Text(title, nameof(Title), 200);
-            ArgumentNullException.ThrowIfNull(seoData);
+            DomainGuard.Required(seoData, nameof(seoData)).EnsureValidForCategory();
             Title = validTitle;
             Slug = normalized;
             SeoData = seoData;

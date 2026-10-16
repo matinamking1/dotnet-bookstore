@@ -1,3 +1,4 @@
+using Shop.Domain.Sales.Orders.Exceptions;
 using Common.Domain;
 using Common.Domain.Exceptions;
 using Shop.Domain.Sales.Orders.Enums;
@@ -35,9 +36,10 @@ namespace Shop.Domain.Sales.Orders
         public void AddItem(long listingId, decimal price, int count, PurchasedBook book)
         {
             ChangeOrderGuard();
-            ArgumentNullException.ThrowIfNull(book);
+            DomainGuard.Required(book, nameof(book));
             DomainGuard.Amount(price, nameof(price));
             DomainGuard.Positive(count, nameof(count));
+            EnsureItemCount((long)ItemCount + count);
             DomainGuard.Amount(Subtotal + price * count, "جمع سفارش");
             var old = _orderItems.FirstOrDefault(x => x.ListingId == listingId);
             if (old != null)
@@ -72,6 +74,7 @@ namespace Shop.Domain.Sales.Orders
             ChangeOrderGuard();
             var item = CheckItem(orderItemId);
             DomainGuard.Positive(count, nameof(count));
+            EnsureItemCount((long)ItemCount - item.Count + count);
             DomainGuard.Amount(item.Price * count, "جمع آیتم");
             DomainGuard.Amount(Subtotal - item.TotalPrice + item.Price * count, "جمع سفارش");
             if (Discount?.DiscountAmount > Subtotal - item.TotalPrice + item.Price * count)
@@ -107,13 +110,13 @@ namespace Shop.Domain.Sales.Orders
             ChangeOrderGuard();
             if (_orderItems.Count == 0) throw new InvalidDomainException("سبد خالی است");
             if (expiresAt <= now) throw new InvalidDomainException("زمان رزرو نامعتبر است");
-            ArgumentNullException.ThrowIfNull(address);
-            ArgumentNullException.ThrowIfNull(perSellerShipping);
+            DomainGuard.Required(address, nameof(address));
+            DomainGuard.Required(perSellerShipping, nameof(perSellerShipping));
             var sellerIds = _orderItems.Select(x => x.Book.SellerId).Distinct().ToArray();
             var shippingTotal = DomainGuard.Amount(perSellerShipping.ShippingCost * sellerIds.Length, "هزینه ارسال", true);
             DomainGuard.Amount(Subtotal + shippingTotal - (Discount?.DiscountAmount ?? 0), "مبلغ سفارش");
             Address = address.Copy();
-            ShippingMethod = new ShippingMethod(perSellerShipping.ShipingType, shippingTotal);
+            ShippingMethod = new ShippingMethod(perSellerShipping.ShippingType, shippingTotal);
             _shipments.AddRange(sellerIds.Select(id => new OrderShipment(id, perSellerShipping.ShippingCost)));
             ReservationExpiresAt = expiresAt;
             Status = OrderStatus.AwaitingPayment;
@@ -129,8 +132,8 @@ namespace Shop.Domain.Sales.Orders
             reference = DomainGuard.Text(reference, nameof(reference), 150);
             if (HasPayment(reference, amount)) return;
             if (Status != OrderStatus.AwaitingPayment || ReservationExpiresAt <= now || ReservationExpiresAt == null)
-                throw new InvalidDomainException("سفارش قابل پرداخت نیست یا رزرو منقضی شده است");
-            if (TotalPrice != amount) throw new InvalidDomainException("مبلغ پرداخت با سفارش یکسان نیست");
+                throw new OrderNotPayableDomainException("سفارش قابل پرداخت نیست یا رزرو منقضی شده است");
+            if (TotalPrice != amount) throw new PaymentAmountMismatchDomainException("مبلغ پرداخت با سفارش یکسان نیست");
             PaymentReference = reference;
             PaymentStatus = PaymentStatus.Paid;
             Status = OrderStatus.Finally;
@@ -141,7 +144,7 @@ namespace Shop.Domain.Sales.Orders
         {
             if (Status == OrderStatus.Rejected) return;
             if (Status != OrderStatus.Pending && Status != OrderStatus.AwaitingPayment)
-                throw new InvalidDomainException("لغو سفارش پرداخت‌شده نیازمند فرایند بازپرداخت است");
+                throw new PaidOrderCancellationDomainException("لغو سفارش پرداخت‌شده نیازمند فرایند بازپرداخت است");
             Status = OrderStatus.Rejected;
             PaymentStatus = PaymentStatus.NotStarted;
             Touch();
@@ -170,8 +173,13 @@ namespace Shop.Domain.Sales.Orders
             ?? throw new NullOrEmptyDomainException("آیتم سفارش وجود ندارد");
         private void ChangeOrderGuard()
         {
-            if (Status != OrderStatus.Pending) throw new InvalidDomainException("فقط سبد باز قابل تغییر است");
+            if (Status != OrderStatus.Pending) throw new OrderNotEditableDomainException("فقط سبد باز قابل تغییر است");
         }
+        private static void EnsureItemCount(long count)
+        {
+            if (count > int.MaxValue) throw new InvalidDomainException("مجموع تعداد اقلام بیش از حد مجاز است");
+        }
+
         private void Touch()
         {
             Version++;

@@ -9,6 +9,7 @@ namespace Shop.Infrastructure.Persistent.Ef.CategoryAgg
         public void Configure(EntityTypeBuilder<Category> builder)
         {
             builder.ToTable("Categories", "category");
+            builder.Ignore(x => x.Children);
 
             builder.HasKey(x => x.Id);
 

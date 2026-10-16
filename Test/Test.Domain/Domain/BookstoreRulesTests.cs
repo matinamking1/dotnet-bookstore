@@ -1,3 +1,6 @@
+using Shop.Domain.Sales.Orders.Exceptions;
+using Shop.Domain.Marketplace.Listings.Exceptions;
+using Shop.Domain.Customers.Wallets.Exceptions;
 using System.Collections.ObjectModel;
 using Common.Domain;
 using Common.Domain.Exceptions;
@@ -8,6 +11,7 @@ using Shop.Domain.Catalog.Books.Services;
 using Shop.Domain.Catalog.Categories;
 using Shop.Domain.Catalog.Categories.Services;
 using Shop.Domain.Catalog.Editions;
+using Shop.Domain.Catalog.Editions.Enums;
 using Shop.Domain.Catalog.Reviews;
 using Shop.Domain.Catalog.Reviews.Enums;
 using Shop.Domain.Customers.Users;
@@ -64,9 +68,9 @@ namespace Test.Domain.Domain
             order.Checkout(Address(), new ShippingMethod("Post", 100m), Now, Now.AddMinutes(15));
             Assert.Equal(OrderStatus.AwaitingPayment, order.Status);
             Assert.Equal(2100m, order.TotalPrice);
-            Assert.Throws<InvalidDomainException>(() => order.AddItem(12, 1000m, 1, Snapshot()));
-            Assert.Throws<InvalidDomainException>(() => order.ChangeCountItem(20, 3));
-            Assert.Throws<InvalidDomainException>(() => order.RemoveItem(20));
+            Assert.Throws<OrderNotEditableDomainException>(() => order.AddItem(12, 1000m, 1, Snapshot()));
+            Assert.Throws<OrderNotEditableDomainException>(() => order.ChangeCountItem(20, 3));
+            Assert.Throws<OrderNotEditableDomainException>(() => order.RemoveItem(20));
             Assert.Throws<NotSupportedException>(() => ((IList<OrderItem>)order.OrderItems).Clear());
             Assert.Empty(typeof(OrderItem).GetMethods().Where(x => x.Name is "ChangeCount" or "SetPrice"));
         }
@@ -112,14 +116,14 @@ namespace Test.Domain.Domain
             var order = Cart();
             Assert.Throws<InvalidDomainException>(() => order.Ship(3, "track"));
             order.Checkout(Address(), new ShippingMethod("Post", 100), Now, Now.AddMinutes(15));
-            Assert.Throws<InvalidDomainException>(() => order.ConfirmPayment("pay", 1, Now));
-            Assert.Throws<InvalidDomainException>(() => order.ConfirmPayment("pay", 2100, Now.AddMinutes(15)));
+            Assert.Throws<PaymentAmountMismatchDomainException>(() => order.ConfirmPayment("pay", 1, Now));
+            Assert.Throws<OrderNotPayableDomainException>(() => order.ConfirmPayment("pay", 2100, Now.AddMinutes(15)));
             order.ConfirmPayment("pay", 2100, Now);
             var version = order.Version;
             order.ConfirmPayment("pay", 2100, Now);
             Assert.Equal(version, order.Version);
-            Assert.Throws<InvalidDomainException>(() => order.ConfirmPayment("other", 2100, Now));
-            Assert.Throws<InvalidDomainException>(() => order.Cancel());
+            Assert.Throws<OrderNotPayableDomainException>(() => order.ConfirmPayment("other", 2100, Now));
+            Assert.Throws<PaidOrderCancellationDomainException>(() => order.Cancel());
             order.Ship(3, "track");
             order.Deliver(3);
             Assert.Equal(OrderStatus.Delivered, order.Status);
@@ -131,10 +135,10 @@ namespace Test.Domain.Domain
             var listing = Offer(1);
             listing.Reserve(10, 1, Now, Now.AddMinutes(15));
             Assert.Equal(0, listing.AvailableCount(Now));
-            Assert.Throws<InvalidDomainException>(() => listing.Reserve(20, 1, Now, Now.AddMinutes(15)));
-            Assert.Throws<InvalidDomainException>(() => listing.Edit(1, 2000, 0, BookCondition.New, "New", null, Now));
+            Assert.Throws<InsufficientStockDomainException>(() => listing.Reserve(20, 1, Now, Now.AddMinutes(15)));
+            Assert.Throws<ListingReservedDomainException>(() => listing.Edit(1, 2000, 0, BookCondition.New, "New", null, Now));
             listing.Reserve(20, 1, Now.AddMinutes(15), Now.AddMinutes(30));
-            Assert.Throws<InvalidDomainException>(() => listing.CommitReservation(10, Now.AddMinutes(15)));
+            Assert.Throws<ReservationNotFoundDomainException>(() => listing.CommitReservation(10, Now.AddMinutes(15)));
             listing.CommitReservation(20, Now.AddMinutes(16));
             Assert.Equal(0, listing.Count);
             Assert.Empty(listing.Reservations);
@@ -264,11 +268,11 @@ namespace Test.Domain.Domain
             account.ConfirmDeposit(id, "payment", Now);
             account.ConfirmDeposit(id, "payment", Now);
             Assert.Equal(10000, account.Balance);
-            Assert.Throws<InvalidDomainException>(() => account.ConfirmDeposit(id, "other", Now));
+            Assert.Throws<WalletReferenceConflictDomainException>(() => account.ConfirmDeposit(id, "other", Now));
             account.Withdraw(6000, "order-1", "Purchase", Now);
             account.Withdraw(6000, "order-1", "Purchase", Now);
             Assert.Equal(4000, account.Balance);
-            Assert.Throws<InvalidDomainException>(() => account.Withdraw(4001, "order-2", "Purchase", Now));
+            Assert.Throws<InsufficientWalletBalanceDomainException>(() => account.Withdraw(4001, "order-2", "Purchase", Now));
             Assert.Throws<InvalidDomainException>(() => account.RequestDeposit(9999, "Deposit"));
             Assert.Throws<InvalidDomainException>(() => account.RequestDeposit(-1, "Deposit"));
         }

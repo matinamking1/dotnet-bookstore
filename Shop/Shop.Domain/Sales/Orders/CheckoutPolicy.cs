@@ -9,7 +9,7 @@ namespace Shop.Domain.Sales.Orders
         public TimeSpan ReservationDuration { get; }
         public CheckoutPolicy(ShippingMethod perSellerShipping, TimeSpan reservationDuration)
         {
-            ArgumentNullException.ThrowIfNull(perSellerShipping);
+            DomainGuard.Required(perSellerShipping, nameof(perSellerShipping));
             if (reservationDuration <= TimeSpan.Zero || reservationDuration > TimeSpan.FromDays(1))
                 throw new InvalidDomainException("مدت رزرو باید مثبت و حداکثر یک روز باشد");
             PerSellerShipping = perSellerShipping;

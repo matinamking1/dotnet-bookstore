@@ -45,7 +45,7 @@ namespace Shop.Application.Orders.Checkout
             order.Checkout(address, _policy.PerSellerShipping, now, expires);
             foreach (var purchase in purchases)
             {
-                purchase.Seller.EnsureCanSell();
+                purchase.Seller.ParticipateInSale();
                 purchase.Listing.Reserve(order.Id, purchase.Item.Count, now, expires);
             }
             // Repositories share the scoped ShopContext: one SaveChanges transaction writes order + all reservations.

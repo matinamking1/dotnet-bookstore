@@ -1,3 +1,4 @@
+using Shop.Domain.Marketplace.Listings.Exceptions;
 using Common.Domain;
 using Common.Domain.Exceptions;
 
@@ -33,7 +34,7 @@ namespace Shop.Domain.Marketplace.Listings
             string conditionDescription, string? actualImageName, DateTime now)
         {
             if (_reservations.Any(x => x.ExpiresAt > now))
-                throw new InvalidDomainException("عرضه دارای رزرو فعال قابل ویرایش نیست");
+                throw new ListingReservedDomainException("عرضه دارای رزرو فعال قابل ویرایش نیست");
             SetDetails(count, price, discountPercentage, condition, conditionDescription, actualImageName);
             Version++;
         }
@@ -83,9 +84,9 @@ namespace Shop.Domain.Marketplace.Listings
             if (previous != null && previous.ExpiresAt > now)
             {
                 if (previous.Quantity == quantity && previous.ExpiresAt == expiresAt) return;
-                throw new InvalidDomainException("این سفارش قبلاً رزرو شده است");
+                throw new ListingReservedDomainException("این سفارش قبلاً رزرو شده است");
             }
-            if (quantity > AvailableCount(now)) throw new InvalidDomainException("موجودی کافی نیست");
+            if (quantity > AvailableCount(now)) throw new InsufficientStockDomainException("موجودی کافی نیست");
             _reservations.RemoveAll(x => x.ExpiresAt <= now && x.OrderId != orderId);
             if (previous == null) _reservations.Add(new StockReservation(orderId, quantity, expiresAt));
             else previous.Renew(quantity, expiresAt);
@@ -100,9 +101,9 @@ namespace Shop.Domain.Marketplace.Listings
         public void CommitReservation(long orderId, DateTime now)
         {
             var reservation = _reservations.FirstOrDefault(x => x.OrderId == orderId)
-                ?? throw new InvalidDomainException("رزرو سفارش وجود ندارد");
-            if (reservation.ExpiresAt <= now) throw new InvalidDomainException("رزرو منقضی شده است");
-            if (Count < reservation.Quantity) throw new InvalidDomainException("موجودی کافی نیست");
+                ?? throw new ReservationNotFoundDomainException("رزرو سفارش وجود ندارد");
+            if (reservation.ExpiresAt <= now) throw new ReservationExpiredDomainException("رزرو منقضی شده است");
+            if (Count < reservation.Quantity) throw new InsufficientStockDomainException("موجودی کافی نیست");
             Count -= reservation.Quantity;
             _reservations.Remove(reservation);
             Version++;

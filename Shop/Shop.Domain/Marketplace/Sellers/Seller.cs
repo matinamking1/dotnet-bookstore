@@ -50,6 +50,11 @@ namespace Shop.Domain.Marketplace.Sellers
         public void EnsureCanSell()
         {
             if (SellerStatus != SellerStatus.Accepted) throw new InvalidDomainException("فروشنده تأیید نشده است");
+        }
+
+        public void ParticipateInSale()
+        {
+            EnsureCanSell();
             Version++;
         }
     }

@@ -1,3 +1,5 @@
+using Common.Domain.Exceptions;
+
 namespace Shop.Domain.Catalog.Shared
 {
     public record SeoData
@@ -16,12 +18,24 @@ namespace Shop.Domain.Catalog.Shared
         public SeoData(string metaTitle, string metaDescription, string metaKeyWords, bool indexPage, string canonical,
             string schema)
         {
-            MetaTitle = metaTitle;
-            MetaDescription = metaDescription;
-            MetaKeyWords = metaKeyWords;
+            MetaTitle = ValidateText(metaTitle, nameof(MetaTitle), 500);
+            MetaDescription = ValidateText(metaDescription, nameof(MetaDescription), 500);
+            MetaKeyWords = ValidateText(metaKeyWords, nameof(MetaKeyWords), 500);
             IndexPage = indexPage;
-            Canonical = canonical;
-            Schema = schema;
+            Canonical = ValidateText(canonical, nameof(Canonical), 2000);
+            Schema = ValidateText(schema, nameof(Schema), 20000);
+        }
+
+        public void EnsureValidForCategory()
+        {
+            ValidateText(Canonical, nameof(Canonical), 500);
+        }
+
+        private static string ValidateText(string? value, string name, int maximumLength)
+        {
+            if (value == null || value.Length > maximumLength)
+                throw new InvalidDomainException($"{name} از محدودیت مجاز SEO خارج است");
+            return value; // Empty metadata is valid; do not truncate or rewrite URLs.
         }
 
         public static SeoData CreateEmpty()

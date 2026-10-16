@@ -12,6 +12,10 @@
     <Project Path="Shop/Shop.Query/Shop.Query.csproj" />
   </Folder>
   <Folder Name="/Test/">
+    <Project Path="Test/Test.Application/Test.Application.csproj" Id="e9e2b541-c600-4e15-bad1-11b2d75daf74" />
     <Project Path="Test/Test.Domain/Test.Domain.csproj" Id="1ff989f1-9c25-451d-ac1e-5517651c0b88" />
+    <Project Path="Test/Test.Infrastructure/Test.Infrastructure.csproj" Id="484da8a5-5c85-4bdf-a8f2-8b61adfea338" />
+    <Project Path="Test/Test.Presentation.Facade/Test.Presentation.Facade.csproj" Id="2c4c517b-5213-4feb-8771-55c8654935b8" />
+    <Project Path="Test/Test.Query/Test.Query.csproj" Id="c62eb671-8aff-4086-81d5-62c9763e70f2" />
   </Folder>
 </Solution>

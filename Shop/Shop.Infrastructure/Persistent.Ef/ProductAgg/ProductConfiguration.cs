@@ -10,6 +10,8 @@ namespace Shop.Infrastructure.Persistent.Ef.ProductAgg
         public void Configure(EntityTypeBuilder<Book> builder)
         {
             builder.ToTable("Books", "catalog");
+            builder.Ignore(x => x.Images);
+            builder.Ignore(x => x.Specifications);
             builder.HasIndex(b => b.Slug).IsUnique();
             builder.Property(b => b.Slug).IsRequired().HasMaxLength(200);
             builder.Property(b => b.Title).IsRequired().HasMaxLength(200);

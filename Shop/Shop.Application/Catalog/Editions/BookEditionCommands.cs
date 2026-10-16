@@ -1,6 +1,7 @@
 using Common.Application;
 using Shop.Domain.Catalog.Books.Repository;
 using Shop.Domain.Catalog.Editions;
+using Shop.Domain.Catalog.Editions.Enums;
 using Shop.Domain.Catalog.Editions.Repository;
 
 namespace Shop.Application.Catalog.Editions

@@ -19,6 +19,9 @@ namespace Shop.Domain.Catalog.Books
         private readonly List<BookImage> _productImages = new();
         private List<BookSpecification> _productSpecification = new();
         private readonly List<BookAuthor> _authors = new();
+        public IReadOnlyList<BookImage> Images => _productImages.AsReadOnly();
+        public IReadOnlyList<BookSpecification> Specifications => _productSpecification.AsReadOnly();
+        // Historical mapped names retained for compatibility with the existing EF snapshot.
         public IReadOnlyList<BookImage> ProductImages => _productImages.AsReadOnly();
         public IReadOnlyList<BookSpecification> ProductSpecifications => _productSpecification.AsReadOnly();
         public IReadOnlyList<BookAuthor> Authors => _authors.AsReadOnly();
@@ -62,7 +65,7 @@ namespace Shop.Domain.Catalog.Books
             DomainGuard.Id(secondarySubCategoryId, nameof(SecondarySubCategoryId));
             if (new[] { categoryId, subCategoryId, secondarySubCategoryId }.Distinct().Count() != 3)
                 throw new InvalidDomainException("سطوح دسته‌بندی باید متفاوت باشند");
-            ArgumentNullException.ThrowIfNull(seoData);
+            DomainGuard.Required(seoData, nameof(seoData));
             Title = validTitle;
             Description = validDescription;
             CategoryId = categoryId;
@@ -73,7 +76,7 @@ namespace Shop.Domain.Catalog.Books
 
         public void SetAuthors(IEnumerable<string> names)
         {
-            var authors = names.Select(x => new BookAuthor(x)).ToList();
+            var authors = DomainGuard.Items(names, nameof(names)).Select(x => new BookAuthor(x)).ToList();
             if (authors.Count == 0 || authors.Select(x => x.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() !=
                 authors.Count)
                 throw new InvalidDomainException("حداقل یک نویسنده، بدون تکرار، لازم است");
@@ -86,6 +89,7 @@ namespace Shop.Domain.Catalog.Books
 
         public void AddImage(BookImage image)
         {
+            DomainGuard.Required(image, nameof(image));
             if (_productImages.Any(x => x.ImageName == image.ImageName || x.Sequence == image.Sequence))
                 throw new InvalidDomainException("تصویر یا ترتیب تکراری است");
             if (image.BookId != 0 && image.BookId != Id)
@@ -103,6 +107,7 @@ namespace Shop.Domain.Catalog.Books
 
         public void SetSpecification(List<BookSpecification> specifications)
         {
+            specifications = DomainGuard.Items(specifications, nameof(specifications));
             if (specifications.Select(x => x.Key).Distinct(StringComparer.OrdinalIgnoreCase).Count() !=
                 specifications.Count)
                 throw new InvalidDomainException("کلید مشخصات تکراری است");

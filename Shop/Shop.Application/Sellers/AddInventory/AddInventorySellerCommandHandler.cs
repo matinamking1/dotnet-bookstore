@@ -21,7 +21,7 @@ namespace Shop.Application.Sellers.AddInventory
             var listing = new Listing(request.SellerId, request.BookEditionId, request.Count, request.Price,
                 request.DiscountPercentage, request.Condition, request.ConditionDescription, request.ActualImageName);
             listing.Activate(seller.SellerStatus == SellerStatus.Accepted);
-            seller.EnsureCanSell();
+            seller.ParticipateInSale();
             await _listings.AddAsync(listing);
             await _listings.Save();
             return OperationResult.Success();

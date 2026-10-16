@@ -12,6 +12,17 @@ namespace Shop.Domain.Shared
             return value.Trim();
         }
 
+        public static T Required<T>(T? value, string name) where T : class =>
+            value ?? throw new NullOrEmptyDomainException($"{name} نباید null باشد");
+
+        public static List<T> Items<T>(IEnumerable<T>? values, string name) where T : class
+        {
+            var items = Required(values, name).ToList();
+            if (items.Any(x => x == null))
+                throw new NullOrEmptyDomainException($"{name} نباید عضو null داشته باشد");
+            return items;
+        }
+
         public static long Id(long value, string name)
         {
             if (value <= 0) throw new InvalidDomainException($"{name} نامعتبر است");

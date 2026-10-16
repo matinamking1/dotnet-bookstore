@@ -4,6 +4,8 @@ namespace Shop.Domain.Sales.Orders.ValueObject
 {
     public record ShippingMethod
     {
+        public string ShippingType => ShipingType;
+        // Historical mapped property retained for schema compatibility.
         public string ShipingType { get; private set; }
         public decimal ShippingCost { get; private set; }
         public ShippingMethod(string shipingType, decimal shippingCost)

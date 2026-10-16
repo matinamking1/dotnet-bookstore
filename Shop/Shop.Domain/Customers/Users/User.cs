@@ -61,13 +61,14 @@ namespace Shop.Domain.Customers.Users
 
         public void AddAddress(UserGeneralInformation address)
         {
-            ArgumentNullException.ThrowIfNull(address);
+            DomainGuard.Required(address, nameof(address));
             _addresses.Add(address.CopyFor(Id));
             Version++;
         }
 
         public void EditAddress(UserGeneralInformation address, long id)
         {
+            DomainGuard.Required(address, nameof(address));
             Address(id).Edit(address.CityId, address.PostalCode, address.PostalAddress,
                 address.PhoneNumber, address.Name, address.Family, address.NationalCode);
             Version++;
@@ -88,6 +89,7 @@ namespace Shop.Domain.Customers.Users
 
         public void SetRole(List<UserRole> roles)
         {
+            roles = DomainGuard.Items(roles, nameof(roles));
             if (roles.Select(x => x.RoleId).Distinct().Count() != roles.Count)
                 throw new InvalidDomainException("نقش تکراری است");
             var copy = roles.Select(x => new UserRole(x.RoleId) { UserId = Id }).ToList();

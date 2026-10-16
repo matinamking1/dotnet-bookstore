@@ -70,6 +70,7 @@ namespace Shop.Infrastructure.Persistent.Ef.OrderAgg
             });
             builder.OwnsOne(x => x.ShippingMethod, shipping =>
             {
+                shipping.Ignore(x => x.ShippingType);
                 shipping.Property(x => x.ShipingType).IsRequired().HasMaxLength(100);
                 shipping.Property(x => x.ShippingCost).HasPrecision(18, 2);
             });

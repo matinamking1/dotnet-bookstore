@@ -23,6 +23,7 @@ namespace Shop.Domain.Identity.Roles
 
         public void AddPermissions(List<RolePermission> permissions)
         {
+            permissions = DomainGuard.Items(permissions, nameof(permissions));
             if (permissions.Select(x => x.Permission).Distinct().Count() != permissions.Count)
                 throw new InvalidDomainException("دسترسی تکراری است");
             var copy = permissions.Select(x => new RolePermission(x.Permission) { RoleId = Id }).ToList();
@@ -32,6 +33,7 @@ namespace Shop.Domain.Identity.Roles
 
         public void AddPermission(RolePermission permission)
         {
+            DomainGuard.Required(permission, nameof(permission));
             if (_rolePermission.Any(x => x.Permission == permission.Permission)) throw new InvalidDomainException("دسترسی تکراری است");
             _rolePermission.Add(new RolePermission(permission.Permission) { RoleId = Id });
         }

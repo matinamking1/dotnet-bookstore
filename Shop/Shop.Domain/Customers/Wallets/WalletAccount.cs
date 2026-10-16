@@ -1,3 +1,4 @@
+using Shop.Domain.Customers.Wallets.Exceptions;
 using Common.Domain;
 using Common.Domain.Exceptions;
 using Common.Domain.Repository;
@@ -30,14 +31,14 @@ namespace Shop.Domain.Customers.Wallets
         {
             reference = DomainGuard.Text(reference, nameof(reference), 150);
             var entry = _entries.FirstOrDefault(x => x.TransactionId == transactionId)
-                ?? throw new InvalidDomainException("تراکنش وجود ندارد");
+                ?? throw new WalletTransactionNotFoundDomainException("تراکنش وجود ندارد");
             if (entry.WalletType != WalletType.Deposit) throw new InvalidDomainException("نوع تراکنش نامعتبر است");
             if (entry.IsFinally)
             {
                 if (entry.Reference == reference) return;
-                throw new InvalidDomainException("تراکنش با مرجع دیگری نهایی شده است");
+                throw new WalletReferenceConflictDomainException("تراکنش با مرجع دیگری نهایی شده است");
             }
-            if (_entries.Any(x => x.Reference == reference)) throw new InvalidDomainException("مرجع پرداخت تکراری است");
+            if (_entries.Any(x => x.Reference == reference)) throw new WalletReferenceConflictDomainException("مرجع پرداخت تکراری است");
             var balance = DomainGuard.Amount(Balance + entry.Price, nameof(Balance), true);
             entry.Confirm(reference, now);
             Balance = balance;
@@ -52,9 +53,9 @@ namespace Shop.Domain.Customers.Wallets
             if (existing != null)
             {
                 if (existing.WalletType == WalletType.Withdrawal && existing.Price == amount) return;
-                throw new InvalidDomainException("مرجع تراکنش تکراری است");
+                throw new WalletReferenceConflictDomainException("مرجع تراکنش تکراری است");
             }
-            if (amount > Balance) throw new InvalidDomainException("اعتبار کافی نیست");
+            if (amount > Balance) throw new InsufficientWalletBalanceDomainException("اعتبار کافی نیست");
             var entry = new WalletEntry(amount, description, WalletType.Withdrawal);
             entry.Confirm(reference, now);
             _entries.Add(entry);
