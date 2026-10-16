@@ -7,10 +7,12 @@ namespace Shop.Infrastructure.Files
     {
         public async Task<bool> IsImageAsync(IUploadedFile file, CancellationToken cancellationToken)
         {
+            ArgumentNullException.ThrowIfNull(file);
             cancellationToken.ThrowIfCancellationRequested();
             if (!OperatingSystem.IsWindowsVersionAtLeast(6, 1))
                 throw new PlatformNotSupportedException("The configured image decoder requires Windows.");
-            if (file.Length <= 0 || file.Length > UploadLimits.MaximumBytes ||
+            var expectedLength = file.Length;
+            if (expectedLength <= 0 || expectedLength > UploadLimits.MaximumBytes ||
                 !ImageFileNamePolicy.Allows(file.FileName)) return false;
             await using var input = file.OpenReadStream();
             using var buffer = new MemoryStream();
@@ -18,14 +20,16 @@ namespace Shop.Infrastructure.Files
             int read;
             while ((read = await input.ReadAsync(chunk, cancellationToken)) > 0)
             {
-                if (buffer.Length + read > UploadLimits.MaximumBytes) return false;
+                if (buffer.Length + read > expectedLength || buffer.Length + read > UploadLimits.MaximumBytes) return false;
                 await buffer.WriteAsync(chunk.AsMemory(0, read), cancellationToken);
             }
-            if (buffer.Length != file.Length) return false;
+            cancellationToken.ThrowIfCancellationRequested();
+            if (buffer.Length != expectedLength) return false;
             buffer.Position = 0;
             try
             {
                 using var image = Image.FromStream(buffer, false, true);
+                cancellationToken.ThrowIfCancellationRequested();
                 return (long)image.Width * image.Height <= 40000000;
             }
             catch (ArgumentException) { return false; }

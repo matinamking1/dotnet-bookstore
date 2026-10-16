@@ -145,7 +145,7 @@ namespace Test.Domain.Persistence
             using var scope = Provider.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<ShopContext>();
             Assert.False(context.Database.HasPendingModelChanges());
-            Assert.Single(await context.Database.GetAppliedMigrationsAsync());
+            Assert.Equal(context.Database.GetMigrations().ToArray(), (await context.Database.GetAppliedMigrationsAsync()).ToArray());
             var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
             var search = await mediator.Send(new SearchBooksQuery(Author: "Author", Publisher: "Publisher",
                 Translator: "Translator", Isbn: "9780306406157", Condition: BookCondition.Good, MaximumPrice: 900));
@@ -188,7 +188,7 @@ namespace Test.Domain.Persistence
             finally { await context.Database.CloseConnectionAsync(); }
             Assert.Equal(1, await context.Books.CountAsync());
             Assert.Equal(1, await context.Listings.CountAsync());
-            Assert.Single(await context.Database.GetAppliedMigrationsAsync());
+            Assert.Equal(context.Database.GetMigrations().ToArray(), (await context.Database.GetAppliedMigrationsAsync()).ToArray());
         }
 
         [SqlServerFact]

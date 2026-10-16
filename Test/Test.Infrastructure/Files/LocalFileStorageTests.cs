@@ -72,6 +72,51 @@ namespace Test.Infrastructure.Files
             Assert.True(File.Exists(Path.Combine(_root, "files", "data.txt")));
         }
 
+        [Fact]
+        public async Task Cancellation_at_end_of_stream_removes_the_created_file_and_disposes_input()
+        {
+            using var source = new CancellationTokenSource();
+            var upload = new EndOfStreamCancelUpload("data.txt", new byte[] { 1, 2, 3 }, source);
+            await Assert.ThrowsAsync<OperationCanceledException>(() => Service.SaveAsync(upload, "files", source.Token));
+            Assert.Empty(Directory.GetFiles(Path.Combine(_root, "files")));
+            Assert.NotNull(upload.OpenedStream);
+            Assert.False(upload.OpenedStream.CanRead);
+        }
+
+        [Theory]
+        [InlineData("../outside")]
+        [InlineData(".")]
+        public void Invalid_area_configuration_is_rejected_before_creating_files(string path)
+        {
+            Assert.Throws<ArgumentException>(() => new LocalFileStorageOptions(_root,
+                new Dictionary<string, string> { ["files"] = path }));
+            Assert.False(Directory.Exists(_root));
+        }
+
+        [Theory]
+        [InlineData("data.txt.")]
+        [InlineData("data.txt ")]
+        [InlineData("nested/data.txt")]
+        public async Task Ambiguous_or_nested_file_names_are_rejected(string name)
+        {
+            await Assert.ThrowsAsync<ArgumentException>(() => Service.SaveAsync(new Upload(name, new byte[] { 1 }), "files"));
+            Assert.False(Directory.Exists(_root));
+        }
+
+        [Fact]
+        public async Task Storage_options_copy_the_area_map_and_deleting_absent_files_is_idempotent()
+        {
+            var areas = new Dictionary<string, string> { ["files"] = "safe" };
+            var options = new LocalFileStorageOptions(_root, areas);
+            areas["files"] = "../outside";
+            var storage = new LocalFileStorage(options);
+            var name = await storage.SaveAsync(new Upload("data.txt", new byte[] { 1 }), "files");
+            Assert.True(File.Exists(Path.Combine(_root, "safe", name)));
+            await storage.DeleteAsync("files", name);
+            await storage.DeleteAsync("files", name);
+            await storage.DeleteAsync("files", "missing.txt");
+        }
+
         public void Dispose()
         {
             var expectedParent = Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar);

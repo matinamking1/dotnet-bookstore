@@ -1,7 +1,6 @@
 using Shop.Infrastructure.Security;
 using System.Security.Cryptography;
 using System.Text;
-
 namespace Test.Infrastructure.Security
 {
     public class PasswordHasherTests
@@ -20,5 +19,15 @@ namespace Test.Infrastructure.Security
             Assert.False(hasher.Verify("PBKDF2-SHA256$600000$bad$bad", "password"));
         }
 
+        [Theory]
+        [InlineData("")]
+        [InlineData("PBKDF2-SHA256$-1$bad$bad")]
+        [InlineData("PBKDF2-SHA256$600000$bad$bad$extra")]
+        public void Invalid_stored_formats_do_not_verify(string storedHash) =>
+            Assert.False(new Pbkdf2PasswordHasher().Verify(storedHash, "password"));
+
+        [Fact]
+        public void Excessive_stored_payload_is_rejected_before_parsing() =>
+            Assert.False(new Pbkdf2PasswordHasher().Verify("PBKDF2-SHA256$600000$" + new string('$', 10000), "password"));
     }
 }

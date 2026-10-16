@@ -94,7 +94,7 @@ dotnet test Test/Test.Domain/Test.Domain.csproj --no-restore
 - ابزار schema بدون اتصال به دیتابیس:
 ```powershell
 dotnet run --project tools/DatabaseScripts/DatabaseScripts.csproj -- --check
-dotnet run --project tools/DatabaseScripts/DatabaseScripts.csproj -- --output Shop/Shop.Infrastructure/Persistent.Ef/Migrations/InitialBookstore.sql
+dotnet run --project tools/DatabaseScripts/DatabaseScripts.csproj -- --output Shop/Shop.Infrastructure/Persistent.Ef/Migrations/Bookstore.sql
 ```
 - تا وقتی میزبان اجرایی اضافه نشده، فرمان dotnet run برای اجرای فروشگاه ارائه نکن.
 

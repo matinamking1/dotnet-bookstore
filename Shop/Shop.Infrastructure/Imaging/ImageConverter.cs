@@ -10,10 +10,13 @@ namespace Shop.Infrastructure.Imaging
     {
         public static void Resize(Stream input, Stream output, int width, int height, long quality = 75)
         {
-            if (width <= 0 || height <= 0 || (long)width * height > 40000000)
+            ValidateStreams(input, output);
+            if (width <= 0 || (long)width * height > 40000000)
                 throw new ArgumentOutOfRangeException(nameof(width));
+            if (height <= 0) throw new ArgumentOutOfRangeException(nameof(height));
             ValidateQuality(quality);
             using var source = Image.FromStream(input, false, true);
+            ValidatePixelCount(source);
             using var resized = new Bitmap(width, height);
             using (var graphics = Graphics.FromImage(resized))
             {
@@ -26,9 +29,26 @@ namespace Shop.Infrastructure.Imaging
 
         public static void Compress(Stream input, Stream output, long quality)
         {
+            ValidateStreams(input, output);
             ValidateQuality(quality);
             using var image = Image.FromStream(input, false, true);
+            ValidatePixelCount(image);
             SaveJpeg(image, output, quality);
+        }
+
+        private static void ValidateStreams(Stream input, Stream output)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            ArgumentNullException.ThrowIfNull(output);
+            if (!input.CanRead) throw new ArgumentException("Input must be readable", nameof(input));
+            if (!output.CanWrite) throw new ArgumentException("Output must be writable", nameof(output));
+            if (ReferenceEquals(input, output)) throw new ArgumentException("Input and output must be different streams", nameof(output));
+        }
+
+        private static void ValidatePixelCount(Image image)
+        {
+            if ((long)image.Width * image.Height > 40000000)
+                throw new InvalidDataException("Image dimensions exceed the allowed pixel count");
         }
 
         private static void ValidateQuality(long quality)

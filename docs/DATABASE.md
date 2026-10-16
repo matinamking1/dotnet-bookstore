@@ -2,7 +2,7 @@
 
 ## فایل‌ها و دامنه تغییر
 
-نگاشت‌های EF، migration اولیه، Designer، ShopContextModelSnapshot و InitialBookstore.sql در Shop/Shop.Infrastructure/Persistent.Ef قرار دارند. provider فعلی SQL Server و نسخه EF Core همان 10.0.12 است.
+نگاشت‌های EF، migrationها، Designerها و ShopContextModelSnapshot در Shop/Shop.Infrastructure/Persistent.Ef قرار دارند. InitialBookstore.sql اسکریپت تاریخی migration اولیه است؛ Bookstore.sql اسکریپت idempotent فعلی شامل همه migrationهاست. provider فعلی SQL Server و نسخه EF Core همان 10.0.12 است.
 
 این تغییر هیچ migrationی روی دیتابیس موجود کاربر اجرا نمی‌کند. تست یکپارچه فقط دیتابیس موقت خودش در LocalDB را می‌سازد و حذف می‌کند.
 
@@ -24,12 +24,27 @@ SQL قابل بررسی idempotent است و از __EFMigrationsHistory استف
 ```powershell
 dotnet restore tools/DatabaseScripts/DatabaseScripts.csproj
 dotnet run --project tools/DatabaseScripts/DatabaseScripts.csproj --no-restore -- --check
-dotnet run --project tools/DatabaseScripts/DatabaseScripts.csproj --no-restore -- --output Shop/Shop.Infrastructure/Persistent.Ef/Migrations/InitialBookstore.sql
+dotnet run --project tools/DatabaseScripts/DatabaseScripts.csproj --no-restore -- --output Shop/Shop.Infrastructure/Persistent.Ef/Migrations/Bookstore.sql
 ```
 
 DatabaseScripts هیچ اتصال یا database update انجام نمی‌دهد. اجرای SQL روی یک دیتابیس منتخب، عملی جداگانه است که باید پس از بررسی و با مجوز همان محیط انجام شود.
 
 برای migration بعدی باید ابزار design-time سازگار EF Core 10 در محیط توسعه آماده باشد. ابزار موقت تولید migration در این تغییر از cache محلی استفاده کرده است؛ EF Design به وابستگی‌های برنامه اضافه نشده و نصب سراسری ابزار مفروض نیست.
+
+## تکمیل روابط و استفاده با Dapper
+
+Migration جدید `20261016081348_CompleteDomainRelationships` بعد از InitialBookstore اجرا می‌شود؛ migration اولیه و SQL تاریخی آن بازنویسی نشده‌اند.
+
+- چهار FK جدید، `OrderShipments.SellerId` را به فروشنده و ستون‌های `OrderItems.Book_BookId`، `Book_BookEditionId` و `Book_SellerId` را به کتاب، نسخه و فروشنده متصل می‌کنند. روی این چهار ارجاع index ایجاد می‌شود و حذف به‌صورت Restrict است.
+- User نسبت به Seller، WalletAccount و Wishlist در مدل EF یک‌به‌یک است؛ User می‌تواند هیچ‌کدام را نداشته باشد، ولی هر مورد موجود یک User معتبر دارد و به‌ازای هر User حداکثر یکی وجود دارد. unique indexهای قبلی حفظ شده‌اند و Aggregateها مستقل مانده‌اند.
+- حذف State دارای City و حذف User/Book دارای Comment به‌جای cascade، Restrict است؛ حذف Root مستقل نباید موجودیت‌های مستقل مرتبط را پنهانی حذف کند.
+- مالکیت فرزندان سفارش، رزروها، entries کیف پول، علاقه‌مندی و مجموعه‌های owned تغییر نکرده است. FK snapshot فقط صحت شناسه را تضمین می‌کند؛ عنوان، قیمت، ناشر، نشانی و سایر مقادیر تاریخی از داده زنده بازسازی نمی‌شوند.
+- قبل از تغییر schema، شناسه‌های تاریخی بررسی می‌شوند. snapshot نامعتبر با SQL error 51001 و فروشنده نامعتبر مرسوله با 51002 متوقف می‌شود؛ migration هیچ شناسه‌ای را حدس نمی‌زند و هیچ ردیفی را حذف یا اصلاح خودکار نمی‌کند. ابتدا داده ناسازگار روی کپی مجاز بررسی و نگاشت آن تأیید شود.
+- FK صحت وجود و ارتباط کلید را تضمین می‌کند؛ تطابق همه داده‌های یک خرید، مالکیت و مجوز آن همچنان در use case و قواعد Domain بررسی می‌شوند.
+
+Dapper نگاشت Fluent EF، owned navigation یا tracking را اجرا نمی‌کند. schema/FK/indexها پس از اجرای مجاز migration در خود SQL Server وجود دارند و برای هر دو ابزار معتبرند؛ query دپر باید JOIN و alias را صریح بنویسد و DTO خواندنی برگرداند. مثال تست واقعی در `Test/Test.Infrastructure/Persistence/RelationshipConfigurationTests.cs` است: Order به Item، Listing، Book، Edition، Seller و Shipment متصل می‌شود و عنوان snapshot مستقل از عنوان فعلی خوانده می‌شود. تبدیل نوشتن مالی به Dapper بخشی از این تغییر نیست؛ همان Context و Save تراکنشی Application حفظ شده‌اند.
+
+جدول‌های اصلی برای JOIN: `[catalog].[Books]` و `[catalog].[BookEditions]`، `[seller].[Listings]` و `[seller].[Sellers]`، `[order].[Orders]`، `[order].[OrderItems]` و `[order].[OrderShipments]`. نام ستون‌های snapshot با پیشوند `Book_` حفظ شده‌اند؛ برای DTO alias صریح استفاده شود و SELECT * مبنای قرارداد نباشد.
 
 ## دیتابیس قدیمی دارای داده
 

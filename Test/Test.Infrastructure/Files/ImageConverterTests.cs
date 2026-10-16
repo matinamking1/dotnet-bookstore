@@ -1,3 +1,4 @@
+using Test.Infrastructure.Support;
 using System.Drawing;
 using ImageConverter = Shop.Infrastructure.Imaging.ImageConverter;
 
@@ -6,7 +7,7 @@ namespace Test.Infrastructure.Files
     [System.Runtime.Versioning.SupportedOSPlatform("windows6.1")]
     public class ImageConverterTests
     {
-        [Fact]
+        [WindowsFact]
         public void Resizing_produces_requested_dimensions_without_closing_caller_streams()
         {
             using var input = new MemoryStream(Convert.FromBase64String("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"));
@@ -20,7 +21,7 @@ namespace Test.Infrastructure.Files
             Assert.Equal(2, image.Height);
         }
 
-        [Fact]
+        [WindowsFact]
         public void Invalid_dimensions_or_quality_are_rejected_before_processing()
         {
             using var input = new MemoryStream();
@@ -28,6 +29,17 @@ namespace Test.Infrastructure.Files
             Assert.Throws<ArgumentOutOfRangeException>(() => ImageConverter.Resize(input, output, 0, 1));
             Assert.Throws<ArgumentOutOfRangeException>(() => ImageConverter.Compress(input, output, 101));
             Assert.Equal(0, output.Length);
+        }
+
+        [WindowsFact]
+        public void Conversion_rejects_unusable_streams_without_owning_them()
+        {
+            using var stream = new MemoryStream();
+            Assert.Throws<ArgumentException>(() => ImageConverter.Compress(stream, stream, 75));
+            using var readOnly = new MemoryStream(new byte[] { 1 }, false);
+            Assert.Throws<ArgumentException>(() => ImageConverter.Compress(stream, readOnly, 75));
+            Assert.True(stream.CanWrite);
+            Assert.True(readOnly.CanRead);
         }
     }
 }

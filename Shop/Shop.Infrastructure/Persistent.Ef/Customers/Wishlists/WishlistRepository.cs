@@ -1,0 +1,13 @@
+using Microsoft.EntityFrameworkCore;
+using Shop.Domain.Customers.Wishlists;
+using Shop.Infrastructure.Persistent.Ef.Shared;
+
+namespace Shop.Infrastructure.Persistent.Ef.Customers.Wishlists
+{
+    internal class WishlistRepository : BaseRepository<Wishlist>, IWishlistRepository
+    {
+        public WishlistRepository(ShopContext context) : base(context) { }
+        public Task<Wishlist?> GetByUser(long userId) =>
+            Context.Wishlists.AsTracking().FirstOrDefaultAsync(x => x.UserId == userId);
+    }
+}

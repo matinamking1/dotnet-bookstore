@@ -4,68 +4,90 @@ namespace Shop.Infrastructure.Files
 {
     public sealed class LocalFileStorage : IFileStorage
     {
-        private readonly string _root;
-        private readonly IReadOnlyDictionary<string, string> _storageAreas;
+        private const int BufferSize = 81920;
+        private readonly LocalFileStorageOptions _options;
+
+        public LocalFileStorage(LocalFileStorageOptions options)
+        {
+            ArgumentNullException.ThrowIfNull(options);
+            _options = options;
+        }
+
         public LocalFileStorage(string root, IReadOnlyDictionary<string, string> storageAreas)
+            : this(new LocalFileStorageOptions(root, storageAreas)) { }
+
+        private string DirectoryFor(string storageArea)
         {
-            _root = Path.GetFullPath(root);
-            _storageAreas = new Dictionary<string, string>(storageAreas, StringComparer.Ordinal);
+            ArgumentException.ThrowIfNullOrWhiteSpace(storageArea);
+            return _options.StorageAreas.TryGetValue(storageArea, out var path)
+                ? path : throw new ArgumentException("Unknown storage area", nameof(storageArea));
         }
 
-        private string DirectoryFor(string storageArea) => _storageAreas.TryGetValue(storageArea, out var path)
-            ? path : throw new ArgumentException("Unknown storage area", nameof(storageArea));
+        public Task SaveFile(IUploadedFile file, string directoryPath) =>
+            SaveFile(file, directoryPath, CancellationToken.None);
 
-        public Task SaveFile(IUploadedFile file, string directoryPath) => SaveFile(file, directoryPath, CancellationToken.None);
-        public Task<string> SaveAsync(IUploadedFile file, string directoryPath) =>
-            SaveAsync(file, directoryPath, CancellationToken.None);
-
-        public async Task SaveFile(IUploadedFile file, string directoryPath, CancellationToken cancellationToken)
+        public Task SaveFile(IUploadedFile file, string directoryPath, CancellationToken cancellationToken)
         {
             ArgumentNullException.ThrowIfNull(file);
-            await Write(file, directoryPath, FileName(file.FileName), cancellationToken);
+            return WriteAsync(file, directoryPath, StoragePathPolicy.FileName(file.FileName), cancellationToken);
         }
 
-        public async Task<string> SaveAsync(IUploadedFile file, string directoryPath, CancellationToken cancellationToken)
+        public Task<string> SaveAsync(IUploadedFile file, string storageArea) =>
+            SaveAsync(file, storageArea, CancellationToken.None);
+
+        public async Task<string> SaveAsync(IUploadedFile file, string storageArea, CancellationToken cancellationToken)
         {
             ArgumentNullException.ThrowIfNull(file);
-            var extension = Path.GetExtension(FileName(file.FileName)).ToLowerInvariant();
+            cancellationToken.ThrowIfCancellationRequested();
+            var directory = DirectoryFor(storageArea);
+            var extension = Path.GetExtension(StoragePathPolicy.FileName(file.FileName)).ToLowerInvariant();
             if (extension.Length > 10 || extension.Skip(1).Any(c => !char.IsAsciiLetterOrDigit(c)))
                 throw new InvalidDataException("Invalid file extension");
             var name = Guid.NewGuid().ToString("N") + extension;
-            await Write(file, DirectoryFor(directoryPath), name, cancellationToken);
+            await WriteAsync(file, directory, name, cancellationToken);
             return name;
         }
 
-        private async Task Write(IUploadedFile file, string directory, string name, CancellationToken cancellationToken)
+        private async Task WriteAsync(IUploadedFile file, string directory, string name, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (file.Length <= 0 || file.Length > Common.Application.Files.UploadLimits.MaximumBytes)
+            var expectedLength = file.Length;
+            if (expectedLength <= 0 || expectedLength > UploadLimits.MaximumBytes)
                 throw new InvalidDataException("File size is outside the allowed range");
             var folder = Resolve(directory);
             Directory.CreateDirectory(folder);
-            var path = Resolve(Path.GetRelativePath(_root, Path.Combine(folder, name)));
-            // Never overwrite an existing file. Only clean up files created by this operation.
-            await using var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None,
-                81920, FileOptions.Asynchronous);
+            var path = Resolve(Path.GetRelativePath(_options.RootPath, Path.Combine(folder, name)));
+            // Opening outside the cleanup block ensures an existing file is never deleted on a name collision.
+            var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None,
+                BufferSize, FileOptions.Asynchronous);
             try
             {
-                await using var input = file.OpenReadStream();
-                var buffer = new byte[81920];
-                long total = 0;
-                int read;
-                while ((read = await input.ReadAsync(buffer, cancellationToken)) > 0)
+                await using (output)
                 {
-                    total += read;
-                    if (total > Common.Application.Files.UploadLimits.MaximumBytes)
-                        throw new InvalidDataException("File exceeds the allowed size");
-                    await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
+                    await using var input = file.OpenReadStream();
+                    var buffer = new byte[BufferSize];
+                    long total = 0;
+                    int read;
+                    while ((read = await input.ReadAsync(buffer, cancellationToken)) > 0)
+                    {
+                        total += read;
+                        if (total > expectedLength || total > UploadLimits.MaximumBytes)
+                            throw new InvalidDataException("File exceeds the declared or allowed size");
+                        await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
+                    }
+                    if (total != expectedLength) throw new InvalidDataException("File length does not match its content");
+                    cancellationToken.ThrowIfCancellationRequested();
+                    await output.FlushAsync(cancellationToken);
                 }
-                if (total != file.Length) throw new InvalidDataException("File length does not match its content");
+                cancellationToken.ThrowIfCancellationRequested();
             }
-            catch
+            catch (Exception operationError)
             {
-                await output.DisposeAsync();
-                File.Delete(path);
+                try { File.Delete(path); }
+                catch (Exception cleanupError) when (cleanupError is IOException or UnauthorizedAccessException)
+                {
+                    throw new FileStorageCleanupException(operationError, cleanupError);
+                }
                 throw;
             }
         }
@@ -77,43 +99,23 @@ namespace Shop.Infrastructure.Files
             return Task.CompletedTask;
         }
 
-        public void Delete(string path, string fileName) => Delete(Path.Combine(DirectoryFor(path), FileName(fileName)));
+        public void Delete(string storageArea, string fileName) =>
+            Delete(Path.Combine(DirectoryFor(storageArea), StoragePathPolicy.FileName(fileName)));
+
         public void Delete(string filePath)
         {
             var path = Resolve(filePath);
-            if (File.Exists(path)) File.Delete(path);
+            try { File.Delete(path); }
+            catch (DirectoryNotFoundException) { } // Deleting an already absent file is idempotent.
         }
+
         public void DeleteDirectory(string directoryPath)
         {
             var path = Resolve(directoryPath);
-            // Recursive deletion is intentionally disallowed: callers must enumerate their own files explicitly.
+            // Nonrecursive deletion protects files not owned by this operation.
             if (Directory.Exists(path)) Directory.Delete(path, false);
         }
 
-        private string Resolve(string relativePath)
-        {
-            if (string.IsNullOrWhiteSpace(relativePath) || Path.IsPathRooted(relativePath))
-                throw new ArgumentException("A relative storage path is required", nameof(relativePath));
-            var path = Path.GetFullPath(Path.Combine(_root, relativePath));
-            if (!path.StartsWith(_root.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar,
-                    OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
-                throw new ArgumentException("Path escapes the storage root", nameof(relativePath));
-            for (var current = path; current != null; current = Path.GetDirectoryName(current))
-            {
-                if ((File.Exists(current) || Directory.Exists(current)) &&
-                    (File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
-                    throw new IOException("Links are not allowed in storage paths");
-                if (string.Equals(current, _root, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)) break;
-            }
-            return path;
-        }
-
-        private static string FileName(string name)
-        {
-            if (string.IsNullOrWhiteSpace(name) || name is "." or ".." ||
-                name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || name.Contains('/') || name.Contains('\\'))
-                throw new ArgumentException("Invalid file name", nameof(name));
-            return name;
-        }
+        private string Resolve(string relativePath) => StoragePathPolicy.Resolve(_options.RootPath, relativePath);
     }
 }
