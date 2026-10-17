@@ -1,6 +1,6 @@
 namespace Shop.Domain.Shared
 {
-    public record AddressDetails
+    public sealed record AddressDetails
     {
         public long CityId { get; }
         public string PostalCode { get; }

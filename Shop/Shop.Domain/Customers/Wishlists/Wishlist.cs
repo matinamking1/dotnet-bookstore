@@ -5,7 +5,7 @@ using Shop.Domain.Marketplace.Listings;
 
 namespace Shop.Domain.Customers.Wishlists
 {
-    public class Wishlist : AggregateRoot
+    public sealed class Wishlist : AggregateRoot
     {
         public long UserId { get; private set; }
         public long Version { get; private set; }
@@ -36,7 +36,7 @@ namespace Shop.Domain.Customers.Wishlists
         }
     }
 
-    public class WishlistItem
+    public sealed class WishlistItem
     {
         public Guid Id { get; private set; }
         public long BookId { get; private set; }

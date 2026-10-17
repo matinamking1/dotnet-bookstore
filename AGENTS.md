@@ -10,7 +10,8 @@
 - Solution ریشه `KetabKhone.slnx` است: سه پروژه Common، پنج پروژه Shop و پنج پروژه تست Domain، Application، Infrastructure، Query و Presentation.Facade؛ هدف همگی net10.0 است. پوشه واقعی مشترک `Commin` است.
 - `Common.Domain`: SeedWork، BaseEntity، AggregateRoot، BaseDomainEvent، استثناها، قرارداد Repository و ابزارهای پایه. وابستگی پکیجی ندارد؛ MediatR و نگاشت persistence نباید به آن برگردند.
 - `Shop.Domain` فقط به Common.Domain ارجاع دارد. پوشه‌ها بخش‌های کسب‌وکار یک برنامه یکپارچه‌اند، نه microserviceهای مستقل:
-  - `Catalog/Books`: اثر کتاب، نویسندگان، تصاویر و مشخصات تکمیلی.
+  - `Catalog/Books`: اثر کتاب، ارتباط با نویسندگان، تصاویر و مشخصات تکمیلی.
+  - `Catalog/Authors`: هویت مستقل نویسنده، slug و بیوگرافی؛ ارتباط چندبه‌چند با کتاب از طریق BookAuthors.
   - `Catalog/Editions`: نسخه انتشار/ترجمه، ناشر، شابک، زبان و قالب.
   - `Catalog/Categories`، `Catalog/Reviews` و `Catalog/Shared`: دسته‌بندی، نظر کتاب و SeoData.
   - `Marketplace/Sellers` و `Marketplace/Listings`: هویت فروشنده و عرضه مستقل با موجودی و رزرو.

@@ -3,7 +3,7 @@ using Shop.Domain.Shared;
 
 namespace Shop.Domain.Customers.Users
 {
-    public class UserGeneralInformation : BaseEntity
+    public sealed class UserGeneralInformation : BaseEntity
     {
         public long UserId { get; internal set; }
         public long CityId { get; private set; }
@@ -16,14 +16,11 @@ namespace Shop.Domain.Customers.Users
         public bool ActiveAddress { get; private set; }
         private UserGeneralInformation() { }
 
-        public UserGeneralInformation(long city, string postalCode, string postalAddress, string phoneNumber,
-            string name, string family, string nationalCode) =>
-            Edit(city, postalCode, postalAddress, phoneNumber, name, family, nationalCode);
+        internal UserGeneralInformation(AddressDetails details) => Edit(details);
 
-        internal void Edit(long city, string postalCode, string postalAddress, string phoneNumber,
-            string name, string family, string nationalCode)
+        internal void Edit(AddressDetails details)
         {
-            var validated = new AddressDetails(city, postalCode, postalAddress, phoneNumber, name, family, nationalCode);
+            var validated = DomainGuard.Required(details, nameof(details));
             CityId = validated.CityId;
             PostalCode = validated.PostalCode;
             PostalAddress = validated.PostalAddress;
@@ -34,7 +31,5 @@ namespace Shop.Domain.Customers.Users
         }
 
         internal void SetActive(bool active) => ActiveAddress = active;
-        internal UserGeneralInformation CopyFor(long userId) =>
-            new(CityId, PostalCode, PostalAddress, PhoneNumber, Name, Family, NationalCode) { UserId = userId };
     }
 }

@@ -1,3 +1,5 @@
+using Shop.Domain.Shared;
+using Shop.Domain.Shared.ValueObject;
 using Shop.Domain.Customers.Wallets;
 using Shop.Domain.Customers.Wallets.Exceptions;
 using Shop.Domain.Marketplace.Listings;
@@ -16,8 +18,8 @@ namespace Test.Domain.Domain.Sales
         {
             var order = new Order(1);
             order.AddItem(1, 100m, 1, new PurchasedBook(1, 2, 3, "Book", null, "Publisher", null,
-                "Shop", "book", "cover.jpg", BookCondition.New, "New"));
-            order.Checkout(new OrderAddress(1, "1234567890", "Address", "09123456789", "Name", "Family", "1234567891"),
+                "Shop", new Slug("book"), "cover.jpg", BookCondition.New, "New"));
+            order.Checkout(new OrderAddress(new AddressDetails(1, "1234567890", "Address", "09123456789", "Name", "Family", "1234567891")),
                 new ShippingMethod("Post", 0), Now, Now.AddMinutes(15));
             return order;
         }

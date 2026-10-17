@@ -5,7 +5,7 @@ using Shop.Domain.Marketplace.Sellers.Services;
 
 namespace Shop.Domain.Marketplace.Sellers
 {
-    public class Seller : AggregateRoot
+    public sealed class Seller : AggregateRoot
     {
         public long UserId { get; private set; }
         public string ShopName { get; private set; } = string.Empty;

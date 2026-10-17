@@ -693,7 +693,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Migrations
                                 .HasForeignKey("BookId");
                         });
 
-                    b.OwnsMany("Shop.Domain.Catalog.Books.BookImage", "ProductImages", b1 =>
+                    b.OwnsMany("Shop.Domain.Catalog.Books.BookImage", "Images", b1 =>
                         {
                             b1.Property<long>("Id")
                                 .ValueGeneratedOnAdd()
@@ -726,7 +726,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Migrations
                                 .HasForeignKey("BookId");
                         });
 
-                    b.OwnsMany("Shop.Domain.Catalog.Books.BookSpecification", "ProductSpecifications", b1 =>
+                    b.OwnsMany("Shop.Domain.Catalog.Books.BookSpecification", "Specifications", b1 =>
                         {
                             b1.Property<long>("Id")
                                 .ValueGeneratedOnAdd()
@@ -763,9 +763,9 @@ namespace Shop.Infrastructure.Persistent.Ef.Migrations
 
                     b.Navigation("Authors");
 
-                    b.Navigation("ProductImages");
+                    b.Navigation("Images");
 
-                    b.Navigation("ProductSpecifications");
+                    b.Navigation("Specifications");
 
                     b.Navigation("SeoData")
                         .IsRequired();

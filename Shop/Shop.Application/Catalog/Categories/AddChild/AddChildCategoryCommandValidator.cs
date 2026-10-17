@@ -1,3 +1,4 @@
+using Shop.Application.Shared.Validation;
 using Common.Application.Validation;
 using FluentValidation;
 
@@ -16,10 +17,7 @@ namespace Shop.Application.Catalog.Categories.AddChild
                 .NotNull()
                 .WithMessage(ValidationMessages.RequiredField("عنوان"));
 
-            RuleFor(x => x.Slug)
-                .NotEmpty()
-                .NotNull()
-                .WithMessage(ValidationMessages.RequiredField("Slug"));
+            RuleFor(x => x.Slug).ValidSlug();
         }
     }
 }

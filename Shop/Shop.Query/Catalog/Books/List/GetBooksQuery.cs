@@ -20,7 +20,7 @@ namespace Shop.Query.Catalog.Books
             _access.RequireAdministrator(); QueryInput.Text(request.Text);
             var query=_context.Books.AsQueryable();
             if (!string.IsNullOrWhiteSpace(request.Text)) query=query.Where(x => x.Title.Contains(request.Text));
-            return await ReadPaging.Read(query.OrderBy(x => x.Id).Select(x => new BookSummaryDto(x.Id,x.Title,x.Slug,x.ImageName)), request.Page,request.Take,cancellationToken);
+            return await ReadPaging.Read(query.OrderBy(x => x.Id).Select(x => new BookSummaryDto(x.Id,x.Title,x.Slug.Value,x.ImageName)), request.Page,request.Take,cancellationToken);
         }
     }
 }

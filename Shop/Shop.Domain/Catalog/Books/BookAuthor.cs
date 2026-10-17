@@ -1,8 +1,14 @@
 namespace Shop.Domain.Catalog.Books
 {
-    public class BookAuthor
+    // Association owned by Book; Author remains an independent aggregate.
+    public sealed class BookAuthor
     {
-        public string Name { get; private set; }
-        public BookAuthor(string name) => Name = DomainGuard.Text(name, nameof(Name), 200);
+        public long AuthorId { get; private set; }
+
+        private BookAuthor()
+        {
+        }
+
+        internal BookAuthor(long authorId) => AuthorId = DomainGuard.Id(authorId, nameof(AuthorId));
     }
 }

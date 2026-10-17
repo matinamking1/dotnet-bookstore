@@ -1,3 +1,4 @@
+using Shop.Domain.Shared;
 using Common.Application;
 using Shop.Domain.Marketplace.Listings;
 using Shop.Domain.Marketplace.Sellers.Enums;
@@ -25,8 +26,8 @@ namespace Shop.Application.Sales.Orders.Checkout
             cancellationToken.ThrowIfCancellationRequested();
             var order = await _orders.GetTracking(request.OrderId);
             if (order == null || order.UserId != request.UserId) return OperationResult.NotFound();
-            var address = new OrderAddress(request.CityId, request.PostalCode, request.PostalAddress,
-                request.PhoneNumber, request.Name, request.Family, request.NationalCode);
+            var address = new OrderAddress(new AddressDetails(request.CityId, request.PostalCode, request.PostalAddress,
+                request.PhoneNumber, request.Name, request.Family, request.NationalCode));
             var now = _time.GetUtcNow().UtcDateTime;
             var expires = now + _policy.ReservationDuration;
             // Validate the entire purchase before mutating tracked entities.

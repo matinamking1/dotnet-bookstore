@@ -21,6 +21,7 @@
 - `Shared/Files/StorageAreas` نام‌های منطقی محل ذخیره دارد؛ مسیر واقعی فقط در Infrastructure نگاشت می‌شود و این پوشه محل قواعد کسب‌وکار یا هماهنگی use caseها نیست.
 
 ## CQRS و Handler
+- وقتی API دامنه Value Object می‌گیرد، Handler ورودی خام Command/DTO را پیش از mutation به نوع دامنه تبدیل کند؛ مانند new Slug(request.Slug) و new AddressDetails(...). Value Object موجود را مستقیم منتقل کن و برای فراخوانی Domain آن را به string باز و دوباره نساز. قرارداد HTTP/Command لازم نیست نوع دامنه را مستقیماً expose کند؛ اعتبارسنجی ورودی و Guard دامنه مرزهای مستقل‌اند.
 - Commandها از IBaseCommand یا IBaseCommand<TData> و Handlerها از IBaseCommandHandler متناظر استفاده کنند؛ قرارداد نتیجه OperationResult فعلی را حفظ کن.
 - Query و جست‌وجوی DTO در Shop.Query بمانند. بارگذاری داده برای اجرای یک Command مجاز است، اما Query نتیجه معتبرِ مسیر نوشتن یا مجوز خرید محسوب نمی‌شود.
 - هر Handler مسئول یک هدف کاربردی روشن باشد. از فراخوانی زنجیره Commandها برای پنهان کردن Saveهای متعدد، دور زدن validation یا ساخت تراکنش مبهم خودداری کن.

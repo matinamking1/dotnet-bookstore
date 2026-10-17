@@ -1,3 +1,5 @@
+using Shop.Domain.Shared;
+using Shop.Domain.Shared.ValueObject;
 using Common.Application;
 using Common.Domain;
 using NSubstitute;
@@ -33,7 +35,7 @@ namespace Test.Application.Sales
         {
             var order = Id(new Order(1), 10);
             order.AddItem(11, 100m, 1, new PurchasedBook(1, 2, 3, "Book", null, "Publisher", null,
-                "Shop", "book", "cover.jpg", BookCondition.New, "New"));
+                "Shop", new Slug("book"), "cover.jpg", BookCondition.New, "New"));
             _orders.GetTracking(10).Returns(order);
             return order;
         }
@@ -115,7 +117,7 @@ namespace Test.Application.Sales
         public async Task Missing_reservation_does_not_mark_tracked_order_as_paid()
         {
             var order = Cart(); Listing();
-            order.Checkout(new OrderAddress(1, "1234567890", "Address", "09123456789", "Name", "Family", "1234567891"),
+            order.Checkout(new OrderAddress(new AddressDetails(1, "1234567890", "Address", "09123456789", "Name", "Family", "1234567891")),
                 Policy.PerSellerShipping, Now, Now.AddMinutes(15));
             _gateway.Verify(10, "pay", Arg.Any<CancellationToken>()).Returns(new VerifiedOrderPayment(10, "pay", 100, "IRR"));
             var version = order.Version;

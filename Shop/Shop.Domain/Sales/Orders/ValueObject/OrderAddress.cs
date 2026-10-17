@@ -3,7 +3,7 @@ using Common.Domain;
 namespace Shop.Domain.Sales.Orders
 {
     // Immutable delivery snapshot; changing a saved user address cannot change an order.
-    public record OrderAddress
+    public sealed record OrderAddress
     {
         public long CityId { get; private set; }
         public string PostalCode { get; private set; } = string.Empty;
@@ -14,10 +14,9 @@ namespace Shop.Domain.Sales.Orders
         public string NationalCode { get; private set; } = string.Empty;
         private OrderAddress() { }
 
-        public OrderAddress(long city, string postalCode, string postalAddress, string phoneNumber,
-            string name, string family, string nationalCode)
+        public OrderAddress(AddressDetails details)
         {
-            var details = new AddressDetails(city, postalCode, postalAddress, phoneNumber, name, family, nationalCode);
+            DomainGuard.Required(details, nameof(details));
             CityId = details.CityId;
             PostalCode = details.PostalCode;
             PostalAddress = details.PostalAddress;
@@ -27,6 +26,6 @@ namespace Shop.Domain.Sales.Orders
             NationalCode = details.NationalCode;
         }
 
-        internal OrderAddress Copy() => new(CityId, PostalCode, PostalAddress, PhoneNumber, Name, Family, NationalCode);
+        internal OrderAddress Copy() => this with { };
     }
 }

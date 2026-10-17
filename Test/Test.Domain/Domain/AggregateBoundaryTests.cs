@@ -1,3 +1,4 @@
+using Shop.Domain.Shared.ValueObject;
 using Common.Domain;
 using Common.Domain.Exceptions;
 using NSubstitute;
@@ -61,17 +62,17 @@ namespace Test.Domain.Domain
         {
             var service = Substitute.For<IBookDomainService>();
             service.CategoryHierarchyIsValid(1, 2, 3).Returns(true);
-            var first = new Book(service, "First", "cover.jpg", "Description", 1, 2, 3, "first", SeoData.CreateEmpty());
-            var second = new Book(service, "Second", "cover.jpg", "Description", 1, 2, 3, "second",
+            var first = new Book(service, "First", "cover.jpg", "Description", 1, 2, 3, new Slug("first"), SeoData.CreateEmpty());
+            var second = new Book(service, "Second", "cover.jpg", "Description", 1, 2, 3, new Slug("second"),
                 SeoData.CreateEmpty());
             var image = new BookImage("image.jpg", 1);
             first.AddImage(image);
             second.AddImage(image);
-            Assert.NotSame(first.ProductImages[0], second.ProductImages[0]);
+            Assert.NotSame(first.Images[0], second.Images[0]);
             var specifications = new List<BookSpecification> { new("Key", "Value") };
             first.SetSpecification(specifications);
             second.SetSpecification(specifications);
-            Assert.NotSame(first.ProductSpecifications[0], second.ProductSpecifications[0]);
+            Assert.NotSame(first.Specifications[0], second.Specifications[0]);
         }
 
         [Theory]

@@ -1,3 +1,4 @@
+using Shop.Domain.Shared.ValueObject;
 using Common.Application;
 using Shop.Domain.Catalog.Categories.Repository;
 using Shop.Domain.Catalog.Categories.Services;
@@ -24,7 +25,7 @@ namespace Shop.Application.Catalog.Categories.Edit
             if (category == null)
                 return OperationResult.NotFound();
 
-            category.Edit(request.Title, request.Slug, request.SeoData ?? throw new Common.Application.Validation.InvalidCommandException("SEO نباید null باشد"), _categoryDomainService);
+            category.Edit(request.Title, new Slug(request.Slug), request.SeoData ?? throw new Common.Application.Validation.InvalidCommandException("SEO نباید null باشد"), _categoryDomainService);
 
             cancellationToken.ThrowIfCancellationRequested();
 

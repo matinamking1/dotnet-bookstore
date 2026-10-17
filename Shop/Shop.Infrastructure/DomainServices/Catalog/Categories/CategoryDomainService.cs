@@ -1,3 +1,4 @@
+using Shop.Domain.Shared.ValueObject;
 using Shop.Domain.Catalog.Categories.Services;
 using Shop.Infrastructure.Persistent.Ef;
 
@@ -13,6 +14,6 @@ namespace Shop.Infrastructure.DomainServices.Catalog.Categories
             _context = context;
         }
 
-        public bool SlugIsExist(string slug) => _context.Categories.Any(x => x.Slug == slug);
+        public bool SlugIsExist(Slug slug) => _context.Categories.Any(x => x.Slug == slug);
     }
 }

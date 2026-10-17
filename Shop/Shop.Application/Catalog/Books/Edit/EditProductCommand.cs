@@ -7,7 +7,7 @@ namespace Shop.Application.Catalog.Books.Edit
     public record EditProductCommand : IBaseCommand
     {
         public long BookId { get; private set; }
-        public IReadOnlyList<string> Authors { get; private set; }
+        public IReadOnlyList<long> AuthorIds { get; private set; }
         public string Title { get; private set; }
         public IUploadedFile? ImageName { get; private set; }
         public string Description { get; private set; }
@@ -22,10 +22,10 @@ namespace Shop.Application.Catalog.Books.Edit
             long categoryId,
             long subCategoryId,
             long secondarySubCategoryId, string slug, SeoData seoData,
-            Dictionary<string, string> productSpecification, IReadOnlyList<string> authors)
+            Dictionary<string, string> productSpecification, IReadOnlyList<long> authorIds)
         {
             BookId = productId;
-            Authors = authors;
+            AuthorIds = authorIds;
             Title = title;
             ImageName = imageName;
             Description = description;

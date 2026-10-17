@@ -22,6 +22,43 @@ namespace Shop.Infrastructure.Persistent.Ef.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Shop.Domain.Catalog.Authors.Author", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Biography")
+                        .HasMaxLength(20000)
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("Authors", "catalog");
+                });
+
             modelBuilder.Entity("Shop.Domain.Catalog.Books.Book", b =>
                 {
                     b.Property<long>("Id")
@@ -678,19 +715,26 @@ namespace Shop.Infrastructure.Persistent.Ef.Migrations
                             b1.Property<long>("BookId")
                                 .HasColumnType("bigint");
 
-                            b1.Property<string>("Name")
-                                .HasMaxLength(200)
-                                .HasColumnType("nvarchar(200)");
+                            b1.Property<long>("AuthorId")
+                                .HasColumnType("bigint");
 
-                            b1.HasKey("BookId", "Name");
+                            b1.HasKey("BookId", "AuthorId");
+
+                            b1.HasIndex("AuthorId");
 
                             b1.ToTable("BookAuthors", "catalog");
+
+                            b1.HasOne("Shop.Domain.Catalog.Authors.Author", null)
+                                .WithMany()
+                                .HasForeignKey("AuthorId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired();
 
                             b1.WithOwner()
                                 .HasForeignKey("BookId");
                         });
 
-                    b.OwnsMany("Shop.Domain.Catalog.Books.BookImage", "ProductImages", b1 =>
+                    b.OwnsMany("Shop.Domain.Catalog.Books.BookImage", "Images", b1 =>
                         {
                             b1.Property<long>("Id")
                                 .ValueGeneratedOnAdd()
@@ -723,7 +767,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Migrations
                                 .HasForeignKey("BookId");
                         });
 
-                    b.OwnsMany("Shop.Domain.Catalog.Books.BookSpecification", "ProductSpecifications", b1 =>
+                    b.OwnsMany("Shop.Domain.Catalog.Books.BookSpecification", "Specifications", b1 =>
                         {
                             b1.Property<long>("Id")
                                 .ValueGeneratedOnAdd()
@@ -760,12 +804,12 @@ namespace Shop.Infrastructure.Persistent.Ef.Migrations
 
                     b.Navigation("Authors");
 
-                    b.Navigation("ProductImages");
-
-                    b.Navigation("ProductSpecifications");
+                    b.Navigation("Images");
 
                     b.Navigation("SeoData")
                         .IsRequired();
+
+                    b.Navigation("Specifications");
                 });
 
             modelBuilder.Entity("Shop.Domain.Catalog.Categories.Category", b =>

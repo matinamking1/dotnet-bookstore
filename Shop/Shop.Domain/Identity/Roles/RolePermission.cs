@@ -3,7 +3,7 @@ using Shop.Domain.Identity.Roles.Enums;
 
 namespace Shop.Domain.Identity.Roles
 {
-    public class RolePermission : BaseEntity
+    public sealed class RolePermission : BaseEntity
     {
         public long RoleId { get; internal set; }
         public Permission Permission { get; private set; }

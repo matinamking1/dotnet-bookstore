@@ -1,3 +1,4 @@
+using Shop.Domain.Shared.ValueObject;
 using Common.Application;
 using Shop.Domain.Catalog.Categories;
 using Shop.Domain.Catalog.Categories.Repository;
@@ -20,7 +21,7 @@ namespace Shop.Application.Catalog.Categories.Create
         public async Task<OperationResult> Handle(CreateCategoryCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var category = new Category(request.Title, request.Slug, request.SeoData ?? throw new Common.Application.Validation.InvalidCommandException("SEO نباید null باشد"), _categoryDomainService);
+            var category = new Category(request.Title, new Slug(request.Slug), request.SeoData ?? throw new Common.Application.Validation.InvalidCommandException("SEO نباید null باشد"), _categoryDomainService);
 
             await _categoryRepository.AddAsync(category);
             cancellationToken.ThrowIfCancellationRequested();

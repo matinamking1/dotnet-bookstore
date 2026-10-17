@@ -1,3 +1,4 @@
+using Shop.Domain.Shared.ValueObject;
 using Microsoft.EntityFrameworkCore;
 using Shop.Domain.Catalog.Books.Services;
 using Shop.Domain.Catalog.Categories.Services;
@@ -25,8 +26,8 @@ namespace Test.Infrastructure.DomainServices
         public async Task Slug_checks_use_the_correct_catalog_table(string slug, bool bookExists, bool categoryExists)
         {
             await using var session = await _database.OpenSession();
-            Assert.Equal(bookExists, session.Get<IBookDomainService>().SlugIsExist(slug));
-            Assert.Equal(categoryExists, session.Get<ICategoryDomainService>().SlugIsExist(slug));
+            Assert.Equal(bookExists, session.Get<IBookDomainService>().SlugIsExist(new Slug(slug)));
+            Assert.Equal(categoryExists, session.Get<ICategoryDomainService>().SlugIsExist(new Slug(slug)));
             Assert.Empty(session.Context.ChangeTracker.Entries());
         }
 

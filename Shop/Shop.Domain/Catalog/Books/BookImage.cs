@@ -3,21 +3,10 @@ using Common.Domain.Exceptions;
 
 namespace Shop.Domain.Catalog.Books
 {
-    public class BookImage : BaseEntity
+    public sealed class BookImage : BaseEntity
     {
         public long BookId { get; internal set; }
-        private string _imageName = string.Empty;
-
-        public string ImageName
-        {
-            get => _imageName;
-            private set
-            {
-                NullOrEmptyDomainException.CheckString(value, nameof(ImageName));
-                _imageName = value;
-            }
-        }
-
+        public string ImageName { get; private set; }
         public int Sequence { get; private set; }
 
         public BookImage(string imageName, int sequence)

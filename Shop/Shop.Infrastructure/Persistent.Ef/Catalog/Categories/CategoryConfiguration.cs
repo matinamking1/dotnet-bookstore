@@ -1,3 +1,5 @@
+using Shop.Domain.Shared.ValueObject;
+using Shop.Infrastructure.Persistent.Ef.Shared;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Shop.Domain.Catalog.Categories;
@@ -16,9 +18,9 @@ namespace Shop.Infrastructure.Persistent.Ef.Catalog.Categories
             builder.HasIndex(b => b.Slug)
                 .IsUnique();
 
-            builder.Property(b => b.Slug)
+            builder.Property(b => b.Slug).HasConversion<SlugConverter>()
                 .IsRequired()
-                .HasMaxLength(200);
+                .HasMaxLength(Slug.MaximumLength);
 
             builder.Property(b => b.Title).HasMaxLength(200)
                 .IsRequired();

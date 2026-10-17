@@ -4,7 +4,7 @@ using Common.Domain.Exceptions;
 
 namespace Shop.Domain.Marketplace.Listings
 {
-    public class Listing : AggregateRoot
+    public sealed class Listing : AggregateRoot
     {
         public long SellerId { get; private set; }
         public long BookEditionId { get; private set; }
@@ -112,7 +112,7 @@ namespace Shop.Domain.Marketplace.Listings
 
     public enum BookCondition { New, LikeNew, VeryGood, Good, Acceptable }
 
-    public class StockReservation
+    public sealed class StockReservation
     {
         public long OrderId { get; private set; }
         public int Quantity { get; private set; }

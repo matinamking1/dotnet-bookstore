@@ -2,7 +2,7 @@ using Common.Domain;
 
 namespace Shop.Domain.Sales.Orders.ValueObject
 {
-    public record ShippingMethod
+    public sealed record ShippingMethod
     {
         public string ShippingType => ShipingType;
         // Historical mapped property retained for schema compatibility.

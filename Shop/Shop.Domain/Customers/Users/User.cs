@@ -5,7 +5,7 @@ using Shop.Domain.Customers.Users.Services;
 
 namespace Shop.Domain.Customers.Users
 {
-    public class User : AggregateRoot
+    public sealed class User : AggregateRoot
     {
         public string? Name { get; private set; }
         public string? Family { get; private set; }
@@ -59,18 +59,17 @@ namespace Shop.Domain.Customers.Users
             Version++;
         }
 
-        public void AddAddress(UserGeneralInformation address)
+        public void AddAddress(AddressDetails address)
         {
             DomainGuard.Required(address, nameof(address));
-            _addresses.Add(address.CopyFor(Id));
+            _addresses.Add(new UserGeneralInformation(address) { UserId = Id });
             Version++;
         }
 
-        public void EditAddress(UserGeneralInformation address, long id)
+        public void EditAddress(AddressDetails address, long id)
         {
             DomainGuard.Required(address, nameof(address));
-            Address(id).Edit(address.CityId, address.PostalCode, address.PostalAddress,
-                address.PhoneNumber, address.Name, address.Family, address.NationalCode);
+            Address(id).Edit(address);
             Version++;
         }
 

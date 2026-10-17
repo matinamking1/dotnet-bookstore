@@ -55,7 +55,7 @@ dotnet test Test/Test.Infrastructure/Test.Infrastructure.csproj --no-restore --c
 
 گزارش Cobertura زیر `TestResults/coverage/<run-id>` تولید می‌شود و در Git ثبت نمی‌شود. Designer و ModelSnapshot تولیدشده از اندازه‌گیری کنار گذاشته شده‌اند؛ خود migration و مسیر Up/Down آن در اندازه‌گیری هستند.
 
-تست‌های رفت‌وبرگشت دو اشکال نگاشت را آشکار کردند: ProductSpecifications کتاب و RolePermissions نقش باید به فیلدهای داخلی `_productSpecification` و `_rolePermission` متصل باشند. اصلاح با Fluent mapping انجام شده و schema یا migration قبلی را تغییر نداده است.
+تست‌های رفت‌وبرگشت دو اشکال نگاشت را آشکار کردند: Specifications کتاب و RolePermissions نقش باید به فیلدهای داخلی `_specifications` و `_rolePermission` متصل باشند. اصلاح با Fluent mapping انجام شده و schema یا migration قبلی را تغییر نداده است.
 
 ## نتیجه اجرای تکمیل پوشش پیش از migration روابط
 

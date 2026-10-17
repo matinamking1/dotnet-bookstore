@@ -1,15 +1,20 @@
+using Shop.Domain.Shared.ValueObject;
 using Common.Domain;
 using Common.Domain.Exceptions;
-using Common.Domain.Utils;
 using Shop.Domain.Catalog.Shared;
 using Shop.Domain.Catalog.Categories.Services;
 
 namespace Shop.Domain.Catalog.Categories
 {
-    public class Category : AggregateRoot
+    public sealed class Category : AggregateRoot
     {
         public string Title { get; private set; } = string.Empty;
-        public string Slug { get; private set; } = string.Empty;
+        private Slug? _slug;
+        public Slug Slug
+        {
+            get => _slug ?? throw new InvalidOperationException("Slug has not been materialized.");
+            private set => _slug = value;
+        }
         public SeoData SeoData { get; private set; } = SeoData.CreateEmpty();
         public long? ParentId { get; private set; }
         private readonly List<Category> _childes = new();
@@ -21,30 +26,30 @@ namespace Shop.Domain.Catalog.Categories
         {
         }
 
-        public Category(string title, string? slug, SeoData seoData, ICategoryDomainService service)
+        public Category(string title, Slug slug, SeoData seoData, ICategoryDomainService service)
         {
-            var normalized = NormalizeSlug(slug);
-            if (service.SlugIsExist(normalized)) throw new SlugIsDuplicateDomainException("اسلاگ تکراری است");
+            var validSlug = DomainGuard.Required(slug, nameof(slug));
+            if (service.SlugIsExist(validSlug)) throw new SlugIsDuplicateDomainException("اسلاگ تکراری است");
             Title = DomainGuard.Text(title, nameof(Title), 200);
             DomainGuard.Required(seoData, nameof(seoData)).EnsureValidForCategory();
-            Slug = normalized;
+            Slug = validSlug;
             SeoData = seoData;
         }
 
-        public void Edit(string title, string? slug, SeoData seoData, ICategoryDomainService service)
+        public void Edit(string title, Slug slug, SeoData seoData, ICategoryDomainService service)
         {
-            var normalized = NormalizeSlug(slug);
-            if (normalized != Slug && service.SlugIsExist(normalized))
+            var validSlug = DomainGuard.Required(slug, nameof(slug));
+            if (validSlug != Slug && service.SlugIsExist(validSlug))
                 throw new SlugIsDuplicateDomainException("اسلاگ تکراری است");
             var validTitle = DomainGuard.Text(title, nameof(Title), 200);
             DomainGuard.Required(seoData, nameof(seoData)).EnsureValidForCategory();
             Title = validTitle;
-            Slug = normalized;
+            Slug = validSlug;
             SeoData = seoData;
         }
 
         // Only creation is supported. Existing categories cannot be reparented through this API.
-        public void AddChild(string title, string? slug, SeoData seoData, ICategoryDomainService service)
+        public void AddChild(string title, Slug slug, SeoData seoData, ICategoryDomainService service)
         {
             var child = new Category(title, slug, seoData, service) { ParentId = Id };
             if (child.Slug == Slug || _childes.Any(x => x.Slug == child.Slug))
@@ -52,7 +57,5 @@ namespace Shop.Domain.Catalog.Categories
             _childes.Add(child);
         }
 
-        private static string NormalizeSlug(string? slug) =>
-            DomainGuard.Text(DomainGuard.Text(slug, nameof(Slug), 200).ToSlug(), nameof(Slug), 200);
     }
 }

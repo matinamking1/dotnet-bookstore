@@ -1,3 +1,4 @@
+using Shop.Domain.Shared.ValueObject;
 using Common.Domain;
 using Common.Domain.Exceptions;
 using Shop.Domain.Marketplace.Listings;
@@ -7,8 +8,8 @@ namespace Test.Domain.Domain.Sales
 {
     public class OrderQuantityTests
     {
-        private static PurchasedBook Snapshot() => new(1, 2, 3, "Book", null, "Publisher", null,
-            "Shop", "book", "cover.jpg", BookCondition.New, "New");
+        private static PurchasedBook Snapshot() => new PurchasedBook(1, 2, 3, "Book", null, "Publisher", null,
+            "Shop", new Slug("book"), "cover.jpg", BookCondition.New, "New");
 
         [Fact]
         public void Adding_another_listing_cannot_overflow_total_quantity()

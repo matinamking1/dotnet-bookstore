@@ -3,7 +3,7 @@ using Shop.Domain.Sales.Orders.ValueObject;
 
 namespace Shop.Domain.Sales.Orders
 {
-    public class CheckoutPolicy
+    public sealed class CheckoutPolicy
     {
         public ShippingMethod PerSellerShipping { get; }
         public TimeSpan ReservationDuration { get; }

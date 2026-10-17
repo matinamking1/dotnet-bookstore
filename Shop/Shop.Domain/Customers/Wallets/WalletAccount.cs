@@ -6,7 +6,7 @@ using Shop.Domain.Customers.Users.Enums;
 
 namespace Shop.Domain.Customers.Wallets
 {
-    public class WalletAccount : AggregateRoot
+    public sealed class WalletAccount : AggregateRoot
     {
         public const decimal MinimumDeposit = 10000m; // Preserve the existing 1,000-toman minimum, expressed in IRR.
         public long UserId { get; private set; }
@@ -64,7 +64,7 @@ namespace Shop.Domain.Customers.Wallets
         }
     }
 
-    public class WalletEntry
+    public sealed class WalletEntry
     {
         public Guid TransactionId { get; private set; }
         public decimal Price { get; private set; }

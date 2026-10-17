@@ -1,12 +1,12 @@
+using Shop.Domain.Shared.ValueObject;
 using Common.Domain;
 using Common.Domain.Exceptions;
-using Common.Domain.Utils;
 using Shop.Domain.Catalog.Shared;
 using Shop.Domain.Catalog.Books.Services;
 
 namespace Shop.Domain.Catalog.Books
 {
-    public class Book : AggregateRoot
+    public sealed class Book : AggregateRoot
     {
         public string Title { get; private set; } = string.Empty;
         public string ImageName { get; private set; } = string.Empty;
@@ -14,16 +14,20 @@ namespace Shop.Domain.Catalog.Books
         public long CategoryId { get; private set; }
         public long SubCategoryId { get; private set; }
         public long SecondarySubCategoryId { get; private set; }
-        public string Slug { get; private set; } = string.Empty;
+        private Slug? _slug;
+
+        public Slug Slug
+        {
+            get => _slug ?? throw new InvalidOperationException("Slug has not been materialized.");
+            private set => _slug = value;
+        }
+
         public SeoData SeoData { get; private set; } = SeoData.CreateEmpty();
-        private readonly List<BookImage> _productImages = new();
-        private List<BookSpecification> _productSpecification = new();
+        private readonly List<BookImage> _images = new();
+        private List<BookSpecification> _specifications = new();
         private readonly List<BookAuthor> _authors = new();
-        public IReadOnlyList<BookImage> Images => _productImages.AsReadOnly();
-        public IReadOnlyList<BookSpecification> Specifications => _productSpecification.AsReadOnly();
-        // Historical mapped names retained for compatibility with the existing EF snapshot.
-        public IReadOnlyList<BookImage> ProductImages => _productImages.AsReadOnly();
-        public IReadOnlyList<BookSpecification> ProductSpecifications => _productSpecification.AsReadOnly();
+        public IReadOnlyList<BookImage> Images => _images.AsReadOnly();
+        public IReadOnlyList<BookSpecification> Specifications => _specifications.AsReadOnly();
         public IReadOnlyList<BookAuthor> Authors => _authors.AsReadOnly();
 
         private Book()
@@ -31,28 +35,28 @@ namespace Shop.Domain.Catalog.Books
         }
 
         public Book(IBookDomainService domainService, string title, string imageName, string description,
-            long categoryId, long subCategoryId, long secondarySubCategoryId, string slug, SeoData seoData)
+            long categoryId, long subCategoryId, long secondarySubCategoryId, Slug slug, SeoData seoData)
         {
-            var normalized = NormalizeSlug(slug);
-            if (domainService.SlugIsExist(normalized))
+            var validSlug = DomainGuard.Required(slug, nameof(slug));
+            if (domainService.SlugIsExist(validSlug))
                 throw new SlugIsDuplicateDomainException("اسلاگ تکراری است");
             if (!domainService.CategoryHierarchyIsValid(categoryId, subCategoryId, secondarySubCategoryId))
                 throw new InvalidDomainException("مسیر دسته‌بندی نامعتبر است");
             SetDetails(title, description, categoryId, subCategoryId, secondarySubCategoryId, seoData);
             ImageName = DomainGuard.Text(imageName, nameof(ImageName), 110);
-            Slug = normalized;
+            Slug = validSlug;
         }
 
         public void Edit(IBookDomainService domainService, string title, string description,
-            long categoryId, long subCategoryId, long secondarySubCategoryId, string slug, SeoData seoData)
+            long categoryId, long subCategoryId, long secondarySubCategoryId, Slug slug, SeoData seoData)
         {
-            var normalized = NormalizeSlug(slug);
-            if (normalized != Slug && domainService.SlugIsExist(normalized))
+            var validSlug = DomainGuard.Required(slug, nameof(slug));
+            if (validSlug != Slug && domainService.SlugIsExist(validSlug))
                 throw new SlugIsDuplicateDomainException("اسلاگ تکراری است");
             if (!domainService.CategoryHierarchyIsValid(categoryId, subCategoryId, secondarySubCategoryId))
                 throw new InvalidDomainException("مسیر دسته‌بندی نامعتبر است");
             SetDetails(title, description, categoryId, subCategoryId, secondarySubCategoryId, seoData);
-            Slug = normalized;
+            Slug = validSlug;
         }
 
         private void SetDetails(string title, string description, long categoryId,
@@ -74,14 +78,15 @@ namespace Shop.Domain.Catalog.Books
             SeoData = seoData;
         }
 
-        public void SetAuthors(IEnumerable<string> names)
+        public void SetAuthors(IEnumerable<long> authorIds)
         {
-            var authors = DomainGuard.Items(names, nameof(names)).Select(x => new BookAuthor(x)).ToList();
-            if (authors.Count == 0 || authors.Select(x => x.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() !=
-                authors.Count)
-                throw new InvalidDomainException("حداقل یک نویسنده، بدون تکرار، لازم است");
-            _authors.Clear();
-            _authors.AddRange(authors);
+            if (authorIds == null) throw new NullOrEmptyDomainException("شناسه نویسندگان نباید null باشد");
+            var ids = authorIds.ToList();
+            if (ids.Count == 0 || ids.Any(x => x <= 0) || ids.Distinct().Count() != ids.Count)
+                throw new InvalidDomainException("حداقل یک شناسه نویسنده معتبر و بدون تکرار لازم است");
+            _authors.RemoveAll(link => !ids.Contains(link.AuthorId));
+            foreach (var id in ids.Where(id => _authors.All(link => link.AuthorId != id)))
+                _authors.Add(new BookAuthor(id));
         }
 
         public void SetBookImage(string imageName) =>
@@ -90,18 +95,18 @@ namespace Shop.Domain.Catalog.Books
         public void AddImage(BookImage image)
         {
             DomainGuard.Required(image, nameof(image));
-            if (_productImages.Any(x => x.ImageName == image.ImageName || x.Sequence == image.Sequence))
+            if (_images.Any(x => x.ImageName == image.ImageName || x.Sequence == image.Sequence))
                 throw new InvalidDomainException("تصویر یا ترتیب تکراری است");
             if (image.BookId != 0 && image.BookId != Id)
                 throw new InvalidDomainException("تصویر متعلق به کتاب دیگری است");
-            _productImages.Add(new BookImage(image.ImageName, image.Sequence) { BookId = Id });
+            _images.Add(new BookImage(image.ImageName, image.Sequence) { BookId = Id });
         }
 
         public string RemoveImage(long id)
         {
-            var image = _productImages.FirstOrDefault(x => x.Id == id)
+            var image = _images.FirstOrDefault(x => x.Id == id)
                         ?? throw new InvalidDomainException("تصویر وجود ندارد");
-            _productImages.Remove(image);
+            _images.Remove(image);
             return image.ImageName;
         }
 
@@ -114,10 +119,7 @@ namespace Shop.Domain.Catalog.Books
             if (specifications.Any(x => x.BookId != 0 && x.BookId != Id))
                 throw new InvalidDomainException("مشخصات متعلق به کتاب دیگری است");
             var copy = specifications.Select(x => new BookSpecification(x.Key, x.Value) { BookId = Id }).ToList();
-            _productSpecification = copy;
+            _specifications = copy;
         }
-
-        private static string NormalizeSlug(string slug) =>
-            DomainGuard.Text(DomainGuard.Text(slug, nameof(Slug), 200).ToSlug(), nameof(Slug), 200);
     }
 }

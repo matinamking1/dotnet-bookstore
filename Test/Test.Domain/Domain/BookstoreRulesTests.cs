@@ -1,3 +1,5 @@
+using Shop.Domain.Shared;
+using Shop.Domain.Shared.ValueObject;
 using Shop.Domain.Sales.Orders.Exceptions;
 using Shop.Domain.Marketplace.Listings.Exceptions;
 using Shop.Domain.Customers.Wallets.Exceptions;
@@ -39,8 +41,8 @@ namespace Test.Domain.Domain
             return entity;
         }
 
-        private static PurchasedBook Snapshot(long seller = 3) => new(1, 2, seller, "Test book",
-            "9780306406157", "Publisher", "Translator", "Shop", "test-book", "cover.jpg", BookCondition.New, "New");
+        private static PurchasedBook Snapshot(long seller = 3) => new PurchasedBook(1, 2, seller, "Test book",
+            "9780306406157", "Publisher", "Translator", "Shop", new Slug("test-book"), "cover.jpg", BookCondition.New, "New");
 
         private static Order Cart()
         {
@@ -57,8 +59,8 @@ namespace Test.Domain.Domain
             return listing;
         }
 
-        private static OrderAddress Address() => new(1, "1234567890", "Test address", "09123456789",
-            "Name", "Family", NationalCode);
+        private static OrderAddress Address() => new OrderAddress(new AddressDetails(1, "1234567890", "Test address", "09123456789",
+            "Name", "Family", NationalCode));
 
         [Fact]
         public void Open_cart_accepts_items_and_checkout_freezes_all_item_changes()
@@ -197,29 +199,29 @@ namespace Test.Domain.Domain
         {
             var service = Substitute.For<IBookDomainService>();
             service.CategoryHierarchyIsValid(1, 2, 3).Returns(true);
-            var book = new Book(service, "Book", "cover.jpg", "Description", 1, 2, 3, "old", SeoData.CreateEmpty());
-            service.SlugIsExist("taken").Returns(true);
-            Assert.Throws<SlugIsDuplicateDomainException>(() => book.Edit(service, "New", "Description", 1, 2, 3, "Taken", SeoData.CreateEmpty()));
-            Assert.Equal("old", book.Slug);
+            var book = new Book(service, "Book", "cover.jpg", "Description", 1, 2, 3, new Slug("old"), SeoData.CreateEmpty());
+            service.SlugIsExist(new Slug("taken")).Returns(true);
+            Assert.Throws<SlugIsDuplicateDomainException>(() => book.Edit(service, "New", "Description", 1, 2, 3, new Slug("Taken"), SeoData.CreateEmpty()));
+            Assert.Equal("old", book.Slug.Value);
             Assert.Equal("Book", book.Title);
-            service.SlugIsExist("old").Returns(true);
-            book.Edit(service, "New", "Description", 1, 2, 3, "OLD", SeoData.CreateEmpty());
+            service.SlugIsExist(new Slug("old")).Returns(true);
+            book.Edit(service, "New", "Description", 1, 2, 3, new Slug("OLD"), SeoData.CreateEmpty());
             Assert.Equal("New", book.Title);
             var specifications = new List<BookSpecification> { new("Key", "Value") };
             book.SetSpecification(specifications);
             specifications.Clear();
-            Assert.Single(book.ProductSpecifications);
-            Assert.Throws<InvalidDomainException>(() => book.SetAuthors(new[] { "Author", "Author" }));
+            Assert.Single(book.Specifications);
+            Assert.Throws<InvalidDomainException>(() => book.SetAuthors(new[] { 1L, 1L }));
         }
 
         [Fact]
         public void Editing_category_checks_duplicate_slug_without_corrupting_old_state()
         {
             var service = Substitute.For<ICategoryDomainService>();
-            var category = new Category("Name", "old", SeoData.CreateEmpty(), service);
-            service.SlugIsExist("taken").Returns(true);
-            Assert.Throws<SlugIsDuplicateDomainException>(() => category.Edit("Name", "taken", SeoData.CreateEmpty(), service));
-            Assert.Equal("old", category.Slug);
+            var category = new Category("Name", new Slug("old"), SeoData.CreateEmpty(), service);
+            service.SlugIsExist(new Slug("taken")).Returns(true);
+            Assert.Throws<SlugIsDuplicateDomainException>(() => category.Edit("Name", new Slug("taken"), SeoData.CreateEmpty(), service));
+            Assert.Equal("old", category.Slug.Value);
         }
 
         [Fact]

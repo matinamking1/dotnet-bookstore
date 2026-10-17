@@ -8,6 +8,8 @@
 
   <ItemGroup>
     <ProjectReference Include="../../Commin/Common.Application/Common.Application.csproj" />
+    <ProjectReference Include="..\Shop.Application\Shop.Application.csproj" />
+    <ProjectReference Include="..\Shop.Query\Shop.Query.csproj" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 </Project>

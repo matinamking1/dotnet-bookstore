@@ -114,7 +114,7 @@
 - تست‌های adapter فایل، تصویر، امنیت و DI تازه در `Test/Test.Infrastructure` و با xUnit و ابزارهای موجود نوشته شوند؛ پکیج تازه بدون نیاز اضافه نکن.
 - تست‌های EF model و workflowهای SQL فعلاً در `Test/Test.Domain/Persistence` هستند؛ آن‌ها را موجود در Test.Infrastructure فرض نکن و انتقالشان را با تغییر مستقل هماهنگ کن.
 - مجموعه تکمیلی Repository، Domain Service، constraint، رقابت و migration اکنون در `Test/Test.Infrastructure/Persistence` و `DomainServices` قرار دارد؛ ماتریس و فرمان پوشش در `docs/INFRASTRUCTURE_TESTS.md` است. تست‌های قدیمی Domain/Persistence نیز حفظ شده‌اند.
-- navigation مجموعه‌ای با نام فیلد نامتعارف، مثل ProductSpecifications و RolePermissions، باید HasField و field access صریح داشته باشد؛ تست ذخیره بدون تست بازیابی، صحت mapping را ثابت نمی‌کند.
+- navigation مجموعه‌ای با نام فیلد نامتعارف، مثل Specifications و RolePermissions، باید HasField و field access صریح داشته باشد؛ تست ذخیره بدون تست بازیابی، صحت mapping را ثابت نمی‌کند.
 - برای mapping و migration از provider SQL Server استفاده کن؛ تست درون‌حافظه‌ای جایگزین بررسی FK، unique index، precision، transaction، concurrency و SQL واقعی نیست.
 - برای رفتار داده جدید، persistence round-trip، loading فرزند، race، rollback، duplicate و idempotency را متناسب با خطر تست کن. برای فایل، traversal، overwrite، length mismatch، cancel و cleanup؛ برای hash، salt، verify و قالب خراب پوشش داده شوند.
 - تست‌ها فقط از resource و پوشه موقت خودشان استفاده کنند؛ production و داده کاربر هدف تست نباشند. mock برای مرز بیرونی است و صحت خود EF، decoder یا فایل‌سیستم را ثابت نمی‌کند.

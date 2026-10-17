@@ -6,7 +6,7 @@ namespace Shop.Application.Catalog.Books.Create
 {
     public record CreateProductCommand : IBaseCommand
     {
-        public IReadOnlyList<string> Authors { get; private set; }
+        public IReadOnlyList<long> AuthorIds { get; private set; }
         public string Title { get; private set; }
         public IUploadedFile ImageName { get; private set; }
         public string Description { get; private set; }
@@ -20,9 +20,9 @@ namespace Shop.Application.Catalog.Books.Create
         public CreateProductCommand(string title, IUploadedFile imageName, string description, long categoryId,
             long subCategoryId,
             long secondarySubCategoryId, string slug, SeoData seoData,
-            Dictionary<string, string> productSpecification, IReadOnlyList<string> authors)
+            Dictionary<string, string> productSpecification, IReadOnlyList<long> authorIds)
         {
-            Authors = authors;
+            AuthorIds = authorIds;
             Title = title;
             ImageName = imageName;
             Description = description;

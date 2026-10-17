@@ -2,7 +2,7 @@ using Common.Domain;
 
 namespace Shop.Domain.Geography.States
 {
-    public class State : AggregateRoot
+    public sealed class State : AggregateRoot
     {
         public string Name { get; private set; }
 

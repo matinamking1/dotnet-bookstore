@@ -7,7 +7,7 @@
 - خطاهای کمبود موجودی، رزرو موجود/منقضی/ناموجود، کمبود اعتبار، تعارض مرجع کیف پول و خطاهای اصلی وضعیت/پرداخت سفارش، نوع اختصاصی در Exceptions همان بخش دارند. این نوع‌ها از InvalidDomainException و در نهایت BaseDomainException ارث می‌برند؛ مصرف‌کننده به‌جای متن پیام، نوع خطا را بررسی کند.
 - ورودی owned یا collection تهی از نوع null و عضو null پیش از تغییر وضعیت رد می‌شود؛ collection خالی همچنان تابع قانون همان رفتار است.
 - `Seller.EnsureCanSell` فقط بررسی می‌کند؛ `ParticipateInSale` علاوه بر بررسی، Version را برای کنترل رقابت تغییر می‌دهد. مسیر ایجاد عرضه و Checkout باید از دومی استفاده کنند.
-- نام‌های خواناتر `Book.Images`، `Book.Specifications`، `Category.Children` و `ShippingMethod.ShippingType` در دسترس‌اند. نام‌های تاریخی ProductImages، ProductSpecifications، Childes و ShipingType برای سازگاری قرارداد و نگاشت EF حفظ شده‌اند؛ Queryهای SQL باید همچنان از اعضای mapped استفاده کنند. aliasهای خواناتر نگاشت جدا ندارند و schema را تغییر نمی‌دهند.
+- `Book.Images` و `Book.Specifications` نام‌های اصلی و مستقیماً mapped هستند؛ فیلدهای داخلی آن‌ها `_images` و `_specifications` است و alias قدیمی ندارند. نام‌های تاریخی Childes و ShipingType برای Category و ShippingMethod همچنان حفظ شده‌اند؛ aliasهای Children و ShippingType نگاشت جدا ندارند.
 
 این پیاده‌سازی برای یک فروشگاه یکپارچه چندفروشنده‌ای با کتاب نو و دست‌دوم است. تقسیم پوشه‌ها مرز مسئولیت‌ها را روشن می‌کند؛ نیازمند استقرار جداگانه نیست.
 
@@ -15,7 +15,8 @@
 
 | مفهوم | مسئولیت |
 |---|---|
-| Book | اثر کتاب: عنوان، نویسندگان، موضوع، معرفی، تصویر و SEO |
+| Book | اثر کتاب: عنوان، ارتباط با نویسندگان، موضوع، معرفی، تصویر و SEO |
+| Author | هویت مستقل نویسنده: نام، slug یکتا، بیوگرافی اختیاری و Version |
 | BookEdition | انتشار مشخص یک اثر: مترجم، ناشر، زبان، سال درج‌شده انتشار، نوبت و مشخصات چاپ، شابک و قالب |
 | Seller | هویت و وضعیت تأیید فروشنده |
 | Listing | عرضه یک Edition توسط فروشنده، قیمت، تخفیف، وضعیت فیزیکی، عکس واقعی و موجودی |
@@ -25,7 +26,7 @@
 - BookCondition به ترتیب New، LikeNew، VeryGood، Good و Acceptable است. دست‌دوم بودن نیازمند تصویر واقعی است.
 - قیمت پایه مثبت است؛ تخفیف ۰ تا ۹۹ درصد و قیمت نهایی گرد‌شده نیز مثبت است. فروش رایگان در مسیر فعلی Listing مدل نشده است.
 - شابک ۱۰ و ۱۳ رقمی با checksum بررسی و به شکل ۱۳ رقمی یکسان تبدیل می‌شود تا شکل‌های متفاوت یک شابک دو بار ثبت نشوند. برای کتاب قدیمی بدون شابک null مجاز است.
-- نویسندگان به‌صورت credit نام در Book نگهداری می‌شوند؛ فعلاً Author پروفایل یا Aggregate مستقل نیست. ایجاد Edition در مسیر Application نیازمند ثبت نویسنده کتاب است.
+- Author مستقل است و نام یکسان مجاز دارد. Book.Authors شامل Entityهای ارتباطی BookAuthor با AuthorId است؛ رابطه چندبه‌چند از طریق catalog.BookAuthors با کلید (BookId, AuthorId) برقرار است. تغییر پروفایل نویسنده از مسیر Author انجام می‌شود؛ نام در کتاب کپی نمی‌شود. ایجاد Edition همچنان نیازمند انتخاب حداقل یک نویسنده است.
 - سه شناسه دسته‌بندی موجود حفظ شده‌اند و باید مسیر معتبر دسته/زیرگروه/زیرگروه دوم باشند. Category والد قابل تغییر ندارد و فقط فرزند تازه ایجاد می‌کند.
 - BookSpecification برای مشخصات تکمیلی است؛ شابک، ناشر و مترجم در آن پنهان نمی‌شوند.
 - نام تاریخی Commandهای Products و Inventory در Application فعلاً برای کاهش تغییر مصرف‌کننده‌ها حفظ شده، ولی مدل Domain به Book و Listing تبدیل شده است. فیلد InventoryId این Commandها شناسه Listing است.
@@ -85,4 +86,27 @@ IOrderPaymentVerifier باید توسط adapter واقعی درگاه پیاده
 
 در این مخزن میزبان ASP.NET Core، درگاه واقعی، job زمان‌بندی انقضا و سرویس اعلان وجود ندارد. لغو سفارش پرداخت‌شده عمداً رد می‌شود؛ مرجوعی فیزیکی، بازپرداخت، تسویه فروشنده و reconciliation پرداخت دیررس نیازمند use case و adapter اختصاصی‌اند. تأیید پرداخت پس از انقضای رزرو به‌عنوان خرید موفق پذیرفته نمی‌شود؛ در اتصال واقعی، چنین پرداختی باید وارد مسیر بررسی/بازپرداخت شود.
 
-خرید کتاب از کاربر توسط خود فروشگاه (BuyBack)، وفاداری، پیشنهاد شخصی و Author profile نیز بخشی از مدل فعلی پیاده‌شده نیستند.
+خرید کتاب از کاربر توسط خود فروشگاه (BuyBack)، وفاداری، پیشنهاد شخصی نیز بخشی از مدل فعلی پیاده‌شده نیستند.
+
+## پروفایل نویسنده و قراردادها
+
+- CreateAuthorCommand و EditAuthorCommand در Catalog/Authors هستند؛ انتشار endpoint مدیریتی باید مجوزدهی میزبان را رعایت کند.
+- CreateProductCommand و EditProductCommand به‌جای فهرست نام Authors، AuthorIds از نوع IReadOnlyList<long> می‌گیرند؛ نویسندگان باید قبلاً ایجاد شده باشند. Application پیش از تغییر/آپلود، وجود همه شناسه‌ها را با IAuthorRepository بررسی می‌کند.
+- BookDetailsDto.Authors اکنون فهرست BookAuthorDto(Id, Name, Slug) است؛ مصرف‌کننده می‌تواند لینک پروفایل بسازد. GetAuthorsQuery فهرست قابل جست‌وجو و صفحه‌بندی، GetAuthorByIdQuery بیوگرافی و تعداد کتاب‌ها، و GetAuthorBooksQuery کتاب‌های صفحه‌بندی‌شده را می‌خوانند. جست‌وجوی کتاب نام نویسنده را با رابطه شناسه‌ای از Author می‌خواند.
+- مقاله و اتصال مقاله به نویسنده هنوز پیاده نشده‌اند؛ مدل مستقل Author نقطه ارجاع آینده است. هیچ Aggregate مقاله یا microservice تازه‌ای ساخته نشده است.
+
+## Slug مشترک
+
+Book، Category، Author و PurchasedBook از `Shop.Domain.Shared.ValueObject.Slug` استفاده می‌کنند. این sealed record مقدار فقط‌خواندنی Value دارد و برابری آن مقداری است. سازنده ورودی تازه را طبق سیاست قبلی ToSlug نرمال می‌کند؛ null/سفید، طول پس از Trim بیش از 200، نویسه کنترلی و خروجی خالی پس از نرمال‌سازی رد می‌شوند. خطاها SlugRequiredDomainException، SlugTooLongDomainException و InvalidSlugDomainException هستند. SlugIsDuplicateDomainException برای یکتایی در محدوده Book/Category/Author همچنان برقرار است.
+
+Domain Serviceها اکنون Slug معتبر می‌گیرند. فرمان‌های Application رشته می‌گیرند و Validatorها با ValidSlug همان قواعد نوع را برای ورودی درخواست اجرا می‌کنند؛ Guard مستقل Domain همچنان لازم است. DTOها رشته را از Slug.Value برمی‌گردانند. `Slug.FromStoredValue` فقط برای rehydration است: حداقل‌های اعتبار را بررسی می‌کند ولی متن ذخیره‌شده را lowercase، Trim یا دوباره به slug تبدیل نمی‌کند تا snapshot سفارش تغییر نکند.
+
+نگاشت EF از SlugConverter به string با طول Slug.MaximumLength استفاده می‌کند. نام ستون، indexهای یکتا و schema تغییر نکرده‌اند و بررسی snapshot با مدل جاری انجام می‌شود. برای queryهای جدید، مقایسه SQL روی خود Slug تبدیل‌شونده انجام شود؛ بازکردن Value در predicate را بدون تست ترجمه SQL اضافه نکن. تبدیل Value برای DTO در projection نهایی انجام می‌شود.
+
+## ورودی Value Object در API دامنه
+
+- سازنده‌ها و Editهای Book/Category/Author، AddChild دسته‌بندی و سازنده PurchasedBook اکنون Slug می‌گیرند؛ overload رشته‌ای ندارند. Application از رشته Command، Slug می‌سازد و مقدار موجود را مستقیم منتقل می‌کند. به‌ویژه snapshot خرید خود book.Slug را می‌گیرد تا مقدار معتبر/تاریخی دوباره نرمال نشود.
+- User.AddAddress و User.EditAddress، AddressDetails می‌گیرند؛ Root، UserGeneralInformation را به‌عنوان Entity فرزند خودش ایجاد/ویرایش می‌کند. سازنده Entity عمومی نیست و اجزای معتبر آدرس دوباره اعتبارسنجی قالب نمی‌شوند.
+- OrderAddress نیز AddressDetails می‌گیرد. هنگام Checkout، برای نگاشت owned یک کپی مستقل از snapshot گرفته می‌شود؛ کپی رکورد مقدار را حفظ می‌کند و دوباره از فیلدهای خام ساخته نمی‌شود.
+- SeoData در Book/Category، Discount در ApplyDiscount، ShippingMethod در Checkout/CheckoutPolicy، OrderAddress در Checkout و PurchasedBook در AddItem از قبل ورودی نوع‌دار داشتند. اجزای اولیه سازنده خود Value Object همچنان می‌توانند string/number باشند؛ تبدیل همه primitiveهای مدل به نوع تازه بخشی از این قاعده نیست.
+- ورودی Command/HTTP و خروجی DTO تغییر نوع نداده‌اند. null در ورودی نوع‌دار با Guard دامنه رد می‌شود؛ یکتایی، مالکیت، وضعیت و سازگاری چند مقدار همچنان مسئولیت Aggregate است. schema و نام ستون‌ها تغییر نکرده‌اند.

@@ -88,9 +88,11 @@ WHERE o.[UserId]=@UserId AND o.[PaymentReference]=@Reference",
             using var scope = _database.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<ShopContext>();
             var migrator = context.GetService<IMigrator>();
-            await migrator.MigrateAsync("20261016021932_InitialBookstore");
             await using (var setup = await _database.OpenSession())
             { await FinancialGraph.Create(setup, _database); await setup.CommitAsync(); }
+            // Remove only this disposable fixture's author data before testing the earlier relationship migration.
+            await context.Database.ExecuteSqlRawAsync("DELETE FROM [catalog].[BookAuthors]; DELETE FROM [catalog].[Authors]");
+            await migrator.MigrateAsync("20261016021932_InitialBookstore");
             var sql = kind == "snapshot"
                 ? "UPDATE [order].[OrderItems] SET [Book_BookId]=9223372036854775807"
                 : "UPDATE [order].[OrderShipments] SET [SellerId]=9223372036854775807";
@@ -110,12 +112,14 @@ WHERE o.[UserId]=@UserId AND o.[PaymentReference]=@Reference",
             using var scope = _database.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<ShopContext>();
             var migrator = context.GetService<IMigrator>();
-            await migrator.MigrateAsync("20261016021932_InitialBookstore");
             await using (var setup = await _database.OpenSession())
             { await FinancialGraph.Create(setup, _database); await setup.CommitAsync(); }
+            // Remove only this disposable fixture's author data before testing the earlier relationship migration.
+            await context.Database.ExecuteSqlRawAsync("DELETE FROM [catalog].[BookAuthors]; DELETE FROM [catalog].[Authors]");
+            await migrator.MigrateAsync("20261016021932_InitialBookstore");
             await migrator.MigrateAsync();
             Assert.False(context.Database.HasPendingModelChanges());
-            Assert.Equal(2, (await context.Database.GetAppliedMigrationsAsync()).Count());
+            Assert.Equal(3, (await context.Database.GetAppliedMigrationsAsync()).Count());
             Assert.Equal("Historical title", (await context.Orders.SingleAsync(x => x.PaymentReference != null)).OrderItems[0].Book.Title);
             await migrator.MigrateAsync("20261016021932_InitialBookstore");
             Assert.Equal(2, await context.Orders.CountAsync());

@@ -1,3 +1,7 @@
+using Shop.Domain.Shared;
+using Shop.Domain.Shared.ValueObject;
+using Shop.Domain.Catalog.Authors;
+using Shop.Domain.Catalog.Authors.Services;
 using Common.Application;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -82,22 +86,25 @@ namespace Test.Domain.Persistence
             var secondUser = User.Register("two@example.com", "test-hash", userService);
             var state = new State("Test State");
             var categories = scope.ServiceProvider.GetRequiredService<ICategoryDomainService>();
-            var category = new Category("Root", "root", SeoData.CreateEmpty(), categories);
+            var category = new Category("Root", new Slug("root"), new SeoData("Title", "Description", "Keywords", true, "https://example.test", "{}"), categories);
             context.AddRange(user, secondUser, state, category);
             await context.SaveChangesAsync();
-            category.AddChild("Child", "child", SeoData.CreateEmpty(), categories);
+            category.AddChild("Child", new Slug("child"), new SeoData("Title", "Description", "Keywords", true, "https://example.test", "{}"), categories);
             var city = new City("Test City", state.Id, scope.ServiceProvider.GetRequiredService<ICityDomainService>());
             context.Add(city);
             await context.SaveChangesAsync();
             var child = category.Childes[0];
-            child.AddChild("Leaf", "leaf", SeoData.CreateEmpty(), categories);
+            child.AddChild("Leaf", new Slug("leaf"), new SeoData("Title", "Description", "Keywords", true, "https://example.test", "{}"), categories);
             var seller = new Seller("1234567891", user.Id, "Test Shop", scope.ServiceProvider.GetRequiredService<ISellerDomainService>());
             seller.ChangeStatus(SellerStatus.Accepted);
             context.Add(seller);
             await context.SaveChangesAsync();
             var book = new Book(scope.ServiceProvider.GetRequiredService<IBookDomainService>(), "Test Book", "cover.jpg",
-                "Description", category.Id, child.Id, child.Childes[0].Id, "test-book", SeoData.CreateEmpty());
-            book.SetAuthors(new[] { "Test Author" });
+                "Description", category.Id, child.Id, child.Childes[0].Id, new Slug("test-book"), new SeoData("Title", "Description", "Keywords", true, "https://example.test", "{}"));
+            var author = new Author(scope.ServiceProvider.GetRequiredService<IAuthorDomainService>(), "Test Author", new Slug("test-author"));
+            context.Add(author);
+            await context.SaveChangesAsync();
+            book.SetAuthors(new[] { author.Id });
             context.Add(book);
             await context.SaveChangesAsync();
             var edition = new BookEdition(book.Id, "9780306406157", "Test Publisher", "Test Translator",
@@ -294,8 +301,8 @@ namespace Test.Domain.Persistence
                 updated.Deactivate();
                 await competing.SaveChangesAsync();
             }
-            order.Checkout(new OrderAddress(_cityId, "1234567890", "Test Address", "09123456789",
-                "Name", "Family", "1234567891"), new ShippingMethod("Post", 100), Now, Now.AddMinutes(15));
+            order.Checkout(new OrderAddress(new AddressDetails(_cityId, "1234567890", "Test Address", "09123456789",
+                "Name", "Family", "1234567891")), new ShippingMethod("Post", 100), Now, Now.AddMinutes(15));
             listing.Reserve(order.Id, 1, Now, Now.AddMinutes(15));
             await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => context.SaveChangesAsync());
             using var verifyScope = Provider.CreateScope();

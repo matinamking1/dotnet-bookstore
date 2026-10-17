@@ -1,3 +1,4 @@
+using Shop.Query.Catalog.Authors;
 using Common.Query;
 using MediatR;
 using Shop.Query.Catalog;
@@ -33,6 +34,9 @@ namespace Test.Query.Support
             var user = db?.UserId ?? 1; var seller = db?.SellerId ?? 1; var book = db?.BookId ?? 1;
             return new()
             {
+                ["authors"] = () => new GetAuthorsQuery(),
+                ["author"] = () => new GetAuthorByIdQuery(db?.AuthorId ?? 1),
+                ["author-books"] = () => new GetAuthorBooksQuery(db?.AuthorId ?? 1),
                 ["search"] = () => new SearchBooksQuery(),
                 ["book"] = () => new GetBookByIdQuery(book), ["books"] = () => new GetBooksQuery(),
                 ["edition"] = () => new GetBookEditionByIdQuery(db?.EditionId ?? 1), ["editions"] = () => new GetBookEditionsQuery(book),

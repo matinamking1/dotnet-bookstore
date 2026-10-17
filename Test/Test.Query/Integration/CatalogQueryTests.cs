@@ -1,3 +1,6 @@
+using Shop.Domain.Shared.ValueObject;
+using Shop.Domain.Catalog.Authors;
+using Shop.Domain.Catalog.Authors.Services;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Shop.Domain.Catalog.Books.Services;
@@ -77,7 +80,10 @@ namespace Test.Query.Integration
         {
             await using var session = await _database.OpenSession();
             var book = await session.Context.Books.AsTracking().SingleAsync();
-            book.SetAuthors(new[] { "Author", "Another Author" });
+            var another = new Author(session.Get<IAuthorDomainService>(), "Another Author", new Slug("another-author"));
+            session.Context.Add(another);
+            await session.Context.SaveChangesAsync();
+            book.SetAuthors(new[] { _database.AuthorId, another.Id });
             for (var i = 0; i < 2; i++)
             {
                 var listing = new Listing(_database.SellerId, _database.EditionId, 1, 12345.67m, null, BookCondition.New, "New", null);
@@ -115,7 +121,7 @@ namespace Test.Query.Integration
         {
             await using var session = await _database.OpenSession(); var mediator = session.Get<IMediator>();
             var book = await mediator.Send(new GetBookByIdQuery(_database.BookId)); Assert.NotNull(book);
-            Assert.Equal("Author", Assert.Single(book.Authors)); Assert.Equal("gallery.jpg", Assert.Single(book.Images).ImageName);
+            Assert.Equal("Author", Assert.Single(book.Authors).Name); Assert.Equal("gallery.jpg", Assert.Single(book.Images).ImageName);
             Assert.Equal("Persian", Assert.Single(book.Specifications).Value); Assert.NotNull(book.SeoData);
             Assert.Null(await mediator.Send(new GetBookByIdQuery(long.MaxValue)));
             Assert.Null(await mediator.Send(new GetBookEditionByIdQuery(long.MaxValue)));

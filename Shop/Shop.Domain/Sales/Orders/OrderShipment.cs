@@ -3,7 +3,7 @@ using Common.Domain.Exceptions;
 
 namespace Shop.Domain.Sales.Orders
 {
-    public class OrderShipment : BaseEntity
+    public sealed class OrderShipment : BaseEntity
     {
         public long SellerId { get; private set; }
         public decimal ShippingCost { get; private set; }

@@ -1,3 +1,4 @@
+using Shop.Domain.Shared;
 using Common.Application;
 using Shop.Domain.Customers.Users;
 using Shop.Domain.Customers.Users.Repository;
@@ -23,10 +24,10 @@ namespace Shop.Application.Customers.Users.EditAddress
                 return OperationResult.NotFound();
             }
 
-            var userGeneralInformation = new UserGeneralInformation(request.CityId, request.PostalCode,
+            var address = new AddressDetails(request.CityId, request.PostalCode,
                 request.PostalAddress, request.PhoneNumber, request.Name, request.Family, request.NationalCode);
 
-            user.EditAddress(userGeneralInformation, request.UserGeneralInformationId);
+            user.EditAddress(address, request.UserGeneralInformationId);
 
             cancellationToken.ThrowIfCancellationRequested();
 

@@ -23,7 +23,7 @@ namespace Shop.Query.Orders
                     ProductOrderItem = new ProductOrderItemDto
                     {
                         Id = item.Book.BookId, BookEditionId = item.Book.BookEditionId, SellerId = item.Book.SellerId,
-                        ProductTitle = item.Book.Title, Slug = item.Book.Slug, ImageName = item.Book.ImageName, Isbn = item.Book.Isbn,
+                        ProductTitle = item.Book.Title, Slug = item.Book.Slug.Value, ImageName = item.Book.ImageName, Isbn = item.Book.Isbn,
                         Publisher = item.Book.Publisher, Translator = item.Book.Translator, Condition = item.Book.Condition,
                         ConditionDescription = item.Book.ConditionDescription
                     }

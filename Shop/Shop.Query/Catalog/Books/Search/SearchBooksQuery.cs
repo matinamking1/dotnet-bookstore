@@ -58,7 +58,7 @@ namespace Shop.Query.Catalog
             if (!string.IsNullOrWhiteSpace(request.Author))
             {
                 var author = request.Author.Trim();
-                query = query.Where(x => _context.Books.Where(b => b.Id == x.BookId).Any(b => b.Authors.Any(a => a.Name.Contains(author))));
+                query = query.Where(x => _context.Books.Where(b => b.Id == x.BookId).Any(b => b.Authors.Any(link => _context.Authors.Any(a => a.Id == link.AuthorId && a.Name.Contains(author)))));
             }
             if (!string.IsNullOrWhiteSpace(request.Publisher))
                 query = query.Where(x => x.Publisher.Contains(request.Publisher));

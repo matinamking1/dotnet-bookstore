@@ -2,7 +2,7 @@ using Common.Domain;
 
 namespace Shop.Domain.Customers.Users
 {
-    public class UserRole : BaseEntity
+    public sealed class UserRole : BaseEntity
     {
         public long UserId { get; internal set; }
         public long RoleId { get; private set; }

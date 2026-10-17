@@ -1,4 +1,5 @@
 using Common.Domain;
+using Shop.Domain.Catalog.Authors;
 using Microsoft.EntityFrameworkCore;
 using Shop.Domain.Catalog.Books;
 using Shop.Domain.Catalog.Categories;
@@ -23,6 +24,7 @@ namespace Shop.Infrastructure.Persistent.Ef
         public DbSet<City> Cities => Set<City>();
         public DbSet<Comment> Comments => Set<Comment>();
         public DbSet<Order> Orders => Set<Order>();
+        public DbSet<Author> Authors => Set<Author>();
         public DbSet<Book> Books => Set<Book>();
         public DbSet<BookEdition> BookEditions => Set<BookEdition>();
         public DbSet<Listing> Listings => Set<Listing>();

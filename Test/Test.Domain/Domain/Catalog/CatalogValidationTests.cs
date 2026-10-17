@@ -1,3 +1,4 @@
+using Shop.Domain.Shared.ValueObject;
 using Common.Domain.Exceptions;
 using NSubstitute;
 using Shop.Domain.Catalog.Books;
@@ -14,7 +15,7 @@ namespace Test.Domain.Domain.Catalog
         {
             var service = Substitute.For<IBookDomainService>();
             service.CategoryHierarchyIsValid(1, 2, 3).Returns(true);
-            return new Book(service, "Book", "cover.jpg", "Description", 1, 2, 3, "book", SeoData.CreateEmpty());
+            return new Book(service, "Book", "cover.jpg", "Description", 1, 2, 3, new Slug("book"), SeoData.CreateEmpty());
         }
 
         [Theory]
@@ -44,14 +45,14 @@ namespace Test.Domain.Domain.Catalog
         public void Category_rejects_long_canonical_without_mutating_existing_state()
         {
             var service = Substitute.For<ICategoryDomainService>();
-            var category = new Category("Original", "original", SeoData.CreateEmpty(), service);
+            var category = new Category("Original", new Slug("original"), SeoData.CreateEmpty(), service);
             var seo = new SeoData("", "", "", true, new string('x', 501), "");
-            Assert.Throws<InvalidDomainException>(() => category.Edit("Changed", "changed", seo, service));
+            Assert.Throws<InvalidDomainException>(() => category.Edit("Changed", new Slug("changed"), seo, service));
             Assert.Equal("Original", category.Title);
-            Assert.Equal("original", category.Slug);
-            Assert.Throws<InvalidDomainException>(() => category.AddChild("Child", "child", seo, service));
+            Assert.Equal("original", category.Slug.Value);
+            Assert.Throws<InvalidDomainException>(() => category.AddChild("Child", new Slug("child"), seo, service));
             Assert.Empty(category.Children);
-            category.Edit("Original", "original", new SeoData("", "", "", true, new string('x', 500), ""), service);
+            category.Edit("Original", new Slug("original"), new SeoData("", "", "", true, new string('x', 500), ""), service);
         }
 
         [Fact]
@@ -60,7 +61,7 @@ namespace Test.Domain.Domain.Catalog
             var book = Book();
             var service = Substitute.For<IBookDomainService>();
             service.CategoryHierarchyIsValid(1, 2, 3).Returns(true);
-            book.Edit(service, "Book", "Description", 1, 2, 3, "book",
+            book.Edit(service, "Book", "Description", 1, 2, 3, new Slug("book"),
                 new SeoData("", "", "", true, new string('x', 2000), ""));
             Assert.Equal(2000, book.SeoData.Canonical.Length);
         }
@@ -69,15 +70,15 @@ namespace Test.Domain.Domain.Catalog
         public void Invalid_owned_inputs_leave_book_collections_unchanged()
         {
             var book = Book();
-            book.SetAuthors(new[] { "Author" });
+            book.SetAuthors(new[] { 1L });
             book.AddImage(new BookImage("photo.jpg", 0));
             book.SetSpecification(new List<BookSpecification> { new("Size", "Small") });
             Assert.Throws<NullOrEmptyDomainException>(() => book.AddImage(null!));
             Assert.Throws<NullOrEmptyDomainException>(() => book.SetAuthors(null!));
-            Assert.Throws<NullOrEmptyDomainException>(() => book.SetAuthors(new[] { "Other", null! }));
+            Assert.Throws<InvalidDomainException>(() => book.SetAuthors(new[] { 1L, 0L }));
             Assert.Throws<NullOrEmptyDomainException>(() => book.SetSpecification(null!));
             Assert.Throws<NullOrEmptyDomainException>(() => book.SetSpecification(new List<BookSpecification> { null! }));
-            Assert.Equal("Author", Assert.Single(book.Authors).Name);
+            Assert.Equal(1L, Assert.Single(book.Authors).AuthorId);
             Assert.Equal("photo.jpg", Assert.Single(book.Images).ImageName);
             Assert.Equal("Size", Assert.Single(book.Specifications).Key);
         }

@@ -11,6 +11,10 @@
     <Project Path="Shop/Shop.Presentation.Facade/Shop.Presentation.Facade.csproj" />
     <Project Path="Shop/Shop.Query/Shop.Query.csproj" />
   </Folder>
+  <Folder Name="/Shop/EndPoints/">
+    <Project Path="Shop/EndPoints/Shop.Api/Shop.Api.csproj" Id="448838cb-e5b1-4bdd-82d3-3691b99281cb" />
+    <Project Path="Shop/EndPoints/Shop.Config/Shop.Config.csproj" Id="626fa130-2e3d-45c6-a535-ba4f9123bf77" />
+  </Folder>
   <Folder Name="/Test/">
     <Project Path="Test/Test.Application/Test.Application.csproj" Id="e9e2b541-c600-4e15-bad1-11b2d75daf74" />
     <Project Path="Test/Test.Domain/Test.Domain.csproj" Id="1ff989f1-9c25-451d-ac1e-5517651c0b88" />

@@ -1,3 +1,4 @@
+using Shop.Domain.Shared;
 using Common.Domain;
 using Dapper;
 using Microsoft.EntityFrameworkCore;
@@ -73,7 +74,7 @@ namespace Test.Infrastructure.Persistence
                 _database.ChildId, _database.LeafId, book.Slug, SeoData.CreateEmpty());
             var user = await session.Get<IUserRepository>().GetTracking(_database.UserId);
             Assert.NotNull(user);
-            user.EditAddress(new UserGeneralInformation(_database.CityId, "1234567890", "Changed address", "09123456789", "Name", "Family", "1234567891"),
+            user.EditAddress(new AddressDetails(_database.CityId, "1234567890", "Changed address", "09123456789", "Name", "Family", "1234567891"),
                 Assert.Single(user.Addresses).Id);
             await session.Context.SaveChangesAsync();
             session.Context.ChangeTracker.Clear();
@@ -118,6 +119,11 @@ namespace Test.Infrastructure.Persistence
             Assert.False(context.Database.HasPendingModelChanges());
             Assert.Equal(context.Database.GetMigrations().ToArray(), (await context.Database.GetAppliedMigrationsAsync()).ToArray());
             var migrator = context.GetService<IMigrator>();
+            var blocked = await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(() => migrator.MigrateAsync(Migration.InitialDatabase));
+            Assert.Equal(51004, blocked.Number);
+            Assert.Equal(1, await context.Authors.CountAsync());
+            await context.Database.EnsureDeletedAsync();
+            await migrator.MigrateAsync();
             await migrator.MigrateAsync(Migration.InitialDatabase);
             Assert.Empty(await context.Database.GetAppliedMigrationsAsync());
             await migrator.MigrateAsync();
@@ -158,7 +164,7 @@ namespace Test.Infrastructure.Persistence
             using var context = new ShopContext(new DbContextOptionsBuilder<ShopContext>()
                 .UseSqlServer("Server=(localdb)\\MSSQLLocalDB;Database=ModelOnly;Integrated Security=true").Options);
             var roots = typeof(Book).Assembly.GetTypes().Where(type => !type.IsAbstract && typeof(AggregateRoot).IsAssignableFrom(type)).ToArray();
-            Assert.Equal(15, roots.Length);
+            Assert.Equal(16, roots.Length);
             foreach (var root in roots)
             {
                 var entity = context.Model.FindEntityType(root);

@@ -4,7 +4,7 @@ using Shop.Domain.Identity.Roles.Services;
 
 namespace Shop.Domain.Identity.Roles
 {
-    public class Role : AggregateRoot
+    public sealed class Role : AggregateRoot
     {
         public string Title { get; private set; } = string.Empty;
         private readonly List<RolePermission> _rolePermission = new();

@@ -1,3 +1,6 @@
+using Shop.Domain.Shared.ValueObject;
+using Shop.Domain.Catalog.Authors;
+using Shop.Domain.Catalog.Authors.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
@@ -35,6 +38,7 @@ namespace Test.Infrastructure.Support
         public long CategoryId { get; private set; }
         public long ChildId { get; private set; }
         public long LeafId { get; private set; }
+        public long AuthorId { get; private set; }
         public long BookId { get; private set; }
         public long EditionId { get; private set; }
         public long ListingId { get; private set; }
@@ -58,23 +62,27 @@ namespace Test.Infrastructure.Support
                 var user = User.Register("seed@example.com", "test-hash", scope.ServiceProvider.GetRequiredService<IUserDomainService>());
                 var state = new State("Seed state");
                 var categoryService = scope.ServiceProvider.GetRequiredService<ICategoryDomainService>();
-                var category = new Category("Root", "seed-root", SeoData.CreateEmpty(), categoryService);
+                var category = new Category("Root", new Slug("seed-root"), new SeoData("Title", "Description", "Keywords", true, "https://example.test", "{}"), categoryService);
                 context.AddRange(user, state, category);
                 await context.SaveChangesAsync();
-                category.AddChild("Child", "seed-child", SeoData.CreateEmpty(), categoryService);
+                category.AddChild("Child", new Slug("seed-child"), new SeoData("Title", "Description", "Keywords", true, "https://example.test", "{}"), categoryService);
                 var city = new City("Seed city", state.Id, scope.ServiceProvider.GetRequiredService<ICityDomainService>());
                 context.Add(city);
                 await context.SaveChangesAsync();
                 var child = Assert.Single(category.Childes);
-                child.AddChild("Leaf", "seed-leaf", SeoData.CreateEmpty(), categoryService);
+                child.AddChild("Leaf", new Slug("seed-leaf"), new SeoData("Title", "Description", "Keywords", true, "https://example.test", "{}"), categoryService);
                 var seller = new Seller("1234567891", user.Id, "Seed shop", scope.ServiceProvider.GetRequiredService<ISellerDomainService>());
                 seller.ChangeStatus(SellerStatus.Accepted);
                 context.Add(seller);
                 await context.SaveChangesAsync();
                 var leaf = Assert.Single(child.Childes);
                 var book = new Book(scope.ServiceProvider.GetRequiredService<IBookDomainService>(), "Seed book", "cover.jpg",
-                    "Description", category.Id, child.Id, leaf.Id, "seed-book", SeoData.CreateEmpty());
-                book.SetAuthors(new[] { "Author" });
+                    "Description", category.Id, child.Id, leaf.Id, new Slug("seed-book"), new SeoData("Title", "Description", "Keywords", true, "https://example.test", "{}"));
+                var author = new Author(scope.ServiceProvider.GetRequiredService<IAuthorDomainService>(), "Author", new Slug("seed-author"), "Author biography");
+                context.Add(author);
+                await context.SaveChangesAsync();
+                AuthorId = author.Id;
+                book.SetAuthors(new[] { author.Id });
                 context.Add(book);
                 await context.SaveChangesAsync();
                 var edition = new BookEdition(book.Id, "9780306406157", "Publisher", "Translator", "fa", 1400, 1, 100, BookFormat.Paperback);

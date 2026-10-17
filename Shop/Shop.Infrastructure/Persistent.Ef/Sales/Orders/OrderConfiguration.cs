@@ -1,3 +1,5 @@
+using Shop.Domain.Shared.ValueObject;
+using Shop.Infrastructure.Persistent.Ef.Shared;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Shop.Domain.Customers.Users;
@@ -53,7 +55,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Sales.Orders
                     snapshot.Property(x => x.Publisher).HasMaxLength(200).IsRequired();
                     snapshot.Property(x => x.Translator).HasMaxLength(200);
                     snapshot.Property(x => x.ShopName).HasMaxLength(200).IsRequired();
-                    snapshot.Property(x => x.Slug).HasMaxLength(200).IsRequired();
+                    snapshot.Property(x => x.Slug).HasConversion<SlugConverter>().HasMaxLength(Slug.MaximumLength).IsRequired();
                     snapshot.Property(x => x.ImageName).HasMaxLength(120).IsRequired();
                     snapshot.Property(x => x.ConditionDescription).HasMaxLength(2000).IsRequired();
                 });

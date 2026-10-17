@@ -2,7 +2,7 @@ using Common.Domain;
 
 namespace Shop.Domain.Sales.Orders.ValueObject
 {
-    public record Discount
+    public sealed record Discount
     {
         public string DiscountTitle { get; private set; }
         public decimal DiscountAmount { get; private set; }

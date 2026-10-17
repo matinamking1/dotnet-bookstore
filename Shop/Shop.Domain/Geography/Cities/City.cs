@@ -4,7 +4,7 @@ using Shop.Domain.Geography.Cities.Services;
 
 namespace Shop.Domain.Geography.Cities
 {
-    public class City : AggregateRoot
+    public sealed class City : AggregateRoot
     {
         public string Name { get; private set; } = string.Empty;
         public long StateId { get; private set; }

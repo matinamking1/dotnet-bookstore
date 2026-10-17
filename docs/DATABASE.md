@@ -85,3 +85,13 @@ dotnet restore KetabKhone.slnx --source "$env:USERPROFILE/.nuget/packages" -p:Nu
 ```
 
 تست خالی UnitTest1 کاربر حفظ شده است و به‌تنهایی پوشش کسب‌وکار محسوب نمی‌شود. پکیج جدیدی به پروژه‌های برنامه و تست اضافه نشده است.
+
+## Aggregate مستقل نویسنده
+
+Migration `20261017105104_IntroduceAuthorAggregate` جدول catalog.Authors با Name (200)، Slug (200، unique)، Biography اختیاری (20000) و Version به‌عنوان concurrency token ایجاد می‌کند. نام نویسنده unique نیست. جدول catalog.BookAuthors دیگر Name ندارد و دارای کلید مرکب (BookId, AuthorId) و index روی AuthorId است؛ FK کتاب cascade فقط روی ارتباط و FK نویسنده Restrict است. حذف ارتباط یا کتاب، پروفایل نویسنده را حذف نمی‌کند.
+
+migrationهای قبلی حفظ شده‌اند. migration جدید برای جدول ارتباطی قدیمیِ خالی آماده است؛ وجود credit نام قدیمی با error 51003 متوقف می‌شود تا نگاشت هویت تأیید شود. نویسندگان هم‌نام خودکار یکی نمی‌شوند. Down در حضور Author با error 51004 متوقف می‌شود تا پروفایل/بیوگرافی از دست نرود؛ rollback داده‌دار نیازمند برنامه انتقال صریح است. Bookstore.sql اسکریپت کامل به‌روز است؛ هیچ‌کدام روی دیتابیس واقعی کاربر اجرا نشده‌اند.
+
+## نگاشت Slug به Value Object
+
+نوع CLR ویژگی‌های Slug در Book، Category، Author و PurchasedBook به Value Object تغییر کرده، اما SlugConverter آن را به همان string و ستون‌های nvarchar(200) قبلی نگاشت می‌کند. schema و SQL فعلی تغییر نمی‌کنند؛ migration داده یا بازنویسی migrationهای قبلی لازم نیست. FromStoredValue متن ذخیره‌شده، از جمله Book_Slug تاریخی سفارش، را بدون نرمال‌سازی دوباره بازیابی می‌کند. تست‌های SlugPersistenceTests رفت‌وبرگشت، مقایسه یکتایی در SQL و حفظ آدرس تاریخی را پوشش می‌دهند.

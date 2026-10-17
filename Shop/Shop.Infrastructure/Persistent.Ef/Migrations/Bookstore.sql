@@ -1075,3 +1075,104 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261017105104_IntroduceAuthorAggregate'
+)
+BEGIN
+
+    IF EXISTS (SELECT 1 FROM [catalog].[BookAuthors])
+        THROW 51003, 'Legacy author names require an explicit identity mapping before IntroduceAuthorAggregate. No rows were changed.', 1;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261017105104_IntroduceAuthorAggregate'
+)
+BEGIN
+    ALTER TABLE [catalog].[BookAuthors] DROP CONSTRAINT [PK_BookAuthors];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261017105104_IntroduceAuthorAggregate'
+)
+BEGIN
+    DECLARE @var nvarchar(max);
+    SELECT @var = QUOTENAME([d].[name])
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[catalog].[BookAuthors]') AND [c].[name] = N'Name');
+    IF @var IS NOT NULL EXEC(N'ALTER TABLE [catalog].[BookAuthors] DROP CONSTRAINT ' + @var + ';');
+    ALTER TABLE [catalog].[BookAuthors] DROP COLUMN [Name];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261017105104_IntroduceAuthorAggregate'
+)
+BEGIN
+    ALTER TABLE [catalog].[BookAuthors] ADD [AuthorId] bigint NOT NULL DEFAULT CAST(0 AS bigint);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261017105104_IntroduceAuthorAggregate'
+)
+BEGIN
+    ALTER TABLE [catalog].[BookAuthors] ADD CONSTRAINT [PK_BookAuthors] PRIMARY KEY ([BookId], [AuthorId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261017105104_IntroduceAuthorAggregate'
+)
+BEGIN
+    CREATE TABLE [catalog].[Authors] (
+        [Id] bigint NOT NULL IDENTITY,
+        [Name] nvarchar(200) NOT NULL,
+        [Slug] nvarchar(200) NOT NULL,
+        [Biography] nvarchar(max) NULL,
+        [Version] bigint NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_Authors] PRIMARY KEY ([Id])
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261017105104_IntroduceAuthorAggregate'
+)
+BEGIN
+    CREATE INDEX [IX_BookAuthors_AuthorId] ON [catalog].[BookAuthors] ([AuthorId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261017105104_IntroduceAuthorAggregate'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_Authors_Slug] ON [catalog].[Authors] ([Slug]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261017105104_IntroduceAuthorAggregate'
+)
+BEGIN
+    ALTER TABLE [catalog].[BookAuthors] ADD CONSTRAINT [FK_BookAuthors_Authors_AuthorId] FOREIGN KEY ([AuthorId]) REFERENCES [catalog].[Authors] ([Id]) ON DELETE NO ACTION;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261017105104_IntroduceAuthorAggregate'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261017105104_IntroduceAuthorAggregate', N'10.0.12');
+END;
+
+COMMIT;
+GO
+

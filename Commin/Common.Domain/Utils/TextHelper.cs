@@ -1,3 +1,6 @@
+using System.Text;
+using System.Text.RegularExpressions;
+
 namespace Common.Domain.Utils
 {
     public static class TextHelper
@@ -15,28 +18,25 @@ namespace Common.Domain.Utils
             return localPart.Length == 0 ? "..." : localPart[..1] + "...";
         }
 
-        public static string ToSlug(this string url)
+        public static string ToSlug(this string value)
         {
-            ArgumentNullException.ThrowIfNull(url);
-            return url.Trim().ToLowerInvariant()
-                .Replace("$", "")
-                .Replace("+", "")
-                .Replace("%", "")
-                .Replace("?", "")
-                .Replace("^", "")
-                .Replace("*", "")
-                .Replace("@", "")
-                .Replace("!", "")
-                .Replace("#", "")
-                .Replace("&", "")
-                .Replace("~", "")
-                .Replace("(", "")
-                .Replace("=", "")
-                .Replace(")", "")
-                .Replace("/", "")
-                .Replace(@"\", "")
-                .Replace(".", "")
-                .Replace(" ", "-");
+            ArgumentNullException.ThrowIfNull(value);
+
+            var slug = value
+                .Normalize(NormalizationForm.FormC)
+                .Trim()
+                .ToLowerInvariant()
+                .Normalize(NormalizationForm.FormC);
+
+            slug = slug.Replace('\u200C', '-');
+
+            slug = Regex.Replace(slug, @"[\s/\\]+", "-");
+
+            slug = Regex.Replace(slug, @"[^\p{L}\p{M}\p{N}-]+", "-");
+
+            slug = Regex.Replace(slug, @"-{2,}", "-");
+
+            return slug.Trim('-');
         }
 
         public static bool IsUniCode(this string value)

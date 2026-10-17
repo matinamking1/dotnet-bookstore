@@ -4,7 +4,7 @@ using Shop.Domain.Catalog.Editions.Enums;
 
 namespace Shop.Domain.Catalog.Editions
 {
-    public class BookEdition : AggregateRoot
+    public sealed class BookEdition : AggregateRoot
     {
         public long BookId { get; private set; }
         public string? Isbn { get; private set; }

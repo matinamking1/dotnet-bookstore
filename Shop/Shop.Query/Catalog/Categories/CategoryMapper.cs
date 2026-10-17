@@ -17,7 +17,7 @@ namespace Shop.Query.Categories
             {
                 Id = category.Id,
                 Title = category.Title,
-                Slug = category.Slug,
+                Slug = category.Slug.Value,
                 SeoData = SeoDataDto.From(category.SeoData),
                 ChildCategory = category.Childes.MapChildCategory(),
                 CreatedAt = category.CreatedAt
@@ -30,7 +30,7 @@ namespace Shop.Query.Categories
             {
                 Id = category.Id,
                 Title = category.Title,
-                Slug = category.Slug,
+                Slug = category.Slug.Value,
                 SeoData = SeoDataDto.From(category.SeoData),
                 ParentId = category.ParentId,
                 SecondaryChildCategory = category.Childes.MapSecondaryChildCategory(),
@@ -48,7 +48,7 @@ namespace Shop.Query.Categories
                 {
                     Id = category.Id,
                     Title = category.Title,
-                    Slug = category.Slug,
+                    Slug = category.Slug.Value,
                     SeoData = SeoDataDto.From(category.SeoData),
                     ParentId = category.ParentId,
                     SecondaryChildCategory = category.Childes.MapSecondaryChildCategory(),
@@ -70,7 +70,7 @@ namespace Shop.Query.Categories
                 {
                     Id = category.Id,
                     Title = category.Title,
-                    Slug = category.Slug,
+                    Slug = category.Slug.Value,
                     SeoData = SeoDataDto.From(category.SeoData),
                     ParentId = category.ParentId,
                     CreatedAt = category.CreatedAt

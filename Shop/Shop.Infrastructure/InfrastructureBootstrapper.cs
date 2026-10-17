@@ -1,3 +1,7 @@
+using Shop.Domain.Catalog.Authors.Repository;
+using Shop.Domain.Catalog.Authors.Services;
+using Shop.Infrastructure.DomainServices.Catalog.Authors;
+using Shop.Infrastructure.Persistent.Ef.Catalog.Authors;
 using Common.Application.Files;
 using Common.Application.Security;
 using Microsoft.EntityFrameworkCore;
@@ -82,6 +86,8 @@ namespace Shop.Infrastructure
             services.AddScoped<IRoleDomainService, RoleDomainService>();
             services.AddScoped<ISellerDomainService, SellerDomainService>();
 
+            services.AddScoped<IAuthorRepository, AuthorRepository>();
+            services.AddScoped<IAuthorDomainService, AuthorDomainService>();
             services.AddScoped<IBookRepository, BookRepository>();
             services.AddScoped<IBookEditionRepository, BookEditionRepository>();
             services.AddScoped<ICategoryRepository, CategoryRepository>();

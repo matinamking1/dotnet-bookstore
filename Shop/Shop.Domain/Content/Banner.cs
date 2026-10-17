@@ -3,7 +3,7 @@ using Shop.Domain.Content.Enums;
 
 namespace Shop.Domain.Content
 {
-    public class Banner : AggregateRoot
+    public sealed class Banner : AggregateRoot
     {
         public string Link { get; private set; } = string.Empty;
         public string ImageName { get; private set; } = string.Empty;

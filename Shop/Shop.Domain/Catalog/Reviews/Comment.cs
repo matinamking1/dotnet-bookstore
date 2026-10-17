@@ -3,7 +3,7 @@ using Shop.Domain.Catalog.Reviews.Enums;
 
 namespace Shop.Domain.Catalog.Reviews
 {
-    public class Comment : AggregateRoot
+    public sealed class Comment : AggregateRoot
     {
         public long UserId { get; private set; }
         public long BookId { get; private set; }

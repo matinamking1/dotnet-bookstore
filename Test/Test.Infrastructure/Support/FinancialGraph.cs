@@ -1,3 +1,5 @@
+using Shop.Domain.Shared;
+using Shop.Domain.Shared.ValueObject;
 using Microsoft.EntityFrameworkCore;
 using Shop.Domain.Catalog.Books;
 using Shop.Domain.Customers.Users;
@@ -20,7 +22,7 @@ namespace Test.Infrastructure.Support
         {
             var user = await session.Context.Users.AsTracking().SingleAsync(x => x.Id == database.UserId);
             user.Edit("Name", "Family", "09123456789", user.Email, Gender.None, session.Get<IUserDomainService>());
-            user.AddAddress(new UserGeneralInformation(database.CityId, "1234567890", "Address", "09123456789", "Name", "Family", "1234567891"));
+            user.AddAddress(new AddressDetails(database.CityId, "1234567890", "Address", "09123456789", "Name", "Family", "1234567891"));
             var role = new Role("Graph role", new() { new RolePermission(Permission.ManageCatalog) }, session.Get<IRoleDomainService>());
             session.Context.Add(role);
             session.Context.Comments.Add(new Shop.Domain.Catalog.Reviews.Comment(user.Id, database.BookId, "Database constraint review"));
@@ -37,7 +39,7 @@ namespace Test.Infrastructure.Support
             var paid = new Order(user.Id);
             paid.AddItem(database.ListingId, 12345.67m, 1, Snapshot(database));
             paid.ApplyDiscount(new Discount("Discount", 10));
-            paid.Checkout(new OrderAddress(database.CityId, "1234567890", "Address", "09123456789", "Name", "Family", "1234567891"),
+            paid.Checkout(new OrderAddress(new AddressDetails(database.CityId, "1234567890", "Address", "09123456789", "Name", "Family", "1234567891")),
                 new ShippingMethod("Post", 100), SqlTestDatabase.Now, SqlTestDatabase.Now.AddMinutes(15));
             paid.ConfirmPayment("graph-order-payment", paid.TotalPrice, SqlTestDatabase.Now);
             var pending = new Order(user.Id);
@@ -49,7 +51,7 @@ namespace Test.Infrastructure.Support
             session.Context.ChangeTracker.Clear();
         }
 
-        public static PurchasedBook Snapshot(SqlTestDatabase database) => new(database.BookId, database.EditionId, database.SellerId,
-            "Historical title", "9780306406157", "Publisher", "Translator", "Shop", "seed-book", "actual.jpg", BookCondition.Good, "Used");
+        public static PurchasedBook Snapshot(SqlTestDatabase database) => new PurchasedBook(database.BookId, database.EditionId, database.SellerId,
+            "Historical title", "9780306406157", "Publisher", "Translator", "Shop", new Slug("seed-book"), "actual.jpg", BookCondition.Good, "Used");
     }
 }

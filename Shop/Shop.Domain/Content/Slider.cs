@@ -2,7 +2,7 @@ using Common.Domain;
 
 namespace Shop.Domain.Content
 {
-    public class Slider : AggregateRoot
+    public sealed class Slider : AggregateRoot
     {
         public string Title { get; private set; } = string.Empty;
         public string Link { get; private set; } = string.Empty;

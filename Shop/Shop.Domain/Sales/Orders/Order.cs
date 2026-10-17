@@ -6,7 +6,7 @@ using Shop.Domain.Sales.Orders.ValueObject;
 
 namespace Shop.Domain.Sales.Orders
 {
-    public class Order : AggregateRoot
+    public sealed class Order : AggregateRoot
     {
         public long UserId { get; private set; }
         public OrderStatus Status { get; private set; }

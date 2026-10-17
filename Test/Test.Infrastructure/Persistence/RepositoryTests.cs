@@ -1,3 +1,5 @@
+using Shop.Domain.Shared;
+using Shop.Domain.Shared.ValueObject;
 using Common.Domain;
 using Common.Domain.Repository;
 using Microsoft.EntityFrameworkCore;
@@ -69,14 +71,14 @@ namespace Test.Infrastructure.Persistence
             {
                 case "Book":
                     var book = new Book(session.Get<IBookDomainService>(), "Round trip", "cover.jpg", "Description",
-                        _database.CategoryId, _database.ChildId, _database.LeafId, "round-trip", SeoData.CreateEmpty());
-                    book.SetAuthors(new[] { "Author" });
+                        _database.CategoryId, _database.ChildId, _database.LeafId, new Slug("round-trip"), SeoData.CreateEmpty());
+                    book.SetAuthors(new[] { _database.AuthorId });
                     book.AddImage(new BookImage("gallery.jpg", 1));
                     book.SetSpecification(new() { new BookSpecification("Language", "Persian") });
                     await Check(session, session.Get<IBookRepository>(), book, x => x.SetBookImage("updated.jpg"), x =>
                     {
                         Assert.Equal("updated.jpg", x.ImageName);
-                        Assert.Equal("Author", Assert.Single(x.Authors).Name);
+                        Assert.Equal(_database.AuthorId, Assert.Single(x.Authors).AuthorId);
                         Assert.Equal("gallery.jpg", Assert.Single(x.Images).ImageName);
                         Assert.Equal("Persian", Assert.Single(x.Specifications).Value);
                     });
@@ -88,8 +90,8 @@ namespace Test.Infrastructure.Persistence
                         x => { Assert.Equal("Updated publisher", x.Publisher); Assert.Equal(200, x.PageCount); Assert.Null(x.Isbn); });
                     break;
                 case "Category":
-                    var category = new Category("Round trip", "round-trip-category", SeoData.CreateEmpty(), session.Get<ICategoryDomainService>());
-                    category.AddChild("Nested", "nested", SeoData.CreateEmpty(), session.Get<ICategoryDomainService>());
+                    var category = new Category("Round trip", new Slug("round-trip-category"), SeoData.CreateEmpty(), session.Get<ICategoryDomainService>());
+                    category.AddChild("Nested", new Slug("nested"), SeoData.CreateEmpty(), session.Get<ICategoryDomainService>());
                     await Check(session, session.Get<ICategoryRepository>(), category,
                         x => x.Edit("Updated category", x.Slug, SeoData.CreateEmpty(), session.Get<ICategoryDomainService>()),
                         x => Assert.Equal("Updated category", x.Title));
@@ -125,7 +127,7 @@ namespace Test.Infrastructure.Persistence
                     break;
                 case "User":
                     var user = User.Register("roundtrip@example.com", "test-hash", session.Get<IUserDomainService>());
-                    user.AddAddress(new UserGeneralInformation(_database.CityId, "1234567890", "Address", "09123456789", "Name", "Family", "1234567891"));
+                    user.AddAddress(new AddressDetails(_database.CityId, "1234567890", "Address", "09123456789", "Name", "Family", "1234567891"));
                     await Check(session, session.Get<IUserRepository>(), user, x => x.SetAvatar("updated.png"), x =>
                     {
                         Assert.Equal("updated.png", x.AvatarName);
@@ -268,6 +270,6 @@ namespace Test.Infrastructure.Persistence
         }
 
         private PurchasedBook Snapshot() => new(_database.BookId, _database.EditionId, _database.SellerId,
-            "Historical title", "9780306406157", "Publisher", "Translator", "Shop", "seed-book", "actual.jpg", BookCondition.Good, "Used");
+            "Historical title", "9780306406157", "Publisher", "Translator", "Shop", new Slug("seed-book"), "actual.jpg", BookCondition.Good, "Used");
     }
 }

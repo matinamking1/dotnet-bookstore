@@ -1,6 +1,9 @@
+using Shop.Domain.Shared.ValueObject;
+using Shop.Infrastructure.Persistent.Ef.Shared;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Shop.Domain.Catalog.Books;
+using Shop.Domain.Catalog.Authors;
 using Shop.Domain.Catalog.Categories;
 
 namespace Shop.Infrastructure.Persistent.Ef.Catalog.Books
@@ -10,10 +13,8 @@ namespace Shop.Infrastructure.Persistent.Ef.Catalog.Books
         public void Configure(EntityTypeBuilder<Book> builder)
         {
             builder.ToTable("Books", "catalog");
-            builder.Ignore(x => x.Images);
-            builder.Ignore(x => x.Specifications);
             builder.HasIndex(b => b.Slug).IsUnique();
-            builder.Property(b => b.Slug).IsRequired().HasMaxLength(200);
+            builder.Property(b => b.Slug).HasConversion<SlugConverter>().IsRequired().HasMaxLength(Slug.MaximumLength);
             builder.Property(b => b.Title).IsRequired().HasMaxLength(200);
             builder.Property(b => b.Description).IsRequired().HasMaxLength(20000);
             builder.Property(b => b.ImageName).IsRequired().HasMaxLength(110);
@@ -33,10 +34,11 @@ namespace Shop.Infrastructure.Persistent.Ef.Catalog.Books
             {
                 option.ToTable("BookAuthors", "catalog");
                 option.WithOwner().HasForeignKey("BookId");
-                option.Property(x => x.Name).HasMaxLength(200);
-                option.HasKey("BookId", nameof(BookAuthor.Name));
+                option.HasKey("BookId", nameof(BookAuthor.AuthorId));
+                option.HasIndex(x => x.AuthorId);
+                option.HasOne<Author>().WithMany().HasForeignKey(x => x.AuthorId).OnDelete(DeleteBehavior.Restrict);
             });
-            builder.OwnsMany(b => b.ProductImages, option =>
+            builder.OwnsMany(b => b.Images, option =>
             {
                 option.ToTable("BookImages", "catalog");
                 option.WithOwner().HasForeignKey(x => x.BookId);
@@ -45,7 +47,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Catalog.Books
                 option.Property(b => b.ImageName).IsRequired().HasMaxLength(100);
                 option.HasIndex(x => new { x.BookId, x.Sequence }).IsUnique();
             });
-            builder.OwnsMany(b => b.ProductSpecifications, option =>
+            builder.OwnsMany(b => b.Specifications, option =>
             {
                 option.ToTable("BookSpecifications", "catalog");
                 option.WithOwner().HasForeignKey(x => x.BookId);
@@ -55,7 +57,9 @@ namespace Shop.Infrastructure.Persistent.Ef.Catalog.Books
                 option.Property(b => b.Value).IsRequired().HasMaxLength(100);
                 option.HasIndex(x => new { x.BookId, x.Key }).IsUnique();
             });
-            builder.Navigation(x => x.ProductSpecifications).HasField("_productSpecification")
+            builder.Navigation(x => x.Images).HasField("_images")
+                .UsePropertyAccessMode(PropertyAccessMode.Field);
+            builder.Navigation(x => x.Specifications).HasField("_specifications")
                 .UsePropertyAccessMode(PropertyAccessMode.Field);
         }
     }
