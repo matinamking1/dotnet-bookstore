@@ -21,13 +21,13 @@ namespace Shop.Application.Content.Banners.Edit
         public async Task<OperationResult> Handle(EditBannerCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var entity = await _bannerRepository.GetTracking(request.BannerId);
+            var entity = await _bannerRepository.GetTracking(request.BannerId, cancellationToken);
             if (entity == null) return OperationResult.NotFound();
             async Task Persist(string imageName)
             {
                 entity.Edit(request.Link, imageName, request.BannerPosition);
                 cancellationToken.ThrowIfCancellationRequested();
-                await _bannerRepository.Save();
+                await _bannerRepository.Save(cancellationToken);
             }
             if (request.ImageName == null) await Persist(entity.ImageName);
             else await ImageUploadOperation.ExecuteImageAsync(_fileStorage, _fileContentValidator, request.ImageName, StorageAreas.Banners,

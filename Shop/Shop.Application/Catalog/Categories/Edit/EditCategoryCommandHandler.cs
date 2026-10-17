@@ -20,7 +20,7 @@ namespace Shop.Application.Catalog.Categories.Edit
         public async Task<OperationResult> Handle(EditCategoryCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var category = await _categoryRepository.GetTracking(request.Id);
+            var category = await _categoryRepository.GetTracking(request.Id, cancellationToken);
 
             if (category == null)
                 return OperationResult.NotFound();
@@ -29,7 +29,7 @@ namespace Shop.Application.Catalog.Categories.Edit
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            await _categoryRepository.Save();
+            await _categoryRepository.Save(cancellationToken);
 
             return OperationResult.Success();
         }

@@ -20,7 +20,7 @@ namespace Shop.Domain.Customers.Wallets
         public Guid RequestDeposit(decimal amount, string description)
         {
             if (amount < MinimumDeposit) throw new InvalidDomainException("حداقل شارژ هزار تومان، معادل ده هزار ریال است");
-            var entry = new WalletEntry(amount, description, WalletType.Deposit);
+            var entry = new WalletEntry(Id, amount, description, WalletType.Deposit);
             _entries.Add(entry);
             Version++;
             return entry.TransactionId;
@@ -56,7 +56,7 @@ namespace Shop.Domain.Customers.Wallets
                 throw new WalletReferenceConflictDomainException("مرجع تراکنش تکراری است");
             }
             if (amount > Balance) throw new InsufficientWalletBalanceDomainException("اعتبار کافی نیست");
-            var entry = new WalletEntry(amount, description, WalletType.Withdrawal);
+            var entry = new WalletEntry(Id, amount, description, WalletType.Withdrawal);
             entry.Confirm(reference, now);
             _entries.Add(entry);
             Balance -= amount;
@@ -66,6 +66,7 @@ namespace Shop.Domain.Customers.Wallets
 
     public sealed class WalletEntry
     {
+        public long WalletAccountId { get; private set; }
         public Guid TransactionId { get; private set; }
         public decimal Price { get; private set; }
         public string Description { get; private set; } = string.Empty;
@@ -75,8 +76,9 @@ namespace Shop.Domain.Customers.Wallets
         public string? Reference { get; private set; }
         private WalletEntry() { }
 
-        internal WalletEntry(decimal price, string description, WalletType type)
+        internal WalletEntry(long walletAccountId, decimal price, string description, WalletType type)
         {
+            WalletAccountId = walletAccountId;
             TransactionId = Guid.NewGuid();
             Price = DomainGuard.Amount(price, nameof(Price));
             Description = DomainGuard.Text(description, nameof(Description), 500);
@@ -93,6 +95,6 @@ namespace Shop.Domain.Customers.Wallets
 
     public interface IWalletAccountRepository : IBaseRepository<WalletAccount>
     {
-        Task<WalletAccount?> GetByUser(long userId);
+        Task<WalletAccount?> GetByUser(long userId, CancellationToken cancellationToken = default);
     }
 }

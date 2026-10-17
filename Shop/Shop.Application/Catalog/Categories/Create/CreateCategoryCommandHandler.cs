@@ -23,9 +23,9 @@ namespace Shop.Application.Catalog.Categories.Create
             cancellationToken.ThrowIfCancellationRequested();
             var category = new Category(request.Title, new Slug(request.Slug), request.SeoData ?? throw new Common.Application.Validation.InvalidCommandException("SEO نباید null باشد"), _categoryDomainService);
 
-            await _categoryRepository.AddAsync(category);
+            await _categoryRepository.AddAsync(category, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
-            await _categoryRepository.Save();
+            await _categoryRepository.Save(cancellationToken);
 
             return OperationResult.Success();
         }

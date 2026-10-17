@@ -12,10 +12,10 @@ namespace Shop.Infrastructure.Persistent.Ef.Sales.Orders
         {
         }
 
-        public async Task<Order?> CurrentOrderBy(long userId)
+        public async Task<Order?> CurrentOrderBy(long userId, CancellationToken cancellationToken = default)
         {
             return await Context.Orders.AsTracking().FirstOrDefaultAsync(f => f.UserId == userId
-                                                                              && f.Status == OrderStatus.Pending);
+                                                                              && f.Status == OrderStatus.Pending, cancellationToken);
         }
     }
 }

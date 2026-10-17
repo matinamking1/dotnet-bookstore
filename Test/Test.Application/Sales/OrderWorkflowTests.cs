@@ -136,11 +136,13 @@ namespace Test.Application.Sales
             _orders.ClearReceivedCalls();
             using var source = new CancellationTokenSource();
             _gateway.Verify(10, "pay", source.Token).Returns(new VerifiedOrderPayment(10, "pay", 100, "IRR"));
+            _orders.GetTracking(10, source.Token).Returns(order);
+            _listings.GetTracking(11, source.Token).Returns(listing);
             await PaymentHandler().Handle(new(10, "pay"), source.Token);
             await PaymentHandler().Handle(new(10, "pay"), source.Token);
             Assert.Equal(PaymentStatus.Paid, order.PaymentStatus);
             Assert.Equal(0, listing.Count);
-            await _orders.Received(1).Save();
+            await _orders.Received(1).Save(source.Token);
             await _gateway.Received(2).Verify(10, "pay", source.Token);
         }
 

@@ -27,7 +27,7 @@ namespace Shop.Application.Content.Sliders.Create
                     var entity = new Shop.Domain.Content.Slider(request.Title, request.Link, name);
                     _sliderRepository.Add(entity);
                     cancellationToken.ThrowIfCancellationRequested();
-                    await _sliderRepository.Save();
+                    await _sliderRepository.Save(cancellationToken);
                 }, null, cancellationToken);
             return OperationResult.Success();
         }

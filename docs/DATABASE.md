@@ -95,3 +95,9 @@ migrationهای قبلی حفظ شده‌اند. migration جدید برای ج�
 ## نگاشت Slug به Value Object
 
 نوع CLR ویژگی‌های Slug در Book، Category، Author و PurchasedBook به Value Object تغییر کرده، اما SlugConverter آن را به همان string و ستون‌های nvarchar(200) قبلی نگاشت می‌کند. schema و SQL فعلی تغییر نمی‌کنند؛ migration داده یا بازنویسی migrationهای قبلی لازم نیست. FromStoredValue متن ذخیره‌شده، از جمله Book_Slug تاریخی سفارش، را بدون نرمال‌سازی دوباره بازیابی می‌کند. تست‌های SlugPersistenceTests رفت‌وبرگشت، مقایسه یکتایی در SQL و حفظ آدرس تاریخی را پوشش می‌دهند.
+
+## FK مالک در مدل دامنه
+
+نگاشت همه owned navigationها اکنون WithOwner().HasForeignKey با نام رشته‌ای صریح دارد. در 11 مجموعه Entity، FK مالک به پراپرتی واقعی CLR وصل است و shadow نیست؛ از جمله پنج پراپرتی تازه BookId در BookAuthor، ListingId در StockReservation، WalletAccountId در WalletEntry، WishlistId در WishlistItem و OrderId در OrderShipment. نام ستون و کلیدها همان نام‌های قبلی است؛ بررسی snapshot، نیاز به migration را مشخص می‌کند.
+
+کلیدهای مالکیت owned Value Objectهای تک‌مقداری همچنان جزئیات فنی mapping هستند. ExplicitOwnershipTests نبود FK سایه‌ای برای Entityها، تخصیص شناسه تولیدشده هنگام insert و بازیابی صحیح FKها را بررسی می‌کند؛ ExplicitOwnerTests مقداردهی مالک توسط خود Root را بدون Context/ORM بررسی می‌کند.

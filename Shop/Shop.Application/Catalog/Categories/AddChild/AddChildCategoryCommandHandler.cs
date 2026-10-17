@@ -20,7 +20,7 @@ namespace Shop.Application.Catalog.Categories.AddChild
         public async Task<OperationResult> Handle(AddChildCategoryCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var category = await _categoryRepository.GetTracking(request.Id);
+            var category = await _categoryRepository.GetTracking(request.Id, cancellationToken);
 
             if (category == null)
                 return OperationResult.NotFound();
@@ -29,7 +29,7 @@ namespace Shop.Application.Catalog.Categories.AddChild
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            await _categoryRepository.Save();
+            await _categoryRepository.Save(cancellationToken);
 
             return OperationResult.Success();
         }

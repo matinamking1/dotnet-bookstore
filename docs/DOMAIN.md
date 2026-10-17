@@ -110,3 +110,11 @@ Domain Serviceها اکنون Slug معتبر می‌گیرند. فرمان‌ه
 - OrderAddress نیز AddressDetails می‌گیرد. هنگام Checkout، برای نگاشت owned یک کپی مستقل از snapshot گرفته می‌شود؛ کپی رکورد مقدار را حفظ می‌کند و دوباره از فیلدهای خام ساخته نمی‌شود.
 - SeoData در Book/Category، Discount در ApplyDiscount، ShippingMethod در Checkout/CheckoutPolicy، OrderAddress در Checkout و PurchasedBook در AddItem از قبل ورودی نوع‌دار داشتند. اجزای اولیه سازنده خود Value Object همچنان می‌توانند string/number باشند؛ تبدیل همه primitiveهای مدل به نوع تازه بخشی از این قاعده نیست.
 - ورودی Command/HTTP و خروجی DTO تغییر نوع نداده‌اند. null در ورودی نوع‌دار با Guard دامنه رد می‌شود؛ یکتایی، مالکیت، وضعیت و سازگاری چند مقدار همچنان مسئولیت Aggregate است. schema و نام ستون‌ها تغییر نکرده‌اند.
+
+## شناسه صریح مالک در Entity فرزند
+
+تمام Entityهای مجموعه‌های Aggregate، شناسه مالک را به‌صورت پراپرتی Domain دارند. پنج مورد تازه صریح شده‌اند: BookAuthor.BookId، StockReservation.ListingId، WalletEntry.WalletAccountId، WishlistItem.WishlistId و OrderShipment.OrderId. Root از Id خودش هنگام ساخت آن‌ها استفاده می‌کند؛ سایر موارد BookImage/BookSpecification، UserGeneralInformation/UserRole، RolePermission و OrderItem از قبل شناسه مالک صریح داشتند. مالک از API عمومی فرزند قابل تغییر نیست.
+
+Root تازه هنوز Id=0 دارد و فرزند هم تا تخصیص هویت همان مقدار را دارد؛ این حالت با مدل long فعلی معتبر است. persistence adapter باید شناسه نهایی را در Root و فرزندان هماهنگ کند. EF این کار را از طریق رابطه مالکیت انجام می‌دهد، اما پراپرتی و مالکیت در مدل دامنه نیز صریح‌اند. مدل به attribute یا نوع EF وابسته نشده است.
+
+Value Objectهایی مانند SeoData، OrderAddress، PurchasedBook، Discount و ShippingMethod هویت مالک ندارند؛ FKهای فنی owned mapping در Infrastructure باقی می‌مانند تا equality مقداری به محل ذخیره وابسته نشود.

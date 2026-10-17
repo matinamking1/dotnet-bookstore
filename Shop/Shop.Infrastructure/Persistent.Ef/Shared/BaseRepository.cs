@@ -15,19 +15,20 @@ namespace Shop.Infrastructure.Persistent.Ef.Shared
             Context = context;
         }
 
-        public virtual async Task<TEntity?> GetAsync(long id)
+        public virtual async Task<TEntity?> GetAsync(long id, CancellationToken cancellationToken = default)
         {
-            return await Context.Set<TEntity>().FirstOrDefaultAsync(t => t.Id.Equals(id));
+            return await Context.Set<TEntity>().FirstOrDefaultAsync(t => t.Id.Equals(id), cancellationToken);
         }
 
-        public virtual async Task<TEntity?> GetTracking(long id)
+        public virtual async Task<TEntity?> GetTracking(long id, CancellationToken cancellationToken = default)
         {
-            return await Context.Set<TEntity>().AsTracking().FirstOrDefaultAsync(t => t.Id.Equals(id));
+            return await Context.Set<TEntity>().AsTracking().FirstOrDefaultAsync(t => t.Id.Equals(id), cancellationToken);
         }
 
-        public async Task AddAsync(TEntity entity)
+        public async Task AddAsync(TEntity entity, CancellationToken cancellationToken = default)
         {
-            await Context.Set<TEntity>().AddAsync(entity);
+            cancellationToken.ThrowIfCancellationRequested();
+            await Context.Set<TEntity>().AddAsync(entity, cancellationToken);
         }
 
         void IBaseRepository<TEntity>.Add(TEntity entity)
@@ -35,9 +36,10 @@ namespace Shop.Infrastructure.Persistent.Ef.Shared
             Context.Set<TEntity>().Add(entity);
         }
 
-        public async Task AddRange(ICollection<TEntity> entities)
+        public async Task AddRange(ICollection<TEntity> entities, CancellationToken cancellationToken = default)
         {
-            await Context.Set<TEntity>().AddRangeAsync(entities);
+            cancellationToken.ThrowIfCancellationRequested();
+            await Context.Set<TEntity>().AddRangeAsync(entities, cancellationToken);
         }
 
         public void Update(TEntity entity)
@@ -45,14 +47,14 @@ namespace Shop.Infrastructure.Persistent.Ef.Shared
             Context.Update(entity);
         }
 
-        public async Task<long> Save()
+        public async Task<long> Save(CancellationToken cancellationToken = default)
         {
-            return await Context.SaveChangesAsync();
+            return await Context.SaveChangesAsync(cancellationToken);
         }
 
-        public async Task<bool> ExistsAsync(Expression<Func<TEntity, bool>> expression)
+        public async Task<bool> ExistsAsync(Expression<Func<TEntity, bool>> expression, CancellationToken cancellationToken = default)
         {
-            return await Context.Set<TEntity>().AnyAsync(expression);
+            return await Context.Set<TEntity>().AnyAsync(expression, cancellationToken);
         }
 
         public bool Exists(Expression<Func<TEntity, bool>> expression)

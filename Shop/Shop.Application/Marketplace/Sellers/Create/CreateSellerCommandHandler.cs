@@ -25,7 +25,7 @@ namespace Shop.Application.Marketplace.Sellers.Create
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            await _sellerRepository.Save();
+            await _sellerRepository.Save(cancellationToken);
 
             return OperationResult.Success();
         }

@@ -26,16 +26,16 @@ namespace Shop.Application.Sales.Orders.AddItem
         public async Task<OperationResult> Handle(AddItemOrderCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var listing = await _listings.GetAsync(request.InventoryId);
+            var listing = await _listings.GetAsync(request.InventoryId, cancellationToken);
             if (listing == null) return OperationResult.NotFound();
-            var seller = await _sellers.GetAsync(listing.SellerId);
+            var seller = await _sellers.GetAsync(listing.SellerId, cancellationToken);
             if (seller?.SellerStatus != SellerStatus.Accepted || !listing.IsActive)
                 return OperationResult.Error("عرضه یا فروشنده فعال نیست");
-            var edition = await _editions.GetAsync(listing.BookEditionId);
+            var edition = await _editions.GetAsync(listing.BookEditionId, cancellationToken);
             if (edition == null) return OperationResult.NotFound();
-            var book = await _books.GetAsync(edition.BookId);
+            var book = await _books.GetAsync(edition.BookId, cancellationToken);
             if (book == null) return OperationResult.NotFound();
-            var order = await _orders.CurrentOrderBy(request.UserId);
+            var order = await _orders.CurrentOrderBy(request.UserId, cancellationToken);
             var isNew = order == null;
             order ??= new Order(request.UserId);
             var existingCount = order.OrderItems.FirstOrDefault(x => x.ListingId == listing.Id)?.Count ?? 0;
@@ -46,9 +46,9 @@ namespace Shop.Application.Sales.Orders.AddItem
                 listing.ActualImageName ?? book.ImageName, listing.Condition, listing.ConditionDescription);
             cancellationToken.ThrowIfCancellationRequested();
             order.AddItem(listing.Id, listing.SalePrice, request.Count, snapshot);
-            if (isNew) await _orders.AddAsync(order);
+            if (isNew) await _orders.AddAsync(order, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
-            await _orders.Save();
+            await _orders.Save(cancellationToken);
             return OperationResult.Success();
         }
     }

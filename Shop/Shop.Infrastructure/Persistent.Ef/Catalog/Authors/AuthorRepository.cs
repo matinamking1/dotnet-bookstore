@@ -11,6 +11,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Catalog.Authors
 
         public async Task<bool> AllExistAsync(IReadOnlyCollection<long> authorIds, CancellationToken cancellationToken)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var ids = authorIds.Distinct().ToArray();
             return ids.Length > 0 && await Context.Authors.CountAsync(x => ids.Contains(x.Id), cancellationToken) == ids.Length;
         }

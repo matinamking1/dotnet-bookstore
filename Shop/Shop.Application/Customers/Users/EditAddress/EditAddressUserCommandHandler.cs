@@ -17,7 +17,7 @@ namespace Shop.Application.Customers.Users.EditAddress
         public async Task<OperationResult> Handle(EditAddressUserCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var user = await _userRepository.GetTracking(request.UserId);
+            var user = await _userRepository.GetTracking(request.UserId, cancellationToken);
 
             if (user == null)
             {
@@ -31,7 +31,7 @@ namespace Shop.Application.Customers.Users.EditAddress
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            await _userRepository.Save();
+            await _userRepository.Save(cancellationToken);
 
             return OperationResult.Success();
         }

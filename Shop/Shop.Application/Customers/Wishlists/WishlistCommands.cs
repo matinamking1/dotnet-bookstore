@@ -23,32 +23,32 @@ namespace Shop.Application.Customers.Wishlists
         public async Task<OperationResult<Guid>> Handle(AddWishlistItemCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (await _users.GetAsync(request.UserId) == null || await _books.GetAsync(request.BookId) == null)
+            if (await _users.GetAsync(request.UserId, cancellationToken) == null || await _books.GetAsync(request.BookId, cancellationToken) == null)
                 return OperationResult<Guid>.NotFound();
             if (request.BookEditionId.HasValue)
             {
-                var edition = await _editions.GetAsync(request.BookEditionId.Value);
+                var edition = await _editions.GetAsync(request.BookEditionId.Value, cancellationToken);
                 if (edition?.BookId != request.BookId) return OperationResult<Guid>.Error("نسخه متعلق به کتاب انتخابی نیست");
             }
-            var wishlist = await _wishlists.GetByUser(request.UserId);
+            var wishlist = await _wishlists.GetByUser(request.UserId, cancellationToken);
             var isNew = wishlist == null;
             wishlist ??= new Wishlist(request.UserId);
             cancellationToken.ThrowIfCancellationRequested();
             var id = wishlist.Add(request.BookId, request.BookEditionId, request.MaximumPrice, request.WorstAcceptableCondition);
-            if (isNew) await _wishlists.AddAsync(wishlist);
+            if (isNew) await _wishlists.AddAsync(wishlist, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
-            await _wishlists.Save();
+            await _wishlists.Save(cancellationToken);
             return OperationResult<Guid>.Success(id);
         }
 
         public async Task<OperationResult> Handle(RemoveWishlistItemCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var wishlist = await _wishlists.GetByUser(request.UserId);
+            var wishlist = await _wishlists.GetByUser(request.UserId, cancellationToken);
             if (wishlist == null) return OperationResult.NotFound();
             wishlist.Remove(request.ItemId);
             cancellationToken.ThrowIfCancellationRequested();
-            await _wishlists.Save();
+            await _wishlists.Save(cancellationToken);
             return OperationResult.Success();
         }
     }

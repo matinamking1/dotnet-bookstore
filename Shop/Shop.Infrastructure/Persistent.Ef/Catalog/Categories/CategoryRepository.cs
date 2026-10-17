@@ -11,7 +11,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Catalog.Categories
         {
         }
 
-        public override Task<Category?> GetTracking(long id) => Context.Categories.AsTracking()
-            .Include(x => x.Childes).ThenInclude(x => x.Childes).FirstOrDefaultAsync(x => x.Id == id);
+        public override Task<Category?> GetTracking(long id, CancellationToken cancellationToken = default) => Context.Categories.AsTracking()
+            .Include(x => x.Childes).ThenInclude(x => x.Childes).FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
     }
 }

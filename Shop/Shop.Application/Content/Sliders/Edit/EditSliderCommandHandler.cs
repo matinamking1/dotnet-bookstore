@@ -21,13 +21,13 @@ namespace Shop.Application.Content.Sliders.Edit
         public async Task<OperationResult> Handle(EditSliderCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var entity = await _sliderRepository.GetTracking(request.SliderId);
+            var entity = await _sliderRepository.GetTracking(request.SliderId, cancellationToken);
             if (entity == null) return OperationResult.NotFound();
             async Task Persist(string imageName)
             {
                 entity.Edit(request.Title, request.Link, imageName);
                 cancellationToken.ThrowIfCancellationRequested();
-                await _sliderRepository.Save();
+                await _sliderRepository.Save(cancellationToken);
             }
             if (request.ImageName == null) await Persist(entity.ImageName);
             else await ImageUploadOperation.ExecuteImageAsync(_fileStorage, _fileContentValidator, request.ImageName, StorageAreas.Sliders,

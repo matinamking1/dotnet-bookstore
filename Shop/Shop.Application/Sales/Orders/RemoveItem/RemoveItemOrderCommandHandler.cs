@@ -15,7 +15,7 @@ namespace Shop.Application.Sales.Orders.RemoveItem
         public async Task<OperationResult> Handle(RemoveItemOrderCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var currentOrder = await _orderRepository.CurrentOrderBy(request.UserId);
+            var currentOrder = await _orderRepository.CurrentOrderBy(request.UserId, cancellationToken);
 
             if (currentOrder == null)
             {
@@ -26,7 +26,7 @@ namespace Shop.Application.Sales.Orders.RemoveItem
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            await _orderRepository.Save();
+            await _orderRepository.Save(cancellationToken);
 
             return OperationResult.Success();
         }

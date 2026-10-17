@@ -18,7 +18,7 @@ namespace Shop.Application.Geography.Cities.Edit
         public async Task<OperationResult> Handle(EditCityCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var city = await _cityRepository.GetTracking(request.CityId);
+            var city = await _cityRepository.GetTracking(request.CityId, cancellationToken);
 
             if (city == null)
             {
@@ -29,7 +29,7 @@ namespace Shop.Application.Geography.Cities.Edit
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            await _cityRepository.Save();
+            await _cityRepository.Save(cancellationToken);
 
             return OperationResult.Success();
         }

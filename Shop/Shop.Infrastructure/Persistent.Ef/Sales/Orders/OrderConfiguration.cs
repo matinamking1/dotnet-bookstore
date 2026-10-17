@@ -25,6 +25,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Sales.Orders
             builder.HasIndex(x => new { x.Status, x.ReservationExpiresAt });
             builder.OwnsOne(x => x.Address, address =>
             {
+                address.WithOwner().HasForeignKey("OrderId");
                 address.ToTable("OrderAddresses", "order");
                 address.HasOne<City>().WithMany().HasForeignKey(x => x.CityId).OnDelete(DeleteBehavior.Restrict);
                 address.Property(x => x.PostalCode).HasMaxLength(10).IsRequired();
@@ -38,7 +39,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Sales.Orders
             {
                 item.ToTable("OrderItems", "order", table =>
                     table.HasCheckConstraint("CK_OrderItems_QuantityPrice", "[Count] > 0 AND [Price] > 0"));
-                item.WithOwner().HasForeignKey(x => x.OrderId);
+                item.WithOwner().HasForeignKey("OrderId");
                 item.HasKey(x => x.Id);
                 item.Property(x => x.Id).ValueGeneratedOnAdd();
                 item.HasOne<Listing>().WithMany().HasForeignKey(x => x.ListingId).OnDelete(DeleteBehavior.Restrict);
@@ -47,6 +48,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Sales.Orders
                 item.Ignore(x => x.TotalPrice);
                 item.OwnsOne(x => x.Book, snapshot =>
                 {
+                    snapshot.WithOwner().HasForeignKey("OrderItemId");
                     snapshot.HasOne<Book>().WithMany().HasForeignKey(x => x.BookId).OnDelete(DeleteBehavior.Restrict);
                     snapshot.HasOne<BookEdition>().WithMany().HasForeignKey(x => x.BookEditionId).OnDelete(DeleteBehavior.Restrict);
                     snapshot.HasOne<Seller>().WithMany().HasForeignKey(x => x.SellerId).OnDelete(DeleteBehavior.Restrict);
@@ -74,11 +76,13 @@ namespace Shop.Infrastructure.Persistent.Ef.Sales.Orders
             });
             builder.OwnsOne(x => x.Discount, discount =>
             {
+                discount.WithOwner().HasForeignKey("OrderId");
                 discount.Property(x => x.DiscountTitle).IsRequired().HasMaxLength(100);
                 discount.Property(x => x.DiscountAmount).HasPrecision(18, 2);
             });
             builder.OwnsOne(x => x.ShippingMethod, shipping =>
             {
+                shipping.WithOwner().HasForeignKey("OrderId");
                 shipping.Ignore(x => x.ShippingType);
                 shipping.Property(x => x.ShipingType).IsRequired().HasMaxLength(100);
                 shipping.Property(x => x.ShippingCost).HasPrecision(18, 2);

@@ -32,19 +32,19 @@ namespace Shop.Application.Catalog.Books.Edit
             cancellationToken.ThrowIfCancellationRequested();
             if (!await _authors.AllExistAsync(request.AuthorIds, cancellationToken))
                 return OperationResult.Error("نویسنده انتخاب‌شده وجود ندارد");
-            var product = await _productRepository.GetTracking(request.BookId);
+            var product = await _productRepository.GetTracking(request.BookId, cancellationToken);
             if (product == null) return OperationResult.NotFound();
             var specifications = request.BookSpecification.Select(x => new BookSpecification(x.Key, x.Value)).ToList();
             product.Edit(_productDomainService, request.Title, request.Description, request.CategoryId,
                 request.SubCategoryId, request.SecondarySubCategoryId, new Slug(request.Slug), request.SeoData);
             product.SetSpecification(specifications);
             product.SetAuthors(request.AuthorIds);
-            if (request.ImageName == null) { cancellationToken.ThrowIfCancellationRequested(); await _productRepository.Save(); }
+            if (request.ImageName == null) { cancellationToken.ThrowIfCancellationRequested(); await _productRepository.Save(cancellationToken); }
             else
             {
                 var oldImage = product.ImageName;
                 await ImageUploadOperation.ExecuteImageAsync(_fileStorage, _fileContentValidator, request.ImageName, StorageAreas.BookCovers,
-                    async name => { product.SetBookImage(name); cancellationToken.ThrowIfCancellationRequested(); await _productRepository.Save(); }, oldImage, cancellationToken);
+                    async name => { product.SetBookImage(name); cancellationToken.ThrowIfCancellationRequested(); await _productRepository.Save(cancellationToken); }, oldImage, cancellationToken);
             }
             return OperationResult.Success();
         }

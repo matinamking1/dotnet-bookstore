@@ -86,7 +86,7 @@ namespace Shop.Domain.Catalog.Books
                 throw new InvalidDomainException("حداقل یک شناسه نویسنده معتبر و بدون تکرار لازم است");
             _authors.RemoveAll(link => !ids.Contains(link.AuthorId));
             foreach (var id in ids.Where(id => _authors.All(link => link.AuthorId != id)))
-                _authors.Add(new BookAuthor(id));
+                _authors.Add(new BookAuthor(Id, id));
         }
 
         public void SetBookImage(string imageName) =>

@@ -7,7 +7,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Customers.Wishlists
     internal class WishlistRepository : BaseRepository<Wishlist>, IWishlistRepository
     {
         public WishlistRepository(ShopContext context) : base(context) { }
-        public Task<Wishlist?> GetByUser(long userId) =>
-            Context.Wishlists.AsTracking().FirstOrDefaultAsync(x => x.UserId == userId);
+        public Task<Wishlist?> GetByUser(long userId, CancellationToken cancellationToken = default) =>
+            Context.Wishlists.AsTracking().FirstOrDefaultAsync(x => x.UserId == userId, cancellationToken);
     }
 }

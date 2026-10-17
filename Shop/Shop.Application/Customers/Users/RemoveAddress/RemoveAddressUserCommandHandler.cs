@@ -15,7 +15,7 @@ namespace Shop.Application.Customers.Users.RemoveAddress
         public async Task<OperationResult> Handle(RemoveAddressUserCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var user = await _userRepository.GetTracking(request.UserId);
+            var user = await _userRepository.GetTracking(request.UserId, cancellationToken);
 
             if (user == null)
             {
@@ -26,7 +26,7 @@ namespace Shop.Application.Customers.Users.RemoveAddress
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            await _userRepository.Save();
+            await _userRepository.Save(cancellationToken);
 
             return OperationResult.Success();
         }

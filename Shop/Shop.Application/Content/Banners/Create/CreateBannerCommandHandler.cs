@@ -27,7 +27,7 @@ namespace Shop.Application.Content.Banners.Create
                     var entity = new Shop.Domain.Content.Banner(request.Link, name, request.BannerPosition);
                     _bannerRepository.Add(entity);
                     cancellationToken.ThrowIfCancellationRequested();
-                    await _bannerRepository.Save();
+                    await _bannerRepository.Save(cancellationToken);
                 }, null, cancellationToken);
             return OperationResult.Success();
         }

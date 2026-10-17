@@ -21,7 +21,7 @@ namespace Shop.Application.Catalog.Books.RemoveImage
             CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var product = await _productRepository.GetTracking(request.BookId);
+            var product = await _productRepository.GetTracking(request.BookId, cancellationToken);
 
             if (product == null)
             {
@@ -32,7 +32,7 @@ namespace Shop.Application.Catalog.Books.RemoveImage
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            await _productRepository.Save();
+            await _productRepository.Save(cancellationToken);
 
             await Common.Application.Files.ImageUploadOperation.DeleteAfterSaveAsync(_fileStorage, StorageAreas.BookGallery, oldBookImage);
 

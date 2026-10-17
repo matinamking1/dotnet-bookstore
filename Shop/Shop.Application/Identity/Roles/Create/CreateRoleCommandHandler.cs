@@ -25,9 +25,9 @@ namespace Shop.Application.Identity.Roles.Create
 
             var role = new Role(request.Title, rolePermissions, _domainService);
 
-            await _roleRepository.AddAsync(role);
+            await _roleRepository.AddAsync(role, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
-            await _roleRepository.Save();
+            await _roleRepository.Save(cancellationToken);
 
             return OperationResult.Success();
         }

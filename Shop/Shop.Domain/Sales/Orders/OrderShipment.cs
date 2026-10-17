@@ -5,13 +5,15 @@ namespace Shop.Domain.Sales.Orders
 {
     public sealed class OrderShipment : BaseEntity
     {
+        public long OrderId { get; private set; }
         public long SellerId { get; private set; }
         public decimal ShippingCost { get; private set; }
         public ShipmentStatus Status { get; private set; }
         public string? TrackingCode { get; private set; }
         private OrderShipment() { }
-        internal OrderShipment(long sellerId, decimal cost)
+        internal OrderShipment(long orderId, long sellerId, decimal cost)
         {
+            OrderId = orderId;
             SellerId = sellerId;
             ShippingCost = DomainGuard.Amount(cost, nameof(ShippingCost), true);
         }

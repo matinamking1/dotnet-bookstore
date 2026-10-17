@@ -88,7 +88,7 @@ namespace Shop.Domain.Marketplace.Listings
             }
             if (quantity > AvailableCount(now)) throw new InsufficientStockDomainException("موجودی کافی نیست");
             _reservations.RemoveAll(x => x.ExpiresAt <= now && x.OrderId != orderId);
-            if (previous == null) _reservations.Add(new StockReservation(orderId, quantity, expiresAt));
+            if (previous == null) _reservations.Add(new StockReservation(Id, orderId, quantity, expiresAt));
             else previous.Renew(quantity, expiresAt);
             Version++;
         }
@@ -114,12 +114,14 @@ namespace Shop.Domain.Marketplace.Listings
 
     public sealed class StockReservation
     {
+        public long ListingId { get; private set; }
         public long OrderId { get; private set; }
         public int Quantity { get; private set; }
         public DateTime ExpiresAt { get; private set; }
         private StockReservation() { }
-        internal StockReservation(long orderId, int quantity, DateTime expiresAt)
+        internal StockReservation(long listingId, long orderId, int quantity, DateTime expiresAt)
         {
+            ListingId = listingId;
             OrderId = orderId;
             Quantity = quantity;
             ExpiresAt = expiresAt;

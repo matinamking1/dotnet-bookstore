@@ -11,12 +11,12 @@ namespace Shop.Application.Marketplace.Listings.Edit
         public async Task<OperationResult> Handle(EditInventorySellerCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var listing = await _listings.GetTracking(request.InventoryId);
+            var listing = await _listings.GetTracking(request.InventoryId, cancellationToken);
             if (listing == null || listing.SellerId != request.SellerId) return OperationResult.NotFound();
             listing.Edit(request.Count, request.Price, request.DiscountPercentage, request.Condition,
                 request.ConditionDescription, request.ActualImageName, _time.GetUtcNow().UtcDateTime);
             cancellationToken.ThrowIfCancellationRequested();
-            await _listings.Save();
+            await _listings.Save(cancellationToken);
             return OperationResult.Success();
         }
     }

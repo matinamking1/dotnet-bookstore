@@ -20,7 +20,7 @@ namespace Shop.Application.Sales.Orders.Cancel
         public async Task<OperationResult> Handle(CancelOrderCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var order = await _orders.GetTracking(request.OrderId);
+            var order = await _orders.GetTracking(request.OrderId, cancellationToken);
             if (order == null || order.UserId != request.UserId) return OperationResult.NotFound();
             return await Cancel(order, cancellationToken);
         }
@@ -29,7 +29,7 @@ namespace Shop.Application.Sales.Orders.Cancel
         public async Task<OperationResult> Handle(ExpireOrderReservationCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var order = await _orders.GetTracking(request.OrderId);
+            var order = await _orders.GetTracking(request.OrderId, cancellationToken);
             if (order == null) return OperationResult.NotFound();
             if (order.Status != OrderStatus.AwaitingPayment || order.ReservationExpiresAt == null || order.ReservationExpiresAt > _time.GetUtcNow().UtcDateTime)
                 return OperationResult.Success();
@@ -42,14 +42,14 @@ namespace Shop.Application.Sales.Orders.Cancel
             var listings = new List<Listing>();
             foreach (var item in order.OrderItems)
             {
-                var listing = await _listings.GetTracking(item.ListingId);
+                var listing = await _listings.GetTracking(item.ListingId, cancellationToken);
                 if (listing != null) listings.Add(listing);
             }
             cancellationToken.ThrowIfCancellationRequested();
             order.Cancel();
             foreach (var listing in listings) listing.Release(order.Id);
             cancellationToken.ThrowIfCancellationRequested();
-            await _orders.Save();
+            await _orders.Save(cancellationToken);
             return OperationResult.Success();
         }
     }

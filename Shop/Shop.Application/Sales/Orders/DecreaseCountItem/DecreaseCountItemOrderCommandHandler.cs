@@ -16,7 +16,7 @@ namespace Shop.Application.Sales.Orders.DecreaseCountItem
             CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var currentOrder = await _orderRepository.CurrentOrderBy(request.UserId);
+            var currentOrder = await _orderRepository.CurrentOrderBy(request.UserId, cancellationToken);
 
             if (currentOrder == null)
             {
@@ -27,7 +27,7 @@ namespace Shop.Application.Sales.Orders.DecreaseCountItem
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            await _orderRepository.Save();
+            await _orderRepository.Save(cancellationToken);
 
             return OperationResult.Success();
         }

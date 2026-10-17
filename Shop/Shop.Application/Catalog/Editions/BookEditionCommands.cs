@@ -22,31 +22,31 @@ namespace Shop.Application.Catalog.Editions
         public async Task<OperationResult<long>> Handle(CreateBookEditionCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var book = await _books.GetAsync(request.BookId);
+            var book = await _books.GetAsync(request.BookId, cancellationToken);
             if (book == null) return OperationResult<long>.NotFound();
             if (book.Authors.Count == 0) return OperationResult<long>.Error("نویسنده کتاب مشخص نشده است");
             var edition = new BookEdition(request.BookId, request.Isbn, request.Publisher, request.Translator,
                 request.Language, request.PublicationYear, request.EditionNumber, request.PageCount, request.Format);
-            if (edition.Isbn != null && await _editions.ExistsAsync(x => x.Isbn == edition.Isbn))
+            if (edition.Isbn != null && await _editions.ExistsAsync(x => x.Isbn == edition.Isbn, cancellationToken))
                 return OperationResult<long>.Error("شابک تکراری است");
-            await _editions.AddAsync(edition);
+            await _editions.AddAsync(edition, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
-            await _editions.Save();
+            await _editions.Save(cancellationToken);
             return OperationResult<long>.Success(edition.Id);
         }
 
         public async Task<OperationResult> Handle(EditBookEditionCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var edition = await _editions.GetTracking(request.Id);
+            var edition = await _editions.GetTracking(request.Id, cancellationToken);
             if (edition == null) return OperationResult.NotFound();
             var isbn = BookEdition.NormalizeIsbn(request.Isbn);
-            if (isbn != null && await _editions.ExistsAsync(x => x.Id != request.Id && x.Isbn == isbn))
+            if (isbn != null && await _editions.ExistsAsync(x => x.Id != request.Id && x.Isbn == isbn, cancellationToken))
                 return OperationResult.Error("شابک تکراری است");
             edition.Edit(isbn, request.Publisher, request.Translator, request.Language,
                 request.PublicationYear, request.EditionNumber, request.PageCount, request.Format);
             cancellationToken.ThrowIfCancellationRequested();
-            await _editions.Save();
+            await _editions.Save(cancellationToken);
             return OperationResult.Success();
         }
     }

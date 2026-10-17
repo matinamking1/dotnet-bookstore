@@ -9,15 +9,19 @@ namespace Shop.Domain.Catalog.Authors
     {
         public string Name { get; private set; } = string.Empty;
         private Slug? _slug;
+
         public Slug Slug
         {
             get => _slug ?? throw new InvalidOperationException("Slug has not been materialized.");
             private set => _slug = value;
         }
+
         public string? Biography { get; private set; }
         public long Version { get; private set; }
 
-        private Author() { }
+        private Author()
+        {
+        }
 
         public Author(IAuthorDomainService service, string name, Slug slug, string? biography = null)
         {

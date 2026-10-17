@@ -19,11 +19,11 @@ namespace Shop.Application.Catalog.Authors.Edit
         public async Task<OperationResult> Handle(EditAuthorCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var author = await _authors.GetTracking(request.AuthorId);
+            var author = await _authors.GetTracking(request.AuthorId, cancellationToken);
             if (author == null) return OperationResult.NotFound();
             cancellationToken.ThrowIfCancellationRequested();
             author.Edit(_service, request.Name, new Slug(request.Slug), request.Biography);
-            await _authors.Save();
+            await _authors.Save(cancellationToken);
             return OperationResult.Success();
         }
     }

@@ -25,11 +25,11 @@ namespace Shop.Application.Marketplace.Sellers.ChangeStatus
         public async Task<OperationResult> Handle(ChangeSellerStatusCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var seller = await _sellers.GetTracking(request.SellerId);
+            var seller = await _sellers.GetTracking(request.SellerId, cancellationToken);
             if (seller == null) return OperationResult.NotFound();
             seller.ChangeStatus(request.Status);
             cancellationToken.ThrowIfCancellationRequested();
-            await _sellers.Save();
+            await _sellers.Save(cancellationToken);
             return OperationResult.Success();
         }
     }

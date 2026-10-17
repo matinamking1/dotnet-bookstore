@@ -23,7 +23,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Customers.Users
             builder.OwnsMany(x => x.Addresses, address =>
             {
                 address.ToTable("Addresses", "user");
-                address.WithOwner().HasForeignKey(x => x.UserId);
+                address.WithOwner().HasForeignKey("UserId");
                 address.HasKey(x => x.Id);
                 address.Property(x => x.Id).ValueGeneratedOnAdd();
                 address.HasOne<City>().WithMany().HasForeignKey(x => x.CityId).OnDelete(DeleteBehavior.Restrict);
@@ -37,7 +37,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Customers.Users
             builder.OwnsMany(x => x.Roles, role =>
             {
                 role.ToTable("UserRoles", "user");
-                role.WithOwner().HasForeignKey(x => x.UserId);
+                role.WithOwner().HasForeignKey("UserId");
                 role.HasKey(x => x.Id);
                 role.Property(x => x.Id).ValueGeneratedOnAdd();
                 role.HasIndex(x => new { x.UserId, x.RoleId }).IsUnique();

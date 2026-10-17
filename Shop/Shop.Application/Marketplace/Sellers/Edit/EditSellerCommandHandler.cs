@@ -18,7 +18,7 @@ namespace Shop.Application.Marketplace.Sellers.Edit
         public async Task<OperationResult> Handle(EditSellerCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var seller = await _sellerRepository.GetTracking(request.SellerId);
+            var seller = await _sellerRepository.GetTracking(request.SellerId, cancellationToken);
 
             if (seller == null || seller.UserId != request.UserId)
             {
@@ -31,7 +31,7 @@ namespace Shop.Application.Marketplace.Sellers.Edit
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            await _sellerRepository.Save();
+            await _sellerRepository.Save(cancellationToken);
 
             return OperationResult.Success();
         }

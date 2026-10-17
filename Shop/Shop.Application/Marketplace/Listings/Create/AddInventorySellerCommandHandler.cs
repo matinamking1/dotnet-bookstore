@@ -16,16 +16,16 @@ namespace Shop.Application.Marketplace.Listings.Create
         public async Task<OperationResult> Handle(AddInventorySellerCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var seller = await _sellers.GetTracking(request.SellerId);
-            if (seller == null || await _editions.GetAsync(request.BookEditionId) == null) return OperationResult.NotFound();
+            var seller = await _sellers.GetTracking(request.SellerId, cancellationToken);
+            if (seller == null || await _editions.GetAsync(request.BookEditionId, cancellationToken) == null) return OperationResult.NotFound();
             if (seller.SellerStatus != SellerStatus.Accepted) return OperationResult.Error("فروشنده تأیید نشده است");
             var listing = new Listing(request.SellerId, request.BookEditionId, request.Count, request.Price,
                 request.DiscountPercentage, request.Condition, request.ConditionDescription, request.ActualImageName);
             listing.Activate(seller.SellerStatus == SellerStatus.Accepted);
             seller.ParticipateInSale();
-            await _listings.AddAsync(listing);
+            await _listings.AddAsync(listing, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
-            await _listings.Save();
+            await _listings.Save(cancellationToken);
             return OperationResult.Success();
         }
     }

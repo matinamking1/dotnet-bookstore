@@ -15,7 +15,7 @@ namespace Shop.Application.Catalog.Reviews.Edit
         public async Task<OperationResult> Handle(EditCommentCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var comment = await _commentRepository.GetTracking(request.Id);
+            var comment = await _commentRepository.GetTracking(request.Id, cancellationToken);
 
             if (comment == null || comment.UserId != request.UserId || comment.BookId != request.BookId)
             {
@@ -26,7 +26,7 @@ namespace Shop.Application.Catalog.Reviews.Edit
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            await _commentRepository.Save();
+            await _commentRepository.Save(cancellationToken);
 
             return OperationResult.Success();
         }

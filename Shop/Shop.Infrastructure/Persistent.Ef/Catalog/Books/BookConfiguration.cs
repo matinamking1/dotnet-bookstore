@@ -23,6 +23,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Catalog.Books
             builder.HasOne<Category>().WithMany().HasForeignKey(x => x.SecondarySubCategoryId).OnDelete(DeleteBehavior.Restrict);
             builder.OwnsOne(b => b.SeoData, config =>
             {
+                config.WithOwner().HasForeignKey("BookId");
                 config.Property(b => b.MetaDescription).HasMaxLength(500);
                 config.Property(b => b.MetaTitle).HasMaxLength(500);
                 config.Property(b => b.MetaKeyWords).HasMaxLength(500);
@@ -41,7 +42,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Catalog.Books
             builder.OwnsMany(b => b.Images, option =>
             {
                 option.ToTable("BookImages", "catalog");
-                option.WithOwner().HasForeignKey(x => x.BookId);
+                option.WithOwner().HasForeignKey("BookId");
                 option.HasKey(x => x.Id);
                 option.Property(x => x.Id).ValueGeneratedOnAdd();
                 option.Property(b => b.ImageName).IsRequired().HasMaxLength(100);
@@ -50,7 +51,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Catalog.Books
             builder.OwnsMany(b => b.Specifications, option =>
             {
                 option.ToTable("BookSpecifications", "catalog");
-                option.WithOwner().HasForeignKey(x => x.BookId);
+                option.WithOwner().HasForeignKey("BookId");
                 option.HasKey(x => x.Id);
                 option.Property(x => x.Id).ValueGeneratedOnAdd();
                 option.Property(b => b.Key).IsRequired().HasMaxLength(50);

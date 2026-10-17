@@ -14,7 +14,13 @@ namespace Shop.Infrastructure.Persistent.Ef.Identity.Roles
                 .IsRequired()
                 .HasMaxLength(60);
 
-            builder.OwnsMany(b => b.RolePermissions, option => { option.ToTable("RolePermissions", "role"); });
+            builder.OwnsMany(b => b.RolePermissions, option =>
+            {
+                option.ToTable("RolePermissions", "role");
+                option.WithOwner().HasForeignKey("RoleId");
+                option.HasKey("RoleId", nameof(RolePermission.Id));
+                option.Property(x => x.Id).ValueGeneratedOnAdd();
+            });
             builder.Navigation(x => x.RolePermissions).HasField("_rolePermission")
                 .UsePropertyAccessMode(PropertyAccessMode.Field);
         }

@@ -22,14 +22,14 @@ namespace Shop.Application.Catalog.Books.AddImage
         public async Task<OperationResult> Handle(AddImageProductCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var product = await _productRepository.GetTracking(request.BookId);
+            var product = await _productRepository.GetTracking(request.BookId, cancellationToken);
             if (product == null) return OperationResult.NotFound();
             await ImageUploadOperation.ExecuteImageAsync(_fileStorage, _fileContentValidator, request.ImageName, StorageAreas.BookGallery,
                 async name =>
                 {
                     product.AddImage(new BookImage(name, request.Sequence));
                     cancellationToken.ThrowIfCancellationRequested();
-                    await _productRepository.Save();
+                    await _productRepository.Save(cancellationToken);
                 }, null, cancellationToken);
             return OperationResult.Success();
         }

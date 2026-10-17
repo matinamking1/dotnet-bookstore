@@ -25,15 +25,15 @@ namespace Shop.Application.Customers.Users.Edit
         public async Task<OperationResult> Handle(EditUserCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var user = await _userRepository.GetTracking(request.UserId);
+            var user = await _userRepository.GetTracking(request.UserId, cancellationToken);
             if (user == null) return OperationResult.NotFound();
             user.Edit(request.Name, request.Family, request.PhoneNumber, request.Email, request.Gender, _userDomainService);
-            if (request.AvatarName == null) { cancellationToken.ThrowIfCancellationRequested(); await _userRepository.Save(); }
+            if (request.AvatarName == null) { cancellationToken.ThrowIfCancellationRequested(); await _userRepository.Save(cancellationToken); }
             else
             {
                 var oldAvatar = user.AvatarName == "avatar.png" ? null : user.AvatarName;
                 await ImageUploadOperation.ExecuteImageAsync(_fileStorage, _fileContentValidator, request.AvatarName, StorageAreas.Avatars,
-                    async name => { user.SetAvatar(name); cancellationToken.ThrowIfCancellationRequested(); await _userRepository.Save(); }, oldAvatar, cancellationToken);
+                    async name => { user.SetAvatar(name); cancellationToken.ThrowIfCancellationRequested(); await _userRepository.Save(cancellationToken); }, oldAvatar, cancellationToken);
             }
             return OperationResult.Success();
         }

@@ -24,7 +24,7 @@ namespace Shop.Application.Sales.Orders.IncreaseCountItem
             CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var currentOrder = await _orderRepository.CurrentOrderBy(request.UserId);
+            var currentOrder = await _orderRepository.CurrentOrderBy(request.UserId, cancellationToken);
 
             if (currentOrder == null)
             {
@@ -33,9 +33,9 @@ namespace Shop.Application.Sales.Orders.IncreaseCountItem
 
             var item = currentOrder.OrderItems.FirstOrDefault(x => x.Id == request.ItemId);
             if (item == null) return OperationResult.NotFound();
-            var listing = await _listings.GetAsync(item.ListingId);
+            var listing = await _listings.GetAsync(item.ListingId, cancellationToken);
             if (listing == null) return OperationResult.NotFound();
-            var seller = await _sellers.GetAsync(listing.SellerId);
+            var seller = await _sellers.GetAsync(listing.SellerId, cancellationToken);
             if (!listing.IsActive || seller?.SellerStatus != SellerStatus.Accepted || listing.SalePrice != item.Price ||
                 listing.Condition != item.Book.Condition || listing.ConditionDescription != item.Book.ConditionDescription ||
                 (long)item.Count + request.Count > listing.AvailableCount(_time.GetUtcNow().UtcDateTime))
@@ -45,7 +45,7 @@ namespace Shop.Application.Sales.Orders.IncreaseCountItem
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            await _orderRepository.Save();
+            await _orderRepository.Save(cancellationToken);
 
             return OperationResult.Success();
         }

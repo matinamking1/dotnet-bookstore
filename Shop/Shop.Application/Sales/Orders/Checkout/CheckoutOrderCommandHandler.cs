@@ -24,7 +24,7 @@ namespace Shop.Application.Sales.Orders.Checkout
         public async Task<OperationResult> Handle(CheckoutOrderCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var order = await _orders.GetTracking(request.OrderId);
+            var order = await _orders.GetTracking(request.OrderId, cancellationToken);
             if (order == null || order.UserId != request.UserId) return OperationResult.NotFound();
             var address = new OrderAddress(new AddressDetails(request.CityId, request.PostalCode, request.PostalAddress,
                 request.PhoneNumber, request.Name, request.Family, request.NationalCode));
@@ -34,9 +34,9 @@ namespace Shop.Application.Sales.Orders.Checkout
             var purchases = new List<(Listing Listing, OrderItem Item, Shop.Domain.Marketplace.Sellers.Seller Seller)>();
             foreach (var item in order.OrderItems.OrderBy(x => x.ListingId))
             {
-                var listing = await _listings.GetTracking(item.ListingId);
+                var listing = await _listings.GetTracking(item.ListingId, cancellationToken);
                 if (listing == null) return OperationResult.Error("عرضه وجود ندارد");
-                var seller = await _sellers.GetTracking(listing.SellerId);
+                var seller = await _sellers.GetTracking(listing.SellerId, cancellationToken);
                 if (seller?.SellerStatus != SellerStatus.Accepted || !listing.IsActive ||
                     listing.SalePrice != item.Price || listing.BookEditionId != item.Book.BookEditionId ||
                     listing.Condition != item.Book.Condition || listing.ConditionDescription != item.Book.ConditionDescription ||
@@ -53,7 +53,7 @@ namespace Shop.Application.Sales.Orders.Checkout
             }
             // Repositories share the scoped ShopContext: one SaveChanges transaction writes order + all reservations.
             cancellationToken.ThrowIfCancellationRequested();
-            await _orders.Save();
+            await _orders.Save(cancellationToken);
             return OperationResult.Success();
         }
     }

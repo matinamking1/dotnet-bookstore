@@ -28,7 +28,7 @@ namespace Shop.Application.Customers.Users.Register
 
             _userRepository.Add(userRegister);
             cancellationToken.ThrowIfCancellationRequested();
-            await _userRepository.Save();
+            await _userRepository.Save(cancellationToken);
 
             return OperationResult.Success();
         }

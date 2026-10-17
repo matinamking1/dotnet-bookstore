@@ -25,7 +25,7 @@ namespace Shop.Application.Catalog.Reviews.ChangeStatus
             CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var comment = await _commentRepository.GetTracking(request.Id);
+            var comment = await _commentRepository.GetTracking(request.Id, cancellationToken);
 
             if (comment == null)
             {
@@ -36,7 +36,7 @@ namespace Shop.Application.Catalog.Reviews.ChangeStatus
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            await _commentRepository.Save();
+            await _commentRepository.Save(cancellationToken);
 
             return OperationResult.Success();
         }

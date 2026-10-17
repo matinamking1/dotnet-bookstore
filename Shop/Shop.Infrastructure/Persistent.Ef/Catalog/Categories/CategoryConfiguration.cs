@@ -32,6 +32,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Catalog.Categories
 
             builder.OwnsOne(b => b.SeoData, config =>
             {
+                config.WithOwner().HasForeignKey("CategoryId");
                 config.Property(b => b.MetaDescription)
                     .HasMaxLength(500)
                     .HasColumnName("MetaDescription");

@@ -40,9 +40,9 @@ namespace Shop.Application.Catalog.Books.Create
                 async name =>
                 {
                     product.SetBookImage(name);
-                    await _productRepository.AddAsync(product);
+                    await _productRepository.AddAsync(product, cancellationToken);
                     cancellationToken.ThrowIfCancellationRequested();
-                    await _productRepository.Save();
+                    await _productRepository.Save(cancellationToken);
                 }, null, cancellationToken);
             return OperationResult.Success();
         }

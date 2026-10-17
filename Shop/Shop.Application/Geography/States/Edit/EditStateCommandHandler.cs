@@ -15,7 +15,7 @@ namespace Shop.Application.Geography.States.Edit
         public async Task<OperationResult> Handle(EditStateCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var state = await _stateRepository.GetTracking(request.StateId);
+            var state = await _stateRepository.GetTracking(request.StateId, cancellationToken);
 
             if (state == null)
             {
@@ -26,7 +26,7 @@ namespace Shop.Application.Geography.States.Edit
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            await _stateRepository.Save();
+            await _stateRepository.Save(cancellationToken);
 
             return OperationResult.Success();
         }

@@ -19,7 +19,7 @@ namespace Shop.Application.Identity.Roles.Edit
         public async Task<OperationResult> Handle(EditRoleCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var role = await _roleRepository.GetTracking(request.RoleId);
+            var role = await _roleRepository.GetTracking(request.RoleId, cancellationToken);
 
             if (role == null)
             {
@@ -36,7 +36,7 @@ namespace Shop.Application.Identity.Roles.Edit
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            await _roleRepository.Save();
+            await _roleRepository.Save(cancellationToken);
 
             return OperationResult.Success();
         }

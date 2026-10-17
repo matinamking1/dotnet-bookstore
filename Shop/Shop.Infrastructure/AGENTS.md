@@ -29,6 +29,7 @@
 - یک تغییر نام یا جابه‌جایی را در تمام referenceها و DI کامل کن؛ بازآرایی سراسری نامرتبط انجام نده.
 
 ## EF Core و نگاشت مدل
+- مالکیت‌ها را صریح با `WithOwner().HasForeignKey("OwnerId")` و نام واقعی FK نگاشت کن. در Entityهای فرزند، این نام باید به پراپرتی CLR موجود وصل شود و Shadow Property تازه نسازد؛ تست metadata و ذخیره/بازیابی، از جمله تخصیص شناسه Root تازه، لازم است. رشته‌ای بودن HasForeignKey به‌خودی‌خود Shadow نمی‌سازد. FKهای فنی owned Value Objectها می‌توانند فقط در mapping بمانند؛ برای حذف آن‌ها هویت مالک را وارد equality رکورد دامنه نکن. روابط عادی بین Rootها همچنان با FK صریح موجود نگاشت شوند.
 - `ShopContext` نگاشت‌های `IEntityTypeConfiguration` را از assembly بارگذاری می‌کند و DomainEvents را نادیده می‌گیرد؛ نگاشت اختصاصی را در Configuration مربوط بنویس.
 - tracking پیش‌فرض NoTracking است. برای مسیر نوشتن، Aggregate را با `GetTracking` یا query صریح `AsTracking` بگیر؛ خواندن ساده `GetAsync` به معنی آماده بودن برای ذخیره تغییر نیست.
 - فرزندان لازم برای اجرای invariant باید بارگذاری شده باشند؛ owned mapping و navigationهای هر Aggregate را بررسی کن. lazy loading موجود فرض نشود.
@@ -106,7 +107,7 @@
 - قراردادها کوچک و متناسب با مصرف‌کننده باشند؛ abstraction و وراثت فقط برای نیاز واقعی. جانشینی Repository و adapter نباید semantics null، خطا، ذخیره و مالکیت resource را عوض کند.
 - نام‌های روشن، PascalCase، I برای interface، camelCase، `_camelCase`، namespace بلوکی و تورفتگی چهار فاصله رعایت شوند؛ قالب‌بندی نامرتبط انجام نده.
 - Nullable را حفظ کن؛ null واقعی و پیدا نشدن را با `!` پنهان نکن. I/O پشتیبان async باشد؛ Result، Wait، async void و Task.Run برای پوشاندن I/O همگام اضافه نکن.
-- CancellationToken به APIهای پشتیبان برسد؛ قرارداد قدیمی IBaseRepository فعلاً token ندارد و Domain Serviceهای فعلی بررسی sync دارند. تغییر قرارداد باید با همه مصرف‌کننده‌ها هماهنگ شود.
+- CancellationToken به APIهای پشتیبان برسد؛ IBaseRepository و متدهای async اختصاصی توکن می‌پذیرند؛ آن را تا عملیات EF منتقل کن. Domain Serviceهای فعلی هنوز بررسی sync دارند. تغییر قرارداد باید با همه مصرف‌کننده‌ها هماهنگ شود.
 - خطای بیزنس با استثنای معنادار Domain بیان شود؛ برای failure فنی مستقل و قابل واکنش، استثنای سفارشی فنی در صورت نیاز تعریف کن. هر SqlException یا IOException را به خطای بیزنس یا خطای سفارشی عمومی بی‌معنا تبدیل نکن.
 - catch فقط برای ترجمه دقیق، جبران یا افزودن زمینه مفید باشد؛ stack با `throw;` حفظ شود. OperationCanceledException بلعیده یا به موفقیت تبدیل نشود.
 

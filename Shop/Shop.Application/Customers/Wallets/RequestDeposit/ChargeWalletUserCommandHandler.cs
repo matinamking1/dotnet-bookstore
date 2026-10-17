@@ -16,8 +16,8 @@ namespace Shop.Application.Customers.Wallets.RequestDeposit
             cancellationToken.ThrowIfCancellationRequested();
             if (request.IsFinally || request.WalletType != WalletType.Deposit)
                 return OperationResult.Error("این فرمان فقط درخواست شارژ ثبت می‌کند؛ تأیید از سمت پرداخت انجام می‌شود");
-            if (await _users.GetAsync(request.UserId) == null) return OperationResult.NotFound();
-            var account = await _wallets.GetByUser(request.UserId);
+            if (await _users.GetAsync(request.UserId, cancellationToken) == null) return OperationResult.NotFound();
+            var account = await _wallets.GetByUser(request.UserId, cancellationToken);
             var isNew = account == null;
             if (account == null)
             {
@@ -26,9 +26,9 @@ namespace Shop.Application.Customers.Wallets.RequestDeposit
             }
             cancellationToken.ThrowIfCancellationRequested();
             var transactionId = account.RequestDeposit(request.Price, request.Description);
-            if (isNew) await _wallets.AddAsync(account);
+            if (isNew) await _wallets.AddAsync(account, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
-            await _wallets.Save();
+            await _wallets.Save(cancellationToken);
             return OperationResult.Success(transactionId.ToString());
         }
     }

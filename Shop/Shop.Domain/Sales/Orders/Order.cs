@@ -117,7 +117,7 @@ namespace Shop.Domain.Sales.Orders
             DomainGuard.Amount(Subtotal + shippingTotal - (Discount?.DiscountAmount ?? 0), "مبلغ سفارش");
             Address = address.Copy();
             ShippingMethod = new ShippingMethod(perSellerShipping.ShippingType, shippingTotal);
-            _shipments.AddRange(sellerIds.Select(id => new OrderShipment(id, perSellerShipping.ShippingCost)));
+            _shipments.AddRange(sellerIds.Select(id => new OrderShipment(Id, id, perSellerShipping.ShippingCost)));
             ReservationExpiresAt = expiresAt;
             Status = OrderStatus.AwaitingPayment;
             PaymentStatus = PaymentStatus.Pending;

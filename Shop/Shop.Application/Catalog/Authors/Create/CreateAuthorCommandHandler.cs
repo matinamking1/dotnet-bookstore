@@ -21,9 +21,9 @@ namespace Shop.Application.Catalog.Authors.Create
         {
             cancellationToken.ThrowIfCancellationRequested();
             var author = new Author(_service, request.Name, new Slug(request.Slug), request.Biography);
-            await _authors.AddAsync(author);
+            await _authors.AddAsync(author, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
-            await _authors.Save();
+            await _authors.Save(cancellationToken);
             return OperationResult<long>.Success(author.Id);
         }
     }

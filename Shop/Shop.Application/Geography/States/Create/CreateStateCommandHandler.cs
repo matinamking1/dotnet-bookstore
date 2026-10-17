@@ -20,7 +20,7 @@ namespace Shop.Application.Geography.States.Create
 
             _stateRepository.Add(state);
             cancellationToken.ThrowIfCancellationRequested();
-            await _stateRepository.Save();
+            await _stateRepository.Save(cancellationToken);
 
             return OperationResult.Success();
         }

@@ -30,7 +30,7 @@ namespace Shop.Application.Customers.Users.Create
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            await _userRepository.Save();
+            await _userRepository.Save(cancellationToken);
 
             return OperationResult.Success();
         }

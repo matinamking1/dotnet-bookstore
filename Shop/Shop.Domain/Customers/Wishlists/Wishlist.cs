@@ -22,7 +22,7 @@ namespace Shop.Domain.Customers.Wishlists
             if (worstAcceptableCondition.HasValue) DomainGuard.EnumValue(worstAcceptableCondition.Value);
             if (_items.Any(x => x.BookId == bookId && x.BookEditionId == editionId))
                 throw new InvalidDomainException("کتاب یا نسخه قبلاً در علاقه‌مندی ثبت شده است");
-            var item = new WishlistItem(bookId, editionId, maximumPrice, worstAcceptableCondition);
+            var item = new WishlistItem(Id, bookId, editionId, maximumPrice, worstAcceptableCondition);
             _items.Add(item);
             Version++;
             return item.Id;
@@ -38,14 +38,16 @@ namespace Shop.Domain.Customers.Wishlists
 
     public sealed class WishlistItem
     {
+        public long WishlistId { get; private set; }
         public Guid Id { get; private set; }
         public long BookId { get; private set; }
         public long? BookEditionId { get; private set; }
         public decimal? MaximumPrice { get; private set; }
         public BookCondition? WorstAcceptableCondition { get; private set; }
         private WishlistItem() { }
-        internal WishlistItem(long bookId, long? editionId, decimal? maximumPrice, BookCondition? condition)
+        internal WishlistItem(long wishlistId, long bookId, long? editionId, decimal? maximumPrice, BookCondition? condition)
         {
+            WishlistId = wishlistId;
             Id = Guid.NewGuid(); BookId = bookId; BookEditionId = editionId;
             MaximumPrice = maximumPrice; WorstAcceptableCondition = condition;
         }
@@ -57,6 +59,6 @@ namespace Shop.Domain.Customers.Wishlists
 
     public interface IWishlistRepository : IBaseRepository<Wishlist>
     {
-        Task<Wishlist?> GetByUser(long userId);
+        Task<Wishlist?> GetByUser(long userId, CancellationToken cancellationToken = default);
     }
 }

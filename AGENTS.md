@@ -31,7 +31,7 @@
 - Nullable و ImplicitUsings فعال‌اند؛ PascalCase برای نوع و عضو عمومی، I برای interface، camelCase برای متغیر/پارامتر و _camelCase برای فیلد خصوصی را رعایت کن.
 - سبک فایل مجاور، namespace بلوکی و تورفتگی چهار فاصله را حفظ کن؛ بازقالب‌بندی نامرتبط نکن.
 - null واقعی، پروفایل ناقص و نتیجه پیدا‌نشدن را صریح مدل کن؛ از خاموش کردن Nullable یا null-forgiving برای پنهان کردن خطا پرهیز کن.
-- I/O را async انجام بده؛ از Result، Wait و async void پرهیز کن. CancellationToken را به APIهای پشتیبان منتقل کن؛ Repositoryهای قدیمی هنوز همه token ندارند.
+- I/O را async انجام بده؛ از Result، Wait و async void پرهیز کن. CancellationToken را به APIهای پشتیبان منتقل کن؛ تمام متدهای async Repository توکن می‌پذیرند؛ Handler باید همان توکن درخواست را صریح منتقل کند.
 - قراردادها، نام‌ها و مقادیر ذخیره‌شده enum را بدون بررسی مصرف‌کننده و داده تغییر نده. نام تاریخی Commandهای Products و Inventory در Application با Book و Listing تطبیق داده شده است.
 
 ## DDD و مرز Aggregate

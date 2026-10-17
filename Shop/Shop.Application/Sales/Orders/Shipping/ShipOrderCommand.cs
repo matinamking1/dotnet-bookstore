@@ -17,23 +17,23 @@ namespace Shop.Application.Sales.Orders.Shipping
         public async Task<OperationResult> Handle(ShipOrderCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var order = await _orders.GetTracking(request.OrderId);
-            var seller = await _sellers.GetAsync(request.SellerId);
+            var order = await _orders.GetTracking(request.OrderId, cancellationToken);
+            var seller = await _sellers.GetAsync(request.SellerId, cancellationToken);
             if (order == null || seller == null || seller.UserId != request.UserId) return OperationResult.NotFound();
             order.Ship(request.SellerId, request.TrackingCode);
             cancellationToken.ThrowIfCancellationRequested();
-            await _orders.Save();
+            await _orders.Save(cancellationToken);
             return OperationResult.Success();
         }
 
         public async Task<OperationResult> Handle(DeliverOrderCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var order = await _orders.GetTracking(request.OrderId);
+            var order = await _orders.GetTracking(request.OrderId, cancellationToken);
             if (order == null || order.UserId != request.UserId) return OperationResult.NotFound();
             order.Deliver(request.SellerId);
             cancellationToken.ThrowIfCancellationRequested();
-            await _orders.Save();
+            await _orders.Save(cancellationToken);
             return OperationResult.Success();
         }
     }

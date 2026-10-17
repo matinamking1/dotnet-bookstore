@@ -25,7 +25,7 @@ namespace Shop.Application.Geography.Cities.Create
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            await _cityRepository.Save();
+            await _cityRepository.Save(cancellationToken);
 
             return OperationResult.Success();
         }

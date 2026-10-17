@@ -18,9 +18,9 @@ namespace Shop.Application.Catalog.Reviews.Create
             cancellationToken.ThrowIfCancellationRequested();
             var comment = new Comment(request.UserId, request.BookId, request.Text);
 
-            await _commentRepository.AddAsync(comment);
+            await _commentRepository.AddAsync(comment, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
-            await _commentRepository.Save();
+            await _commentRepository.Save(cancellationToken);
 
             return OperationResult.Success();
         }
