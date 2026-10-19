@@ -4,6 +4,8 @@ namespace Shop.Domain.Customers.Wallets.Exceptions
 {
     public sealed class WalletReferenceConflictDomainException : InvalidDomainException
     {
-        public WalletReferenceConflictDomainException(string message) : base(message) { }
+        public WalletReferenceConflictDomainException(string message) : base(message)
+        {
+        }
     }
 }

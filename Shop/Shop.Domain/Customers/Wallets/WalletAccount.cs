@@ -8,37 +8,43 @@ namespace Shop.Domain.Customers.Wallets
 {
     public sealed class WalletAccount : AggregateRoot
     {
-        public const decimal MinimumDeposit = 10000m; // Preserve the existing 1,000-toman minimum, expressed in IRR.
+        public const decimal MinimumDeposit = 10000m;
         public long UserId { get; private set; }
         public decimal Balance { get; private set; }
         public long Version { get; private set; }
         private readonly List<WalletEntry> _entries = new();
         public IReadOnlyList<WalletEntry> Entries => _entries.AsReadOnly();
-        private WalletAccount() { }
+
+        private WalletAccount()
+        {
+        }
+
         public WalletAccount(long userId) => UserId = DomainGuard.Id(userId, nameof(UserId));
 
         public Guid RequestDeposit(decimal amount, string description)
         {
-            if (amount < MinimumDeposit) throw new InvalidDomainException("حداقل شارژ هزار تومان، معادل ده هزار ریال است");
+            if (amount < MinimumDeposit)
+                throw new InvalidDomainException("حداقل شارژ هزار تومان، معادل ده هزار ریال است");
             var entry = new WalletEntry(Id, amount, description, WalletType.Deposit);
             _entries.Add(entry);
             Version++;
             return entry.TransactionId;
         }
 
-        // Called only after server-side verification of a payment, never from an IsFinally client flag.
         public void ConfirmDeposit(Guid transactionId, string reference, DateTime now)
         {
             reference = DomainGuard.Text(reference, nameof(reference), 150);
             var entry = _entries.FirstOrDefault(x => x.TransactionId == transactionId)
-                ?? throw new WalletTransactionNotFoundDomainException("تراکنش وجود ندارد");
+                        ?? throw new WalletTransactionNotFoundDomainException("تراکنش وجود ندارد");
             if (entry.WalletType != WalletType.Deposit) throw new InvalidDomainException("نوع تراکنش نامعتبر است");
             if (entry.IsFinally)
             {
                 if (entry.Reference == reference) return;
                 throw new WalletReferenceConflictDomainException("تراکنش با مرجع دیگری نهایی شده است");
             }
-            if (_entries.Any(x => x.Reference == reference)) throw new WalletReferenceConflictDomainException("مرجع پرداخت تکراری است");
+
+            if (_entries.Any(x => x.Reference == reference))
+                throw new WalletReferenceConflictDomainException("مرجع پرداخت تکراری است");
             var balance = DomainGuard.Amount(Balance + entry.Price, nameof(Balance), true);
             entry.Confirm(reference, now);
             Balance = balance;
@@ -55,6 +61,7 @@ namespace Shop.Domain.Customers.Wallets
                 if (existing.WalletType == WalletType.Withdrawal && existing.Price == amount) return;
                 throw new WalletReferenceConflictDomainException("مرجع تراکنش تکراری است");
             }
+
             if (amount > Balance) throw new InsufficientWalletBalanceDomainException("اعتبار کافی نیست");
             var entry = new WalletEntry(Id, amount, description, WalletType.Withdrawal);
             entry.Confirm(reference, now);
@@ -74,7 +81,10 @@ namespace Shop.Domain.Customers.Wallets
         public bool IsFinally { get; private set; }
         public DateTime? FinallyDate { get; private set; }
         public string? Reference { get; private set; }
-        private WalletEntry() { }
+
+        private WalletEntry()
+        {
+        }
 
         internal WalletEntry(long walletAccountId, decimal price, string description, WalletType type)
         {

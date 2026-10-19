@@ -4,6 +4,8 @@ namespace Shop.Domain.Customers.Wallets.Exceptions
 {
     public sealed class WalletTransactionNotFoundDomainException : InvalidDomainException
     {
-        public WalletTransactionNotFoundDomainException(string message) : base(message) { }
+        public WalletTransactionNotFoundDomainException(string message) : base(message)
+        {
+        }
     }
 }

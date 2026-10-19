@@ -1,5 +1,4 @@
 using Common.Domain;
-using Shop.Domain.Shared;
 
 namespace Shop.Domain.Customers.Users
 {
@@ -14,7 +13,10 @@ namespace Shop.Domain.Customers.Users
         public string Family { get; private set; } = string.Empty;
         public string NationalCode { get; private set; } = string.Empty;
         public bool ActiveAddress { get; private set; }
-        private UserGeneralInformation() { }
+
+        private UserGeneralInformation()
+        {
+        }
 
         internal UserGeneralInformation(AddressDetails details) => Edit(details);
 

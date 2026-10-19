@@ -11,7 +11,11 @@ namespace Shop.Domain.Customers.Wishlists
         public long Version { get; private set; }
         private readonly List<WishlistItem> _items = new();
         public IReadOnlyList<WishlistItem> Items => _items.AsReadOnly();
-        private Wishlist() { }
+
+        private Wishlist()
+        {
+        }
+
         public Wishlist(long userId) => UserId = DomainGuard.Id(userId, nameof(UserId));
 
         public Guid Add(long bookId, long? editionId, decimal? maximumPrice, BookCondition? worstAcceptableCondition)
@@ -30,7 +34,8 @@ namespace Shop.Domain.Customers.Wishlists
 
         public void Remove(Guid id)
         {
-            var item = _items.FirstOrDefault(x => x.Id == id) ?? throw new InvalidDomainException("علاقه‌مندی وجود ندارد");
+            var item = _items.FirstOrDefault(x => x.Id == id) ??
+                       throw new InvalidDomainException("علاقه‌مندی وجود ندارد");
             _items.Remove(item);
             Version++;
         }
@@ -44,13 +49,22 @@ namespace Shop.Domain.Customers.Wishlists
         public long? BookEditionId { get; private set; }
         public decimal? MaximumPrice { get; private set; }
         public BookCondition? WorstAcceptableCondition { get; private set; }
-        private WishlistItem() { }
-        internal WishlistItem(long wishlistId, long bookId, long? editionId, decimal? maximumPrice, BookCondition? condition)
+
+        private WishlistItem()
+        {
+        }
+
+        internal WishlistItem(long wishlistId, long bookId, long? editionId, decimal? maximumPrice,
+            BookCondition? condition)
         {
             WishlistId = wishlistId;
-            Id = Guid.NewGuid(); BookId = bookId; BookEditionId = editionId;
-            MaximumPrice = maximumPrice; WorstAcceptableCondition = condition;
+            Id = Guid.NewGuid();
+            BookId = bookId;
+            BookEditionId = editionId;
+            MaximumPrice = maximumPrice;
+            WorstAcceptableCondition = condition;
         }
+
         public bool Matches(long bookId, long editionId, decimal price, BookCondition condition) =>
             BookId == bookId && (!BookEditionId.HasValue || BookEditionId == editionId) &&
             (!MaximumPrice.HasValue || price <= MaximumPrice) &&

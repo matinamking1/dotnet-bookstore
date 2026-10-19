@@ -12,7 +12,6 @@ namespace Shop.Domain.Customers.Users
         public string AvatarName { get; private set; } = "avatar.png";
         public string? PhoneNumber { get; private set; }
         public string Email { get; private set; } = string.Empty;
-        // Only a password hash produced by the application layer is accepted.
         public string Password { get; private set; } = string.Empty;
         public Gender Gender { get; private set; }
         public long Version { get; private set; }
@@ -21,7 +20,10 @@ namespace Shop.Domain.Customers.Users
         public IReadOnlyList<UserRole> Roles => _roles.AsReadOnly();
         public IReadOnlyList<UserGeneralInformation> Addresses => _addresses.AsReadOnly();
 
-        private User() { }
+        private User()
+        {
+        }
+
         public User(string name, string family, string phoneNumber, string email, string password, Gender gender,
             IUserDomainService service)
         {
@@ -36,14 +38,16 @@ namespace Shop.Domain.Customers.Users
             return new User { Email = email, Password = DomainGuard.Text(password, nameof(Password), 512) };
         }
 
-        public void Edit(string name, string family, string phoneNumber, string email, Gender gender, IUserDomainService service)
+        public void Edit(string name, string family, string phoneNumber, string email, Gender gender,
+            IUserDomainService service)
         {
             var validName = DomainGuard.Text(name, nameof(Name), 80);
             var validFamily = DomainGuard.Text(family, nameof(Family), 80);
             var phone = DomainGuard.Phone(phoneNumber);
             email = NormalizeEmail(email);
             DomainGuard.EnumValue(gender);
-            if (PhoneNumber != phone && service.IsPhoneNumberExist(phone)) throw new InvalidDomainException("شماره تکراری است");
+            if (PhoneNumber != phone && service.IsPhoneNumberExist(phone))
+                throw new InvalidDomainException("شماره تکراری است");
             if (Email != email && service.IsEmailExist(email)) throw new InvalidDomainException("ایمیل تکراری است");
             Name = validName;
             Family = validFamily;
@@ -98,7 +102,7 @@ namespace Shop.Domain.Customers.Users
         }
 
         private UserGeneralInformation Address(long id) => _addresses.FirstOrDefault(x => x.Id == id)
-            ?? throw new NullOrEmptyDomainException("آدرس وجود ندارد");
+                                                           ?? throw new NullOrEmptyDomainException("آدرس وجود ندارد");
 
         private static string NormalizeEmail(string email)
         {
