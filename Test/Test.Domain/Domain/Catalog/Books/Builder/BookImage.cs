@@ -1,5 +1,3 @@
-using Shop.Domain.Catalog.Books;
-
 namespace Test.Domain.Domain.Catalog.Books.Builder
 {
     internal sealed class BookImage
