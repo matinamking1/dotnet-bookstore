@@ -8,8 +8,14 @@ namespace Shop.Domain.Content
         public string Link { get; private set; } = string.Empty;
         public string ImageName { get; private set; } = string.Empty;
         public BannerPosition BannerPosition { get; private set; }
-        private Banner() { }
-        public Banner(string link, string imageName, BannerPosition bannerPosition) => Edit(link, imageName, bannerPosition);
+
+        private Banner()
+        {
+        }
+
+        public Banner(string link, string imageName, BannerPosition bannerPosition) =>
+            Edit(link, imageName, bannerPosition);
+
         public void Edit(string link, string imageName, BannerPosition bannerPosition)
         {
             var validLink = DomainGuard.Text(link, nameof(Link), 500);
