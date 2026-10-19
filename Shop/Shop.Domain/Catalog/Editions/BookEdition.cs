@@ -50,7 +50,7 @@ namespace Shop.Domain.Catalog.Editions
 
         public static string? NormalizeIsbn(string? isbn)
         {
-            if (isbn == null) return null; // Older books may have no ISBN.
+            if (isbn == null) return null;
             var digits = isbn.Replace("-", "").Replace(" ", "").ToUpperInvariant();
             var valid = false;
             if (digits.Length == 13 && digits.All(char.IsAsciiDigit) &&

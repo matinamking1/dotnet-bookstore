@@ -28,4 +28,12 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Domain\Catalog\Books\Builder\" />
+    <Folder Include="Domain\Catalog\Categories\" />
+    <Folder Include="Domain\Catalog\Editions\" />
+    <Folder Include="Domain\Catalog\Shared\" />
+    <Folder Include="Domain\Catalog\Reviews\" />
+  </ItemGroup>
+
 </Project>
