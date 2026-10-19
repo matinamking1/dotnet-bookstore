@@ -36,7 +36,8 @@ namespace Test.Domain.Domain.Catalog.Categories
         [Theory]
         [InlineData(1, 1)]
         [InlineData(200, 500)]
-        public void Constructor_ShouldAcceptMinimumAndMaximumTitleAndCanonicalLengths(int titleLength, int canonicalLength)
+        public void Constructor_ShouldAcceptMinimumAndMaximumTitleAndCanonicalLengths(int titleLength,
+            int canonicalLength)
         {
             //Arrange
             var title = new string('t', titleLength);
@@ -74,8 +75,11 @@ namespace Test.Domain.Domain.Catalog.Categories
         public static IEnumerable<object[]> InvalidDetails()
         {
             foreach (var operation in new[] { "Constructor", "Edit", "AddChild" })
-            foreach (var invalid in new[] { "NullTitle", "EmptyTitle", "BlankTitle", "LongTitle",
-                "NullSlug", "NullSeo", "EmptySeo", "LongCanonical", "DuplicateSlug" })
+            foreach (var invalid in new[]
+                     {
+                         "NullTitle", "EmptyTitle", "BlankTitle", "LongTitle",
+                         "NullSlug", "NullSeo", "EmptySeo", "LongCanonical", "DuplicateSlug"
+                     })
                 yield return new object[] { operation, invalid };
         }
 

@@ -1,5 +1,3 @@
-using Common.Domain.Exceptions;
-
 namespace Shop.Domain.Catalog.Shared
 {
     public sealed record SeoData
