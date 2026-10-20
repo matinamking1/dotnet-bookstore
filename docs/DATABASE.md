@@ -101,3 +101,10 @@ migrationهای قبلی حفظ شده‌اند. migration جدید برای ج�
 نگاشت همه owned navigationها اکنون WithOwner().HasForeignKey با نام رشته‌ای صریح دارد. در 11 مجموعه Entity، FK مالک به پراپرتی واقعی CLR وصل است و shadow نیست؛ از جمله پنج پراپرتی تازه BookId در BookAuthor، ListingId در StockReservation، WalletAccountId در WalletEntry، WishlistId در WishlistItem و OrderId در OrderShipment. نام ستون و کلیدها همان نام‌های قبلی است؛ بررسی snapshot، نیاز به migration را مشخص می‌کند.
 
 کلیدهای مالکیت owned Value Objectهای تک‌مقداری همچنان جزئیات فنی mapping هستند. ExplicitOwnershipTests نبود FK سایه‌ای برای Entityها، تخصیص شناسه تولیدشده هنگام insert و بازیابی صحیح FKها را بررسی می‌کند؛ ExplicitOwnerTests مقداردهی مالک توسط خود Root را بدون Context/ORM بررسی می‌کند.
+
+
+## WishlistItem identity
+- `WishlistItem` inherits `BaseEntity`: its `Id` is a database-generated `long`, and `CreatedAt` is recorded by the domain base constructor.
+- `Wishlist.Add` returns the new child; its final Id is available after persistence. The application returns that Id only after the shared repository Save succeeds. Remove commands and read DTOs use long identifiers.
+- `WalletEntry.TransactionId` remains a Guid business transaction identifier. Composite identities for BookAuthor and StockReservation remain unchanged.
+- Migration `20261020120000_UseLongWishlistItemIdentity` changes only an empty WishlistItems table. Up and Down reject populated tables (51005/51006); existing data requires a reviewed identity mapping and creation-time policy. No live database migration is implied.

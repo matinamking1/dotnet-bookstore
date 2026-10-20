@@ -1,7 +1,7 @@
 using Shop.Domain.Catalog.Authors.Repository;
 using Shop.Domain.Catalog.Categories.Repository;
-using Shop.Domain.Customers.Wallets;
-using Shop.Domain.Customers.Wishlists;
+using Shop.Domain.Customers.Wallets.Repository;
+using Shop.Domain.Customers.Wishlists.Repository;
 using Shop.Domain.Geography.States;
 using Shop.Domain.Geography.States.Repository;
 using Shop.Domain.Sales.Orders.Repository;

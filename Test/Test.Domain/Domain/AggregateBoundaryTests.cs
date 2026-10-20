@@ -30,15 +30,29 @@ namespace Test.Domain.Domain
         [Fact]
         public void Wishlist_matches_edition_price_and_acceptable_condition_without_duplicates()
         {
+            //Arrange
             var wishlist = new Wishlist(1);
-            var id = wishlist.Add(1, 2, 1000, BookCondition.Good);
-            var item = Assert.Single(wishlist.Items);
+
+            //Acct
+            var item = wishlist.Add(1, 2, 1000, BookCondition.Good);
+
+            //Assert
+            Assert.Same(item, Assert.Single(wishlist.Items));
             Assert.True(item.Matches(1, 2, 900, BookCondition.LikeNew));
             Assert.False(item.Matches(1, 3, 900, BookCondition.LikeNew));
             Assert.False(item.Matches(1, 2, 1001, BookCondition.New));
             Assert.False(item.Matches(1, 2, 900, BookCondition.Acceptable));
             Assert.Throws<InvalidDomainException>(() => wishlist.Add(1, 2, null, null));
-            wishlist.Remove(id);
+
+            //Arrange
+            var property = typeof(BaseEntity).GetProperty(nameof(BaseEntity.Id));
+            Assert.NotNull(property);
+            property.SetValue(item, 1L);
+
+            //Acct
+            wishlist.Remove(item.Id);
+
+            //Assert
             Assert.Empty(wishlist.Items);
         }
 

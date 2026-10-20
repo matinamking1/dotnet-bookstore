@@ -1176,3 +1176,72 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261020120000_UseLongWishlistItemIdentity'
+)
+BEGIN
+
+    IF EXISTS (SELECT 1 FROM [user].[WishlistItems])
+        THROW 51005, 'WishlistItems requires an explicit Guid-to-long identity mapping before UseLongWishlistItemIdentity. No rows were changed.', 1;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261020120000_UseLongWishlistItemIdentity'
+)
+BEGIN
+    ALTER TABLE [user].[WishlistItems] DROP CONSTRAINT [PK_WishlistItems];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261020120000_UseLongWishlistItemIdentity'
+)
+BEGIN
+    DECLARE @var1 nvarchar(max);
+    SELECT @var1 = QUOTENAME([d].[name])
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[user].[WishlistItems]') AND [c].[name] = N'Id');
+    IF @var1 IS NOT NULL EXEC(N'ALTER TABLE [user].[WishlistItems] DROP CONSTRAINT ' + @var1 + ';');
+    ALTER TABLE [user].[WishlistItems] DROP COLUMN [Id];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261020120000_UseLongWishlistItemIdentity'
+)
+BEGIN
+    ALTER TABLE [user].[WishlistItems] ADD [Id] bigint NOT NULL IDENTITY;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261020120000_UseLongWishlistItemIdentity'
+)
+BEGIN
+    ALTER TABLE [user].[WishlistItems] ADD [CreatedAt] datetime2 NOT NULL DEFAULT '1970-01-01T00:00:00.0000000Z';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261020120000_UseLongWishlistItemIdentity'
+)
+BEGIN
+    ALTER TABLE [user].[WishlistItems] ADD CONSTRAINT [PK_WishlistItems] PRIMARY KEY ([Id]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261020120000_UseLongWishlistItemIdentity'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261020120000_UseLongWishlistItemIdentity', N'10.0.12');
+END;
+
+COMMIT;
+GO
+

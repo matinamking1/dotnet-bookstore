@@ -1072,8 +1072,14 @@ namespace Shop.Infrastructure.Persistent.Ef.Migrations
 
                     b.OwnsMany("Shop.Domain.Customers.Wishlists.WishlistItem", "Items", b1 =>
                         {
-                            b1.Property<Guid>("Id")
-                                .HasColumnType("uniqueidentifier");
+                            b1.Property<long>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("bigint");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<long>("Id"));
+
+                            b1.Property<DateTime>("CreatedAt")
+                                .HasColumnType("datetime2");
 
                             b1.Property<long?>("BookEditionId")
                                 .HasColumnType("bigint");

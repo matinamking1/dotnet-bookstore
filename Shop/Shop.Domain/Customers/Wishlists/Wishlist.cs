@@ -1,6 +1,5 @@
 using Common.Domain;
 using Common.Domain.Exceptions;
-using Common.Domain.Repository;
 using Shop.Domain.Marketplace.Listings;
 
 namespace Shop.Domain.Customers.Wishlists
@@ -18,7 +17,7 @@ namespace Shop.Domain.Customers.Wishlists
 
         public Wishlist(long userId) => UserId = DomainGuard.Id(userId, nameof(UserId));
 
-        public Guid Add(long bookId, long? editionId, decimal? maximumPrice, BookCondition? worstAcceptableCondition)
+        public WishlistItem Add(long bookId, long? editionId, decimal? maximumPrice, BookCondition? worstAcceptableCondition)
         {
             DomainGuard.Id(bookId, nameof(bookId));
             if (editionId.HasValue) DomainGuard.Id(editionId.Value, nameof(editionId));
@@ -29,50 +28,16 @@ namespace Shop.Domain.Customers.Wishlists
             var item = new WishlistItem(Id, bookId, editionId, maximumPrice, worstAcceptableCondition);
             _items.Add(item);
             Version++;
-            return item.Id;
+            return item;
         }
 
-        public void Remove(Guid id)
+        public void Remove(long id)
         {
+            DomainGuard.Id(id, nameof(id));
             var item = _items.FirstOrDefault(x => x.Id == id) ??
                        throw new InvalidDomainException("علاقه‌مندی وجود ندارد");
             _items.Remove(item);
             Version++;
         }
-    }
-
-    public sealed class WishlistItem
-    {
-        public long WishlistId { get; private set; }
-        public Guid Id { get; private set; }
-        public long BookId { get; private set; }
-        public long? BookEditionId { get; private set; }
-        public decimal? MaximumPrice { get; private set; }
-        public BookCondition? WorstAcceptableCondition { get; private set; }
-
-        private WishlistItem()
-        {
-        }
-
-        internal WishlistItem(long wishlistId, long bookId, long? editionId, decimal? maximumPrice,
-            BookCondition? condition)
-        {
-            WishlistId = wishlistId;
-            Id = Guid.NewGuid();
-            BookId = bookId;
-            BookEditionId = editionId;
-            MaximumPrice = maximumPrice;
-            WorstAcceptableCondition = condition;
-        }
-
-        public bool Matches(long bookId, long editionId, decimal price, BookCondition condition) =>
-            BookId == bookId && (!BookEditionId.HasValue || BookEditionId == editionId) &&
-            (!MaximumPrice.HasValue || price <= MaximumPrice) &&
-            (!WorstAcceptableCondition.HasValue || condition <= WorstAcceptableCondition);
-    }
-
-    public interface IWishlistRepository : IBaseRepository<Wishlist>
-    {
-        Task<Wishlist?> GetByUser(long userId, CancellationToken cancellationToken = default);
     }
 }

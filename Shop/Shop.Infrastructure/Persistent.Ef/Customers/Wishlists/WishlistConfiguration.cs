@@ -20,7 +20,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Customers.Wishlists
                 item.ToTable("WishlistItems", "user");
                 item.WithOwner().HasForeignKey("WishlistId");
                 item.HasKey(x => x.Id);
-                item.Property(x => x.Id).ValueGeneratedNever();
+                item.Property(x => x.Id).UseIdentityColumn();
                 item.Property(x => x.MaximumPrice).HasPrecision(18, 2);
                 item.HasOne<Book>().WithMany().HasForeignKey(x => x.BookId).OnDelete(DeleteBehavior.Restrict);
                 item.HasOne<BookEdition>().WithMany().HasForeignKey(x => x.BookEditionId).OnDelete(DeleteBehavior.Restrict);

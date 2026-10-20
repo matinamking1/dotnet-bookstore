@@ -12,7 +12,7 @@ namespace Shop.Query.Customers
         public int TotalCount { get; set; }
         public List<WishlistMatchDto> Items { get; set; } = new();
     }
-    public record WishlistMatchDto(Guid WishlistItemId, long ListingId, long BookEditionId, string Title, decimal Price);
+    public record WishlistMatchDto(long WishlistItemId, long ListingId, long BookEditionId, string Title, decimal Price);
 
     public class GetWishlistMatchesQueryHandler : IQueryHandler<GetWishlistMatchesQuery, WishlistMatchesResult>
     {

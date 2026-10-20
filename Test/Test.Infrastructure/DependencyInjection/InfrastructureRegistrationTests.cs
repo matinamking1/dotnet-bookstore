@@ -4,7 +4,7 @@ using Common.Domain.Repository;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Shop.Domain.Catalog.Books.Services;
-using Shop.Domain.Customers.Wallets;
+using Shop.Domain.Customers.Wallets.Repository;
 using Shop.Domain.Geography.States;
 using Shop.Domain.Geography.States.Repository;
 using Shop.Domain.Sales.Orders;

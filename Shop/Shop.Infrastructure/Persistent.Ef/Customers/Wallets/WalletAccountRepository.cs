@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Shop.Domain.Customers.Wallets;
+using Shop.Domain.Customers.Wallets.Repository;
 using Shop.Infrastructure.Persistent.Ef.Shared;
 
 namespace Shop.Infrastructure.Persistent.Ef.Customers.Wallets

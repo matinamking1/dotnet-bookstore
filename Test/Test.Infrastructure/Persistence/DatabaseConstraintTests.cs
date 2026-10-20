@@ -93,7 +93,6 @@ namespace Test.Infrastructure.Persistence
             var overrides = new Dictionary<string, string>();
             var filter = "1=1";
             if (table == "[user].[WalletEntries]") overrides["TransactionId"] = "NEWID()";
-            if (table == "[user].[WishlistItems]") overrides["Id"] = "NEWID()";
             if (index == "IX_Users_Email") overrides["PhoneNumber"] = "NULL";
             if (index == "IX_Users_PhoneNumber") overrides["Email"] = "N'unique-phone@example.com'";
             if (index == "IX_Sellers_UserId") overrides["NationalCode"] = "'9876543210'";

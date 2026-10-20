@@ -40,6 +40,8 @@ using Shop.Domain.Marketplace.Sellers.Services;
 using Shop.Domain.Sales.Orders;
 using Shop.Domain.Sales.Orders.Repository;
 using Test.Infrastructure.Support;
+using Shop.Domain.Customers.Wallets.Repository;
+using Shop.Domain.Customers.Wishlists.Repository;
 
 namespace Test.Infrastructure.Persistence
 {
@@ -143,9 +145,9 @@ namespace Test.Infrastructure.Persistence
                     break;
                 case "Wishlist":
                     var wishlist = new Wishlist((await NewUser(session)).Id);
-                    var itemId = wishlist.Add(_database.BookId, null, 123.45m, BookCondition.Good);
+                    wishlist.Add(_database.BookId, null, 123.45m, BookCondition.Good);
                     await Check(session, session.Get<IWishlistRepository>(), wishlist,
-                        x => x.Remove(itemId), x => Assert.Empty(x.Items));
+                        x => x.Remove(x.Items.Single().Id), x => Assert.Empty(x.Items));
                     break;
                 case "Role":
                     await Check(session, session.Get<IRoleRepository>(), new Role("Round trip role",

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Shop.Domain.Customers.Wishlists;
+using Shop.Domain.Customers.Wishlists.Repository;
 using Shop.Infrastructure.Persistent.Ef.Shared;
 
 namespace Shop.Infrastructure.Persistent.Ef.Customers.Wishlists

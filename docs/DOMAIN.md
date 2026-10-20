@@ -118,3 +118,10 @@ Domain Serviceها اکنون Slug معتبر می‌گیرند. فرمان‌ه
 Root تازه هنوز Id=0 دارد و فرزند هم تا تخصیص هویت همان مقدار را دارد؛ این حالت با مدل long فعلی معتبر است. persistence adapter باید شناسه نهایی را در Root و فرزندان هماهنگ کند. EF این کار را از طریق رابطه مالکیت انجام می‌دهد، اما پراپرتی و مالکیت در مدل دامنه نیز صریح‌اند. مدل به attribute یا نوع EF وابسته نشده است.
 
 Value Objectهایی مانند SeoData، OrderAddress، PurchasedBook، Discount و ShippingMethod هویت مالک ندارند؛ FKهای فنی owned mapping در Infrastructure باقی می‌مانند تا equality مقداری به محل ذخیره وابسته نشود.
+
+
+## WishlistItem identity
+- `WishlistItem` inherits `BaseEntity`: its `Id` is a database-generated `long`, and `CreatedAt` is recorded by the domain base constructor.
+- `Wishlist.Add` returns the new child; its final Id is available after persistence. The application returns that Id only after the shared repository Save succeeds. Remove commands and read DTOs use long identifiers.
+- `WalletEntry.TransactionId` remains a Guid business transaction identifier. Composite identities for BookAuthor and StockReservation remain unchanged.
+- Migration `20261020120000_UseLongWishlistItemIdentity` changes only an empty WishlistItems table. Up and Down reject populated tables (51005/51006); existing data requires a reviewed identity mapping and creation-time policy. No live database migration is implied.

@@ -16,8 +16,6 @@ using Shop.Domain.Catalog.Reviews.Repository;
 using Shop.Domain.Content.Repository;
 using Shop.Domain.Customers.Users.Repository;
 using Shop.Domain.Customers.Users.Services;
-using Shop.Domain.Customers.Wallets;
-using Shop.Domain.Customers.Wishlists;
 using Shop.Domain.Geography.Cities.Repository;
 using Shop.Domain.Geography.Cities.Services;
 using Shop.Domain.Geography.States.Repository;
@@ -52,6 +50,8 @@ using Shop.Infrastructure.Persistent.Ef.Marketplace.Listings;
 using Shop.Infrastructure.Persistent.Ef.Marketplace.Sellers;
 using Shop.Infrastructure.Persistent.Ef.Sales.Orders;
 using Shop.Infrastructure.Security;
+using Shop.Domain.Customers.Wallets.Repository;
+using Shop.Domain.Customers.Wishlists.Repository;
 
 namespace Shop.Infrastructure
 {

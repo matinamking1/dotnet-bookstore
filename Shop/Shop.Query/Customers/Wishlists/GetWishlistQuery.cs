@@ -8,7 +8,7 @@ using Shop.Query.Shared;
 namespace Shop.Query.Customers.Wishlists
 {
     public sealed record GetWishlistQuery(long UserId,int Page=1,int Take=20) : IQuery<PagedResult<WishlistItemDto>>;
-    public sealed record WishlistItemDto(Guid Id,long BookId,long? BookEditionId,string Title,decimal? MaximumPrice,Shop.Domain.Marketplace.Listings.BookCondition? WorstAcceptableCondition);
+    public sealed record WishlistItemDto(long Id,long BookId,long? BookEditionId,string Title,decimal? MaximumPrice,Shop.Domain.Marketplace.Listings.BookCondition? WorstAcceptableCondition);
     public sealed class GetWishlistQueryHandler : IQueryHandler<GetWishlistQuery,PagedResult<WishlistItemDto>>
     {
         private readonly ShopContext _context; private readonly QueryAccess _access;

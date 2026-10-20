@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Shop.Domain.Customers.Users;
 using Shop.Domain.Customers.Wallets;
+using Shop.Domain.Customers.Wallets.Repository;
 using Shop.Domain.Customers.Wishlists;
 using Shop.Domain.Marketplace.Listings;
 using Shop.Domain.Marketplace.Sellers;

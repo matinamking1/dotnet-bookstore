@@ -2,6 +2,7 @@ using Common.Application;
 using Shop.Domain.Customers.Users.Enums;
 using Shop.Domain.Customers.Users.Repository;
 using Shop.Domain.Customers.Wallets;
+using Shop.Domain.Customers.Wallets.Repository;
 
 namespace Shop.Application.Customers.Wallets.RequestDeposit
 {

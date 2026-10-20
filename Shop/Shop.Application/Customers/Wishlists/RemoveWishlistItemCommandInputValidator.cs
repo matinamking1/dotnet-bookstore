@@ -7,7 +7,7 @@ namespace Shop.Application.Customers.Wishlists
         public RemoveWishlistItemCommandInputValidator()
         {
             RuleFor(x => x.UserId).GreaterThan(0);
-            RuleFor(x => x.ItemId).NotEmpty();
+            RuleFor(x => x.ItemId).GreaterThan(0);
         }
     }
 }
