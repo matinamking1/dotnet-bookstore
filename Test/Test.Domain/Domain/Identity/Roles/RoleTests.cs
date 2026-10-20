@@ -1,0 +1,6 @@
+﻿namespace Test.Domain.Domain.Identity.Roles
+{
+    public class RoleTests
+    {
+    }
+}
