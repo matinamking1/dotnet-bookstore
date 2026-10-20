@@ -7,7 +7,7 @@ using Shop.Domain.Catalog.Books.Services;
 using Shop.Domain.Customers.Wallets.Repository;
 using Shop.Domain.Geography.States;
 using Shop.Domain.Geography.States.Repository;
-using Shop.Domain.Sales.Orders;
+using Shop.Domain.Sales.Orders.Polices;
 using Shop.Domain.Sales.Orders.ValueObject;
 using Shop.Infrastructure;
 using Shop.Infrastructure.Files;

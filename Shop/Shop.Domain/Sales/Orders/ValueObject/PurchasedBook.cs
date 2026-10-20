@@ -1,7 +1,7 @@
-using Shop.Domain.Shared.ValueObject;
 using Shop.Domain.Marketplace.Listings.Enums;
+using Shop.Domain.Shared.ValueObject;
 
-namespace Shop.Domain.Sales.Orders
+namespace Shop.Domain.Sales.Orders.ValueObject
 {
     public sealed record PurchasedBook
     {

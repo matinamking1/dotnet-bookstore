@@ -21,6 +21,7 @@ using Shop.Domain.Catalog.Categories.Services;
 using Shop.Domain.Catalog.Editions;
 using Shop.Domain.Catalog.Editions.Enums;
 using Shop.Domain.Catalog.Shared;
+using Shop.Domain.Catalog.Shared.ValueObject;
 using Shop.Domain.Customers.Users;
 using Shop.Domain.Customers.Users.Services;
 using Shop.Domain.Geography.Cities;

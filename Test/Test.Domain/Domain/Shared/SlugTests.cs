@@ -7,6 +7,7 @@ using Shop.Domain.Catalog.Books.Services;
 using Shop.Domain.Catalog.Categories;
 using Shop.Domain.Catalog.Categories.Services;
 using Shop.Domain.Catalog.Shared;
+using Shop.Domain.Catalog.Shared.ValueObject;
 using Shop.Domain.Shared.Exceptions;
 using Shop.Domain.Shared.ValueObject;
 

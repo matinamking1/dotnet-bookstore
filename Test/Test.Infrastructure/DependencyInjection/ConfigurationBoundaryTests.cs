@@ -1,7 +1,7 @@
 using Common.Application.Files;
 using Common.Application.Security;
 using Microsoft.Extensions.DependencyInjection;
-using Shop.Domain.Sales.Orders;
+using Shop.Domain.Sales.Orders.Polices;
 using Shop.Domain.Sales.Orders.ValueObject;
 using Shop.Infrastructure;
 using Shop.Infrastructure.Files;

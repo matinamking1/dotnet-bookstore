@@ -2,6 +2,7 @@ using Common.Domain;
 using Common.Domain.Exceptions;
 using Shop.Domain.Customers.Users.Enums;
 using Shop.Domain.Customers.Users.Services;
+using Shop.Domain.Shared.ValueObject;
 
 namespace Shop.Domain.Customers.Users
 {

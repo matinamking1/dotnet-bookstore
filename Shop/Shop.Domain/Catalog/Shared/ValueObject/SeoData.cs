@@ -1,4 +1,4 @@
-namespace Shop.Domain.Catalog.Shared
+namespace Shop.Domain.Catalog.Shared.ValueObject
 {
     public sealed record SeoData
     {

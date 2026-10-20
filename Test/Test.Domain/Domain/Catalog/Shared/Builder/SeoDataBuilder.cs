@@ -1,4 +1,5 @@
 using Shop.Domain.Catalog.Shared;
+using Shop.Domain.Catalog.Shared.ValueObject;
 
 namespace Test.Domain.Domain.Catalog.Shared.Builder
 {

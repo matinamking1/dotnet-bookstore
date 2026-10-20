@@ -23,7 +23,6 @@ using Shop.Domain.Identity.Roles.Repository;
 using Shop.Domain.Identity.Roles.Services;
 using Shop.Domain.Marketplace.Sellers.Repository;
 using Shop.Domain.Marketplace.Sellers.Services;
-using Shop.Domain.Sales.Orders;
 using Shop.Domain.Sales.Orders.Repository;
 using Shop.Infrastructure.DomainServices.Catalog.Books;
 using Shop.Infrastructure.DomainServices.Catalog.Categories;
@@ -52,6 +51,7 @@ using Shop.Infrastructure.Security;
 using Shop.Domain.Customers.Wallets.Repository;
 using Shop.Domain.Customers.Wishlists.Repository;
 using Shop.Domain.Marketplace.Listings.Repository;
+using Shop.Domain.Sales.Orders.Polices;
 
 namespace Shop.Infrastructure
 {

@@ -12,6 +12,7 @@ using Shop.Domain.Customers.Wallets;
 using Shop.Domain.Customers.Wishlists;
 using Shop.Domain.Marketplace.Sellers;
 using Shop.Domain.Sales.Orders;
+using Shop.Domain.Sales.Orders.ValueObject;
 using Shop.Infrastructure.Persistent.Ef;
 using Test.Infrastructure.Support;
 

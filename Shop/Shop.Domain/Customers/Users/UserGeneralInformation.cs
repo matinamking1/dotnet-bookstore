@@ -1,4 +1,5 @@
 using Common.Domain;
+using Shop.Domain.Shared.ValueObject;
 
 namespace Shop.Domain.Customers.Users
 {

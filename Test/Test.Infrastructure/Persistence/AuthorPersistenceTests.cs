@@ -7,6 +7,7 @@ using Shop.Domain.Catalog.Books;
 using Shop.Domain.Catalog.Books.Repository;
 using Shop.Domain.Catalog.Books.Services;
 using Shop.Domain.Catalog.Shared;
+using Shop.Domain.Catalog.Shared.ValueObject;
 using Test.Infrastructure.Support;
 
 namespace Test.Infrastructure.Persistence

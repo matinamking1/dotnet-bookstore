@@ -15,6 +15,7 @@ using Shop.Domain.Catalog.Editions.Repository;
 using Shop.Domain.Catalog.Reviews;
 using Shop.Domain.Catalog.Reviews.Repository;
 using Shop.Domain.Catalog.Shared;
+using Shop.Domain.Catalog.Shared.ValueObject;
 using Shop.Domain.Content;
 using Shop.Domain.Content.Enums;
 using Shop.Domain.Content.Repository;
@@ -44,6 +45,7 @@ using Shop.Domain.Customers.Wallets.Repository;
 using Shop.Domain.Customers.Wishlists.Repository;
 using Shop.Domain.Marketplace.Listings.Repository;
 using Shop.Domain.Marketplace.Listings.Enums;
+using Shop.Domain.Sales.Orders.ValueObject;
 
 namespace Test.Infrastructure.Persistence
 {

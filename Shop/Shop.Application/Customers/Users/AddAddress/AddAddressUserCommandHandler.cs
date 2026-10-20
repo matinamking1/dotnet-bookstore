@@ -2,6 +2,7 @@ using Shop.Domain.Shared;
 using Common.Application;
 using Shop.Domain.Customers.Users;
 using Shop.Domain.Customers.Users.Repository;
+using Shop.Domain.Shared.ValueObject;
 
 namespace Shop.Application.Customers.Users.AddAddress
 {

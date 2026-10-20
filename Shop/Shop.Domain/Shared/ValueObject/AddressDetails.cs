@@ -1,4 +1,4 @@
-namespace Shop.Domain.Shared
+namespace Shop.Domain.Shared.ValueObject
 {
     public sealed record AddressDetails
     {

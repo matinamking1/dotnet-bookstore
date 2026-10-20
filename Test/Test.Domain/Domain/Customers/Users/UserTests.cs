@@ -6,6 +6,7 @@ using Shop.Domain.Customers.Users;
 using Shop.Domain.Customers.Users.Enums;
 using Shop.Domain.Customers.Users.Services;
 using Shop.Domain.Shared;
+using Shop.Domain.Shared.ValueObject;
 using Test.Domain.Domain.Customers.Users.Builder;
 
 namespace Test.Domain.Domain.Customers.Users

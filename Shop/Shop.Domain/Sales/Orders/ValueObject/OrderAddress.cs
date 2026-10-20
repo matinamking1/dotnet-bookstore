@@ -1,4 +1,6 @@
-namespace Shop.Domain.Sales.Orders
+using Shop.Domain.Shared.ValueObject;
+
+namespace Shop.Domain.Sales.Orders.ValueObject
 {
     public sealed record OrderAddress
     {

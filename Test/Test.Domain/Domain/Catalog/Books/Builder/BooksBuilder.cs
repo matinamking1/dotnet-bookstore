@@ -2,6 +2,7 @@ using NSubstitute;
 using Shop.Domain.Catalog.Books;
 using Shop.Domain.Catalog.Books.Services;
 using Shop.Domain.Catalog.Shared;
+using Shop.Domain.Catalog.Shared.ValueObject;
 using Shop.Domain.Shared.ValueObject;
 
 namespace Test.Domain.Domain.Catalog.Books.Builder

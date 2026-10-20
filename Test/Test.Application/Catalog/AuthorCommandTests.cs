@@ -12,6 +12,7 @@ using Shop.Domain.Catalog.Authors.Services;
 using Shop.Domain.Catalog.Books.Repository;
 using Shop.Domain.Catalog.Books.Services;
 using Shop.Domain.Catalog.Shared;
+using Shop.Domain.Catalog.Shared.ValueObject;
 
 namespace Test.Application.Catalog
 {

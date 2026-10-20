@@ -1,7 +1,7 @@
 using Common.Domain.Exceptions;
 using Shop.Domain.Sales.Orders.ValueObject;
 
-namespace Shop.Domain.Sales.Orders
+namespace Shop.Domain.Sales.Orders.Policies
 {
     public sealed class CheckoutPolicy
     {

@@ -1,5 +1,6 @@
 using Shop.Domain.Customers.Users;
 using Shop.Domain.Shared;
+using Shop.Domain.Shared.ValueObject;
 
 namespace Test.Domain.Domain.Customers.Users.Builder
 {

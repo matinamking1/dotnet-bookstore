@@ -1,4 +1,5 @@
 using Common.Domain;
+using Shop.Domain.Sales.Orders.ValueObject;
 
 namespace Shop.Domain.Sales.Orders
 {

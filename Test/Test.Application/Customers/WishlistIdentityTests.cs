@@ -7,6 +7,7 @@ using Shop.Domain.Catalog.Books.Repository;
 using Shop.Domain.Catalog.Books.Services;
 using Shop.Domain.Catalog.Editions.Repository;
 using Shop.Domain.Catalog.Shared;
+using Shop.Domain.Catalog.Shared.ValueObject;
 using Shop.Domain.Customers.Users;
 using Shop.Domain.Customers.Users.Repository;
 using Shop.Domain.Customers.Users.Services;

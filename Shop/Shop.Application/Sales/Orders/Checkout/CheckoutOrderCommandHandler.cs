@@ -6,6 +6,9 @@ using Shop.Domain.Marketplace.Sellers.Repository;
 using Shop.Domain.Sales.Orders;
 using Shop.Domain.Sales.Orders.Repository;
 using Shop.Domain.Marketplace.Listings.Repository;
+using Shop.Domain.Sales.Orders.ValueObject;
+using Shop.Domain.Shared.ValueObject;
+using Shop.Domain.Sales.Orders.Polices;
 
 namespace Shop.Application.Sales.Orders.Checkout
 {

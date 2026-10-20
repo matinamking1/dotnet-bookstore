@@ -3,6 +3,7 @@ using Common.Domain;
 using Common.Domain.Exceptions;
 using Shop.Domain.Catalog.Shared;
 using Shop.Domain.Catalog.Books.Services;
+using Shop.Domain.Catalog.Shared.ValueObject;
 
 namespace Shop.Domain.Catalog.Books
 {

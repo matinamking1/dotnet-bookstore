@@ -3,6 +3,7 @@ using NSubstitute;
 using Shop.Domain.Catalog.Books;
 using Shop.Domain.Catalog.Books.Services;
 using Shop.Domain.Catalog.Shared;
+using Shop.Domain.Catalog.Shared.ValueObject;
 using Shop.Domain.Customers.Users;
 using Shop.Domain.Customers.Users.Services;
 using Shop.Domain.Customers.Wallets;

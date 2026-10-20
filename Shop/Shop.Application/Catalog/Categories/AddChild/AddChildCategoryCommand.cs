@@ -1,5 +1,6 @@
 using Common.Application;
 using Shop.Domain.Catalog.Shared;
+using Shop.Domain.Catalog.Shared.ValueObject;
 
 namespace Shop.Application.Catalog.Categories.AddChild
 {

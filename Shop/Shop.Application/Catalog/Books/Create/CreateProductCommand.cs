@@ -1,6 +1,7 @@
 using Common.Application;
 using Shop.Domain.Catalog.Shared;
 using Common.Application.Files;
+using Shop.Domain.Catalog.Shared.ValueObject;
 
 namespace Shop.Application.Catalog.Books.Create
 {
