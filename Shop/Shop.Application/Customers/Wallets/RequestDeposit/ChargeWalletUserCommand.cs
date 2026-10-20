@@ -1,5 +1,5 @@
 using Common.Application;
-using Shop.Domain.Customers.Users.Enums;
+using Shop.Domain.Customers.Wallets.Enums;
 
 namespace Shop.Application.Customers.Wallets.RequestDeposit
 {

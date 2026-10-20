@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
+using Shop.Domain.Marketplace.Listings.Enums;
 using Shop.Domain.Sales.Orders;
 using Shop.Domain.Sales.Orders.ValueObject;
 using Shop.Infrastructure;
@@ -21,7 +22,7 @@ namespace Test.Query.Common
             yield return new object[] { new SearchBooksQuery(MaximumPrice: -1m) };
             yield return new object[] { new SearchBooksQuery(MaximumPrice: 0.001m) };
             yield return new object[] { new SearchBooksQuery(MaximumPrice: 10000000000000000m) };
-            yield return new object[] { new SearchBooksQuery(Condition: (Shop.Domain.Marketplace.Listings.BookCondition)99) };
+            yield return new object[] { new SearchBooksQuery(Condition: (BookCondition)99) };
             yield return new object[] { new SearchBooksQuery(Text: new string('x', 201)) };
             yield return new object[] { new GetByFilterCommentQuery(new CommentFilterParam { UserId = 0 }) };
             yield return new object[] { new GetByFilterCommentQuery(new CommentFilterParam { BookId = 0 }) };

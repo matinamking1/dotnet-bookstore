@@ -1,4 +1,5 @@
 using Common.Query;
+using Shop.Domain.Marketplace.Listings.Enums;
 
 namespace Shop.Query.Orders.DTOs
 {
@@ -9,7 +10,7 @@ namespace Shop.Query.Orders.DTOs
         public string? Isbn { get; set; }
         public string Publisher { get; set; } = string.Empty;
         public string? Translator { get; set; }
-        public Shop.Domain.Marketplace.Listings.BookCondition Condition { get; set; }
+        public BookCondition Condition { get; set; }
         public string ConditionDescription { get; set; } = string.Empty;
         public string ProductTitle { get; set; } = string.Empty;
         public string Slug { get; set; } = string.Empty;

@@ -37,8 +37,8 @@ namespace Shop.Domain.Shared
 
         public static decimal Amount(decimal value, string name, bool allowZero = false)
         {
-            // Amounts are IRR, persisted as decimal(18,2).
-            if (value < 0 || (!allowZero && value == 0) || value > 9999999999999999.99m || decimal.Round(value, 2) != value)
+            if (value < 0 || (!allowZero && value == 0) || value > 9999999999999999.99m ||
+                decimal.Round(value, 2) != value)
                 throw new InvalidDomainException($"{name} نامعتبر است");
             return value;
         }
@@ -52,7 +52,8 @@ namespace Shop.Domain.Shared
         public static string Phone(string value)
         {
             value = Text(value, "شماره موبایل", 11);
-            if (value.Length != 11 || !value.StartsWith("09", StringComparison.Ordinal) || !value.All(char.IsAsciiDigit))
+            if (value.Length != 11 || !value.StartsWith("09", StringComparison.Ordinal) ||
+                !value.All(char.IsAsciiDigit))
                 throw new InvalidDomainException("شماره موبایل نامعتبر است");
             return value;
         }

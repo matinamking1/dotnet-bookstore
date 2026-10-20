@@ -1,6 +1,4 @@
 using Common.Domain;
-using Common.Domain.Exceptions;
-using Shop.Domain.Marketplace.Listings;
 
 namespace Shop.Domain.Sales.Orders
 {
@@ -12,7 +10,10 @@ namespace Shop.Domain.Sales.Orders
         public int Count { get; private set; }
         public PurchasedBook Book { get; private set; } = null!;
         public decimal TotalPrice => Price * Count;
-        private OrderItem() { }
+
+        private OrderItem()
+        {
+        }
 
         internal OrderItem(long orderId, long listingId, decimal price, int count, PurchasedBook book)
         {

@@ -1,5 +1,6 @@
 using Common.Domain;
 using Common.Domain.Exceptions;
+using Shop.Domain.Sales.Orders.Enums;
 
 namespace Shop.Domain.Sales.Orders
 {
@@ -10,7 +11,11 @@ namespace Shop.Domain.Sales.Orders
         public decimal ShippingCost { get; private set; }
         public ShipmentStatus Status { get; private set; }
         public string? TrackingCode { get; private set; }
-        private OrderShipment() { }
+
+        private OrderShipment()
+        {
+        }
+
         internal OrderShipment(long orderId, long sellerId, decimal cost)
         {
             OrderId = orderId;
@@ -31,7 +36,4 @@ namespace Shop.Domain.Sales.Orders
             Status = ShipmentStatus.Delivered;
         }
     }
-
-    public enum ShipmentStatus { Pending, Shipped, Delivered }
-    public enum PaymentStatus { NotStarted, Pending, Paid }
 }

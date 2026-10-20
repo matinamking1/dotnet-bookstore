@@ -9,7 +9,7 @@ using Shop.Domain.Catalog.Categories.Services;
 using Shop.Domain.Catalog.Shared;
 using Shop.Domain.Customers.Users;
 using Shop.Domain.Customers.Users.Services;
-using Shop.Domain.Marketplace.Listings;
+using Shop.Domain.Marketplace.Listings.Enums;
 using Shop.Domain.Sales.Orders;
 using Shop.Domain.Sales.Orders.ValueObject;
 using Shop.Domain.Shared;

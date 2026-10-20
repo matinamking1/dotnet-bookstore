@@ -1,5 +1,6 @@
 using Common.Application.Validation;
 using FluentValidation;
+using Shop.Domain.Customers.Wallets.Enums;
 
 namespace Shop.Application.Customers.Wallets.RequestDeposit
 {
@@ -12,7 +13,7 @@ namespace Shop.Application.Customers.Wallets.RequestDeposit
             RuleFor(x => x.Description).MaximumLength(500);
             RuleFor(x => x.WalletType).IsInEnum();
             RuleFor(x => x.IsFinally).Equal(false);
-            RuleFor(x => x.WalletType).Equal(Shop.Domain.Customers.Users.Enums.WalletType.Deposit);
+            RuleFor(x => x.WalletType).Equal(WalletType.Deposit);
 
             RuleFor(x => x.Description)
                 .NotEmpty()

@@ -1,5 +1,6 @@
 using Common.Application;
 using Shop.Domain.Marketplace.Listings;
+using Shop.Domain.Marketplace.Listings.Repository;
 using Shop.Domain.Sales.Orders.Enums;
 using Shop.Domain.Sales.Orders.Repository;
 

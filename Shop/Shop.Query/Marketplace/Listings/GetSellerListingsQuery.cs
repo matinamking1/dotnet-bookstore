@@ -1,6 +1,7 @@
 using Common.Query;
 using Common.Query.Pagination;
 using Microsoft.EntityFrameworkCore;
+using Shop.Domain.Marketplace.Listings.Enums;
 using Shop.Infrastructure.Persistent.Ef;
 using Shop.Query.Security;
 using Shop.Query.Shared;
@@ -8,7 +9,7 @@ using Shop.Query.Shared;
 namespace Shop.Query.Marketplace.Listings
 {
     public sealed record GetSellerListingsQuery(long SellerId,int Page=1,int Take=20) : IQuery<PagedResult<SellerListingDto>>;
-    public sealed record SellerListingDto(long Id,long BookEditionId,decimal Price,int Count,int? DiscountPercentage,bool IsActive,Shop.Domain.Marketplace.Listings.BookCondition Condition,string ConditionDescription,string? ActualImageName);
+    public sealed record SellerListingDto(long Id,long BookEditionId,decimal Price,int Count,int? DiscountPercentage,bool IsActive,BookCondition Condition,string ConditionDescription,string? ActualImageName);
     public sealed class GetSellerListingsQueryHandler : IQueryHandler<GetSellerListingsQuery, PagedResult<SellerListingDto>>
     {
         private readonly ShopContext _context;

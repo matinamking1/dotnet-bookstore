@@ -25,6 +25,7 @@ using Shop.Domain.Marketplace.Sellers.Services;
 using Shop.Domain.Sales.Orders;
 using Shop.Domain.Sales.Orders.Enums;
 using Shop.Domain.Sales.Orders.ValueObject;
+using Shop.Domain.Marketplace.Listings.Enums;
 
 namespace Test.Domain.Domain
 {

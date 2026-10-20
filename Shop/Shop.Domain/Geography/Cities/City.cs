@@ -8,8 +8,13 @@ namespace Shop.Domain.Geography.Cities
     {
         public string Name { get; private set; } = string.Empty;
         public long StateId { get; private set; }
-        private City() { }
+
+        private City()
+        {
+        }
+
         public City(string name, long stateId, ICityDomainService service) => Edit(name, stateId, service);
+
         public void Edit(string name, long stateId, ICityDomainService service)
         {
             name = DomainGuard.Text(name, nameof(Name), 100);

@@ -5,6 +5,7 @@ using Shop.Domain.Marketplace.Sellers.Enums;
 using Shop.Domain.Marketplace.Sellers.Repository;
 using Shop.Domain.Sales.Orders;
 using Shop.Domain.Sales.Orders.Repository;
+using Shop.Domain.Marketplace.Listings.Repository;
 
 namespace Shop.Application.Sales.Orders.Checkout
 {

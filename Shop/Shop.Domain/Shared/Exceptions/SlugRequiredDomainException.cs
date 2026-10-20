@@ -4,6 +4,8 @@ namespace Shop.Domain.Shared.Exceptions
 {
     public sealed class SlugRequiredDomainException : InvalidDomainException
     {
-        public SlugRequiredDomainException() : base("اسلاگ نباید خالی باشد") { }
+        public SlugRequiredDomainException() : base("اسلاگ نباید خالی باشد")
+        {
+        }
     }
 }

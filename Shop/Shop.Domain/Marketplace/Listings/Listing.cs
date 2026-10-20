@@ -1,6 +1,7 @@
 using Shop.Domain.Marketplace.Listings.Exceptions;
 using Common.Domain;
 using Common.Domain.Exceptions;
+using Shop.Domain.Marketplace.Listings.Enums;
 
 namespace Shop.Domain.Marketplace.Listings
 {
@@ -18,9 +19,13 @@ namespace Shop.Domain.Marketplace.Listings
         public long Version { get; private set; }
         private readonly List<StockReservation> _reservations = new();
         public IReadOnlyList<StockReservation> Reservations => _reservations.AsReadOnly();
-        public decimal SalePrice => decimal.Round(Price * (100 - (DiscountPercentage ?? 0)) / 100m, 2, MidpointRounding.AwayFromZero);
 
-        private Listing() { }
+        public decimal SalePrice => decimal.Round(Price * (100 - (DiscountPercentage ?? 0)) / 100m, 2,
+            MidpointRounding.AwayFromZero);
+
+        private Listing()
+        {
+        }
 
         public Listing(long sellerId, long bookEditionId, int count, decimal price,
             int? discountPercentage, BookCondition condition, string conditionDescription, string? actualImageName)
@@ -73,7 +78,8 @@ namespace Shop.Domain.Marketplace.Listings
             Version++;
         }
 
-        public int AvailableCount(DateTime now) => Count - _reservations.Where(x => x.ExpiresAt > now).Sum(x => x.Quantity);
+        public int AvailableCount(DateTime now) =>
+            Count - _reservations.Where(x => x.ExpiresAt > now).Sum(x => x.Quantity);
 
         public void Reserve(long orderId, int quantity, DateTime now, DateTime expiresAt)
         {
@@ -86,6 +92,7 @@ namespace Shop.Domain.Marketplace.Listings
                 if (previous.Quantity == quantity && previous.ExpiresAt == expiresAt) return;
                 throw new ListingReservedDomainException("این سفارش قبلاً رزرو شده است");
             }
+
             if (quantity > AvailableCount(now)) throw new InsufficientStockDomainException("موجودی کافی نیست");
             _reservations.RemoveAll(x => x.ExpiresAt <= now && x.OrderId != orderId);
             if (previous == null) _reservations.Add(new StockReservation(Id, orderId, quantity, expiresAt));
@@ -101,36 +108,12 @@ namespace Shop.Domain.Marketplace.Listings
         public void CommitReservation(long orderId, DateTime now)
         {
             var reservation = _reservations.FirstOrDefault(x => x.OrderId == orderId)
-                ?? throw new ReservationNotFoundDomainException("رزرو سفارش وجود ندارد");
+                              ?? throw new ReservationNotFoundDomainException("رزرو سفارش وجود ندارد");
             if (reservation.ExpiresAt <= now) throw new ReservationExpiredDomainException("رزرو منقضی شده است");
             if (Count < reservation.Quantity) throw new InsufficientStockDomainException("موجودی کافی نیست");
             Count -= reservation.Quantity;
             _reservations.Remove(reservation);
             Version++;
-        }
-    }
-
-    public enum BookCondition { New, LikeNew, VeryGood, Good, Acceptable }
-
-    public sealed class StockReservation
-    {
-        public long ListingId { get; private set; }
-        public long OrderId { get; private set; }
-        public int Quantity { get; private set; }
-        public DateTime ExpiresAt { get; private set; }
-        private StockReservation() { }
-        internal StockReservation(long listingId, long orderId, int quantity, DateTime expiresAt)
-        {
-            ListingId = listingId;
-            OrderId = orderId;
-            Quantity = quantity;
-            ExpiresAt = expiresAt;
-        }
-
-        internal void Renew(int quantity, DateTime expiresAt)
-        {
-            Quantity = quantity;
-            ExpiresAt = expiresAt;
         }
     }
 }

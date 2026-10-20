@@ -40,6 +40,7 @@ using Shop.Query.Catalog;
 using Shop.Query.Customers;
 using Shop.Query.Orders.DTOs.Filter;
 using Shop.Query.Orders.GetByFilter;
+using Shop.Domain.Marketplace.Listings.Enums;
 
 namespace Test.Domain.Persistence
 {

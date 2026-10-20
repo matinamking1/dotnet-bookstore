@@ -1,4 +1,4 @@
-namespace Shop.Domain.Customers.Users.Enums
+namespace Shop.Domain.Customers.Wallets.Enums
 {
     public enum WalletType
     {

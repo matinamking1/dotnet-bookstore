@@ -42,6 +42,8 @@ using Shop.Domain.Sales.Orders.Repository;
 using Test.Infrastructure.Support;
 using Shop.Domain.Customers.Wallets.Repository;
 using Shop.Domain.Customers.Wishlists.Repository;
+using Shop.Domain.Marketplace.Listings.Repository;
+using Shop.Domain.Marketplace.Listings.Enums;
 
 namespace Test.Infrastructure.Persistence
 {

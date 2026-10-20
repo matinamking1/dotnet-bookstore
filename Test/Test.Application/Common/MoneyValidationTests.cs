@@ -3,8 +3,8 @@ using Shop.Application.Customers.Wallets.RequestDeposit;
 using Shop.Application.Customers.Wishlists;
 using Shop.Application.Marketplace.Listings.Create;
 using Shop.Application.Marketplace.Listings.Edit;
-using Shop.Domain.Customers.Users.Enums;
-using Shop.Domain.Marketplace.Listings;
+using Shop.Domain.Customers.Wallets.Enums;
+using Shop.Domain.Marketplace.Listings.Enums;
 using Shop.Domain.Shared;
 
 namespace Test.Application.Common

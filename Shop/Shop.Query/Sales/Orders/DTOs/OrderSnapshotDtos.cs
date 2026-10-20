@@ -1,4 +1,4 @@
-using Shop.Domain.Sales.Orders;
+using Shop.Domain.Sales.Orders.Enums;
 
 namespace Shop.Query.Orders.DTOs
 {

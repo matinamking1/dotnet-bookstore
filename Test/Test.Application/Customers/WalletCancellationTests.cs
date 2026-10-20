@@ -1,10 +1,10 @@
 using NSubstitute;
 using Shop.Application.Customers.Wallets.RequestDeposit;
 using Shop.Domain.Customers.Users;
-using Shop.Domain.Customers.Users.Enums;
 using Shop.Domain.Customers.Users.Repository;
 using Shop.Domain.Customers.Users.Services;
 using Shop.Domain.Customers.Wallets;
+using Shop.Domain.Customers.Wallets.Enums;
 using Shop.Domain.Customers.Wallets.Repository;
 
 namespace Test.Application.Customers

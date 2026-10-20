@@ -11,6 +11,7 @@ using Shop.Query.Catalog.Books;
 using Shop.Query.Catalog.Editions;
 using Shop.Query.Marketplace.Listings;
 using Test.Query.Support;
+using Shop.Domain.Marketplace.Listings.Enums;
 
 namespace Test.Query.Integration
 {

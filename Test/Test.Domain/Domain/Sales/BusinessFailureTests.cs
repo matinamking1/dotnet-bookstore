@@ -7,6 +7,8 @@ using Shop.Domain.Marketplace.Listings.Exceptions;
 using Shop.Domain.Sales.Orders;
 using Shop.Domain.Sales.Orders.Exceptions;
 using Shop.Domain.Sales.Orders.ValueObject;
+using Shop.Domain.Marketplace.Listings.Enums;
+using Shop.Domain.Sales.Orders.Enums;
 
 namespace Test.Domain.Domain.Sales
 {

@@ -9,6 +9,7 @@ namespace Shop.Domain.Shared
         public string Name { get; }
         public string Family { get; }
         public string NationalCode { get; }
+
         public AddressDetails(long city, string postalCode, string postalAddress, string phoneNumber,
             string name, string family, string nationalCode)
         {

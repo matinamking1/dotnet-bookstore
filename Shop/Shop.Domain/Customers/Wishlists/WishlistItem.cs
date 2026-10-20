@@ -1,5 +1,5 @@
 using Common.Domain;
-using Shop.Domain.Marketplace.Listings;
+using Shop.Domain.Marketplace.Listings.Enums;
 
 namespace Shop.Domain.Customers.Wishlists
 {

@@ -7,6 +7,7 @@ namespace Shop.Domain.Sales.Orders
     {
         public ShippingMethod PerSellerShipping { get; }
         public TimeSpan ReservationDuration { get; }
+
         public CheckoutPolicy(ShippingMethod perSellerShipping, TimeSpan reservationDuration)
         {
             DomainGuard.Required(perSellerShipping, nameof(perSellerShipping));

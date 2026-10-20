@@ -7,6 +7,7 @@ using Shop.Domain.Customers.Wallets;
 using Shop.Domain.Customers.Wishlists;
 using Shop.Domain.Identity.Roles;
 using Shop.Domain.Marketplace.Listings;
+using Shop.Domain.Marketplace.Listings.Enums;
 using Shop.Domain.Sales.Orders;
 using Shop.Domain.Sales.Orders.ValueObject;
 using Shop.Domain.Shared;

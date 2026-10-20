@@ -26,7 +26,10 @@ namespace Shop.Domain.Sales.Orders
         public int ItemCount => _orderItems.Sum(x => x.Count);
         public DateTime? UpdatedAt { get; private set; }
 
-        private Order() { }
+        private Order()
+        {
+        }
+
         public Order(long userId)
         {
             UserId = DomainGuard.Id(userId, nameof(UserId));
@@ -56,6 +59,7 @@ namespace Shop.Domain.Sales.Orders
                 DomainGuard.Amount(price * count, "جمع آیتم");
                 _orderItems.Add(new OrderItem(Id, listingId, price, count, book));
             }
+
             Touch();
         }
 
@@ -113,7 +117,8 @@ namespace Shop.Domain.Sales.Orders
             DomainGuard.Required(address, nameof(address));
             DomainGuard.Required(perSellerShipping, nameof(perSellerShipping));
             var sellerIds = _orderItems.Select(x => x.Book.SellerId).Distinct().ToArray();
-            var shippingTotal = DomainGuard.Amount(perSellerShipping.ShippingCost * sellerIds.Length, "هزینه ارسال", true);
+            var shippingTotal =
+                DomainGuard.Amount(perSellerShipping.ShippingCost * sellerIds.Length, "هزینه ارسال", true);
             DomainGuard.Amount(Subtotal + shippingTotal - (Discount?.DiscountAmount ?? 0), "مبلغ سفارش");
             Address = address.Copy();
             ShippingMethod = new ShippingMethod(perSellerShipping.ShippingType, shippingTotal);
@@ -152,7 +157,8 @@ namespace Shop.Domain.Sales.Orders
 
         public void Ship(long sellerId, string trackingCode)
         {
-            if (PaymentStatus != PaymentStatus.Paid || (Status != OrderStatus.Finally && Status != OrderStatus.Shipping))
+            if (PaymentStatus != PaymentStatus.Paid ||
+                (Status != OrderStatus.Finally && Status != OrderStatus.Shipping))
                 throw new InvalidDomainException("سفارش پرداخت نشده یا قابل ارسال نیست");
             Shipment(sellerId).Ship(trackingCode);
             Status = OrderStatus.Shipping;
@@ -168,13 +174,17 @@ namespace Shop.Domain.Sales.Orders
         }
 
         private OrderShipment Shipment(long sellerId) => _shipments.FirstOrDefault(x => x.SellerId == sellerId)
-            ?? throw new InvalidDomainException("مرسوله فروشنده وجود ندارد");
+                                                         ?? throw new InvalidDomainException(
+                                                             "مرسوله فروشنده وجود ندارد");
+
         private OrderItem CheckItem(long id) => _orderItems.FirstOrDefault(x => x.Id == id)
-            ?? throw new NullOrEmptyDomainException("آیتم سفارش وجود ندارد");
+                                                ?? throw new NullOrEmptyDomainException("آیتم سفارش وجود ندارد");
+
         private void ChangeOrderGuard()
         {
             if (Status != OrderStatus.Pending) throw new OrderNotEditableDomainException("فقط سبد باز قابل تغییر است");
         }
+
         private static void EnsureItemCount(long count)
         {
             if (count > int.MaxValue) throw new InvalidDomainException("مجموع تعداد اقلام بیش از حد مجاز است");

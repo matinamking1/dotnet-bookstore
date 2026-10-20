@@ -1,8 +1,8 @@
 using Shop.Domain.Shared.ValueObject;
 using Common.Domain;
 using Common.Domain.Exceptions;
-using Shop.Domain.Marketplace.Listings;
 using Shop.Domain.Sales.Orders;
+using Shop.Domain.Marketplace.Listings.Enums;
 
 namespace Test.Domain.Domain.Sales
 {

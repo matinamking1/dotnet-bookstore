@@ -24,6 +24,7 @@ using Shop.Domain.Sales.Orders;
 using Shop.Domain.Sales.Orders.ValueObject;
 using Shop.Infrastructure;
 using Shop.Infrastructure.Persistent.Ef;
+using Shop.Domain.Marketplace.Listings.Enums;
 
 namespace Test.Infrastructure.Support
 {

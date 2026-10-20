@@ -1,5 +1,5 @@
 using Shop.Domain.Shared.ValueObject;
-using Shop.Domain.Marketplace.Listings;
+using Shop.Domain.Marketplace.Listings.Enums;
 
 namespace Shop.Domain.Sales.Orders
 {
@@ -14,15 +14,20 @@ namespace Shop.Domain.Sales.Orders
         public string? Translator { get; private set; }
         public string ShopName { get; private set; } = string.Empty;
         private Slug? _slug;
+
         public Slug Slug
         {
             get => _slug ?? throw new InvalidOperationException("Slug has not been materialized.");
             private set => _slug = value;
         }
+
         public string ImageName { get; private set; } = string.Empty;
         public BookCondition Condition { get; private set; }
         public string ConditionDescription { get; private set; } = string.Empty;
-        private PurchasedBook() { }
+
+        private PurchasedBook()
+        {
+        }
 
         public PurchasedBook(long bookId, long bookEditionId, long sellerId, string title, string? isbn,
             string publisher, string? translator, string shopName, Slug slug, string imageName,

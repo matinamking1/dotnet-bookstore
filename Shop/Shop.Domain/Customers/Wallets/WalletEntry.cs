@@ -1,4 +1,4 @@
-using Shop.Domain.Customers.Users.Enums;
+using Shop.Domain.Customers.Wallets.Enums;
 
 namespace Shop.Domain.Customers.Wallets
 {

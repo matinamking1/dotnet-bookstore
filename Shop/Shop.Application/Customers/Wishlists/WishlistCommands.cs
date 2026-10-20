@@ -4,7 +4,7 @@ using Shop.Domain.Catalog.Editions.Repository;
 using Shop.Domain.Customers.Users.Repository;
 using Shop.Domain.Customers.Wishlists;
 using Shop.Domain.Customers.Wishlists.Repository;
-using Shop.Domain.Marketplace.Listings;
+using Shop.Domain.Marketplace.Listings.Enums;
 
 namespace Shop.Application.Customers.Wishlists
 {

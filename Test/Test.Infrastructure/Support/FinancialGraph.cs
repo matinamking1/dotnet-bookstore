@@ -10,9 +10,9 @@ using Shop.Domain.Customers.Wishlists;
 using Shop.Domain.Identity.Roles;
 using Shop.Domain.Identity.Roles.Enums;
 using Shop.Domain.Identity.Roles.Services;
-using Shop.Domain.Marketplace.Listings;
 using Shop.Domain.Sales.Orders;
 using Shop.Domain.Sales.Orders.ValueObject;
+using Shop.Domain.Marketplace.Listings.Enums;
 
 namespace Test.Infrastructure.Support
 {

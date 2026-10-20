@@ -1,8 +1,8 @@
 using Common.Domain;
 using Common.Domain.Exceptions;
 using FluentAssertions;
-using Shop.Domain.Customers.Users.Enums;
 using Shop.Domain.Customers.Wallets;
+using Shop.Domain.Customers.Wallets.Enums;
 using Shop.Domain.Customers.Wallets.Exceptions;
 using Test.Domain.Domain.Customers.Wallets.Builder;
 

@@ -4,6 +4,8 @@ namespace Shop.Domain.Marketplace.Listings.Exceptions
 {
     public sealed class ReservationNotFoundDomainException : InvalidDomainException
     {
-        public ReservationNotFoundDomainException(string message) : base(message) { }
+        public ReservationNotFoundDomainException(string message) : base(message)
+        {
+        }
     }
 }

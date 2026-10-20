@@ -1,5 +1,5 @@
 using Common.Application;
-using Shop.Domain.Marketplace.Listings;
+using Shop.Domain.Marketplace.Listings.Enums;
 namespace Shop.Application.Marketplace.Listings.Edit
 {
     public record EditInventorySellerCommand(long SellerId, long InventoryId, decimal Price, int Count,

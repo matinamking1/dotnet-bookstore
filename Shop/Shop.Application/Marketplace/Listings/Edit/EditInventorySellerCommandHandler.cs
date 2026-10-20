@@ -1,5 +1,5 @@
 using Common.Application;
-using Shop.Domain.Marketplace.Listings;
+using Shop.Domain.Marketplace.Listings.Repository;
 namespace Shop.Application.Marketplace.Listings.Edit
 {
     public class EditInventorySellerCommandHandler : IBaseCommandHandler<EditInventorySellerCommand>

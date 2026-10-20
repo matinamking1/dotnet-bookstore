@@ -1,7 +1,7 @@
 using Common.Application;
 using Shop.Domain.Catalog.Books.Repository;
 using Shop.Domain.Catalog.Editions.Repository;
-using Shop.Domain.Marketplace.Listings;
+using Shop.Domain.Marketplace.Listings.Repository;
 using Shop.Domain.Marketplace.Sellers.Enums;
 using Shop.Domain.Marketplace.Sellers.Repository;
 using Shop.Domain.Sales.Orders;

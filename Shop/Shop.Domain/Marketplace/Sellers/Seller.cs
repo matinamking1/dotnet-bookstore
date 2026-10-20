@@ -13,7 +13,10 @@ namespace Shop.Domain.Marketplace.Sellers
         public SellerStatus SellerStatus { get; private set; }
         public DateTime UpdatedAt { get; private set; }
         public long Version { get; private set; }
-        private Seller() { }
+
+        private Seller()
+        {
+        }
 
         public Seller(string nationalCode, long userId, string shopName, ISellerDomainService service)
         {
@@ -24,7 +27,8 @@ namespace Shop.Domain.Marketplace.Sellers
             ShopName = validName;
             UserId = userId;
             SellerStatus = SellerStatus.Now;
-            if (!service.CheckSellerInfo(this)) throw new InvalidDomainException("اطلاعات فروشنده نامعتبر یا تکراری است");
+            if (!service.CheckSellerInfo(this))
+                throw new InvalidDomainException("اطلاعات فروشنده نامعتبر یا تکراری است");
         }
 
         public void Edit(string nationalCode, string shopName, ISellerDomainService service)

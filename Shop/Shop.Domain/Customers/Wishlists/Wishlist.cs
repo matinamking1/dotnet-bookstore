@@ -1,6 +1,6 @@
 using Common.Domain;
 using Common.Domain.Exceptions;
-using Shop.Domain.Marketplace.Listings;
+using Shop.Domain.Marketplace.Listings.Enums;
 
 namespace Shop.Domain.Customers.Wishlists
 {
@@ -17,7 +17,8 @@ namespace Shop.Domain.Customers.Wishlists
 
         public Wishlist(long userId) => UserId = DomainGuard.Id(userId, nameof(UserId));
 
-        public WishlistItem Add(long bookId, long? editionId, decimal? maximumPrice, BookCondition? worstAcceptableCondition)
+        public WishlistItem Add(long bookId, long? editionId, decimal? maximumPrice,
+            BookCondition? worstAcceptableCondition)
         {
             DomainGuard.Id(bookId, nameof(bookId));
             if (editionId.HasValue) DomainGuard.Id(editionId.Value, nameof(editionId));

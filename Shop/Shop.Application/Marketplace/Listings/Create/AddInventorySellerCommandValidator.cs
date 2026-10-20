@@ -1,4 +1,5 @@
 using FluentValidation;
+using Shop.Domain.Marketplace.Listings.Enums;
 namespace Shop.Application.Marketplace.Listings.Create
 {
     public class AddInventorySellerCommandValidator : AbstractValidator<AddInventorySellerCommand>
@@ -10,7 +11,7 @@ namespace Shop.Application.Marketplace.Listings.Create
             RuleFor(x => x.Price).PrecisionScale(18, 2, true);
             RuleFor(x => x.ConditionDescription).MaximumLength(2000);
             RuleFor(x => x.ActualImageName).MaximumLength(120);
-            RuleFor(x => x.ActualImageName).NotEmpty().When(x => x.Condition != Shop.Domain.Marketplace.Listings.BookCondition.New);
+            RuleFor(x => x.ActualImageName).NotEmpty().When(x => x.Condition != BookCondition.New);
 
             RuleFor(x => x.Price).GreaterThan(0);
             RuleFor(x => x.Count).GreaterThanOrEqualTo(0);

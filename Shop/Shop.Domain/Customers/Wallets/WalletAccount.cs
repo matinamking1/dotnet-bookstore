@@ -1,7 +1,7 @@
 using Shop.Domain.Customers.Wallets.Exceptions;
 using Common.Domain;
 using Common.Domain.Exceptions;
-using Shop.Domain.Customers.Users.Enums;
+using Shop.Domain.Customers.Wallets.Enums;
 
 namespace Shop.Domain.Customers.Wallets
 {

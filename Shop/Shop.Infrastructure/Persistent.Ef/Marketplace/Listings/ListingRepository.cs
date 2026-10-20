@@ -1,4 +1,5 @@
 using Shop.Domain.Marketplace.Listings;
+using Shop.Domain.Marketplace.Listings.Repository;
 using Shop.Infrastructure.Persistent.Ef.Shared;
 namespace Shop.Infrastructure.Persistent.Ef.Marketplace.Listings
 {

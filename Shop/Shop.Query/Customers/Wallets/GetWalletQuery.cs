@@ -5,6 +5,7 @@ using System.Data.Common;
 using Dapper;
 using Shop.Infrastructure.Persistent.Dapper;
 using Shop.Query.Security;
+using Shop.Domain.Customers.Wallets.Enums;
 
 namespace Shop.Query.Customers.Wallets
 {
@@ -25,7 +26,7 @@ namespace Shop.Query.Customers.Wallets
         public Guid TransactionId { get; set; }
         public decimal Price { get; set; }
         public string Description { get; set; } = string.Empty;
-        public Shop.Domain.Customers.Users.Enums.WalletType WalletType { get; set; }
+        public WalletType WalletType { get; set; }
         public bool IsFinally { get; set; }
         public DateTime? FinallyDate { get; set; }
         public string? Reference { get; set; }

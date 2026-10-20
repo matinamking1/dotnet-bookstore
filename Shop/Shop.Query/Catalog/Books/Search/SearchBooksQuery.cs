@@ -1,7 +1,7 @@
 using Common.Query;
 using Microsoft.EntityFrameworkCore;
 using Shop.Domain.Catalog.Editions;
-using Shop.Domain.Marketplace.Listings;
+using Shop.Domain.Marketplace.Listings.Enums;
 using Shop.Domain.Marketplace.Sellers.Enums;
 using Shop.Infrastructure.Persistent.Ef;
 

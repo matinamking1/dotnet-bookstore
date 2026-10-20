@@ -1,8 +1,8 @@
-using Shop.Domain.Marketplace.Listings;
 using Shop.Domain.Marketplace.Sellers.Repository;
 using Shop.Domain.Marketplace.Sellers.Enums;
 using Common.Application;
 using Shop.Domain.Sales.Orders.Repository;
+using Shop.Domain.Marketplace.Listings.Repository;
 
 namespace Shop.Application.Sales.Orders.IncreaseCountItem
 {

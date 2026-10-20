@@ -21,7 +21,6 @@ using Shop.Domain.Geography.Cities.Services;
 using Shop.Domain.Geography.States.Repository;
 using Shop.Domain.Identity.Roles.Repository;
 using Shop.Domain.Identity.Roles.Services;
-using Shop.Domain.Marketplace.Listings;
 using Shop.Domain.Marketplace.Sellers.Repository;
 using Shop.Domain.Marketplace.Sellers.Services;
 using Shop.Domain.Sales.Orders;
@@ -52,6 +51,7 @@ using Shop.Infrastructure.Persistent.Ef.Sales.Orders;
 using Shop.Infrastructure.Security;
 using Shop.Domain.Customers.Wallets.Repository;
 using Shop.Domain.Customers.Wishlists.Repository;
+using Shop.Domain.Marketplace.Listings.Repository;
 
 namespace Shop.Infrastructure
 {
