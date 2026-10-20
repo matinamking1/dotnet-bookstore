@@ -7,7 +7,7 @@ using Shop.Domain.Catalog.Books.Services;
 using Shop.Domain.Catalog.Shared;
 using Shop.Domain.Catalog.Shared.ValueObject;
 using Shop.Domain.Shared.ValueObject;
-using Test.Domain.Domain.Catalog.Books.Builder;
+using Test.Domain.Catalog.Books.Builder;
 using BookImage = Shop.Domain.Catalog.Books.BookImage;
 
 namespace Test.Domain.Catalog.Books
@@ -411,6 +411,24 @@ namespace Test.Domain.Catalog.Books
             //Assert
             book.Authors.Single().AuthorId.Should().Be(10);
             book.Authors.Single().BookId.Should().Be(0);
+        }
+
+        [Fact]
+        public void SetAuthors_ShouldReplaceLinksOnNewBookAndPreserveRetainedLink()
+        {
+            //Arrange
+            var book = new BooksBuilder().Build();
+            book.SetAuthors(new long[] { 10, 20 });
+            var retained = book.Authors.Single(x => x.AuthorId == 20);
+
+            //Acct
+            book.SetAuthors(new long[] { 20, 30 });
+
+            //Assert
+            book.Authors.Select(x => x.AuthorId).Should().Equal(20, 30);
+            book.Authors.Single(x => x.AuthorId == 20).Should().BeSameAs(retained);
+            book.Authors.Should().OnlyContain(x => x.BookId == 0);
+            book.Id.Should().Be(0);
         }
 
         [Fact]

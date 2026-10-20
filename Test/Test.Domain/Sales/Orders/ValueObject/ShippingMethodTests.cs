@@ -1,5 +1,5 @@
 using Common.Domain.Exceptions;
-using Test.Domain.Domain.Sales.Orders.Builder.ValueObject;
+using Test.Domain.Sales.Orders.Builder.ValueObject;
 
 namespace Test.Domain.Sales.Orders.ValueObject
 {

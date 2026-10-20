@@ -7,7 +7,7 @@ using Shop.Domain.Catalog.Categories.Services;
 using Shop.Domain.Catalog.Shared;
 using Shop.Domain.Catalog.Shared.ValueObject;
 using Shop.Domain.Shared.ValueObject;
-using Test.Domain.Domain.Catalog.Categories.Builder;
+using Test.Domain.Catalog.Categories.Builder;
 
 namespace Test.Domain.Catalog.Categories
 {

@@ -3,7 +3,7 @@ using Common.Domain.Exceptions;
 using Shop.Domain.Marketplace.Listings;
 using Shop.Domain.Marketplace.Listings.Enums;
 using Shop.Domain.Marketplace.Listings.Exceptions;
-using Test.Domain.Domain.Marketplace.Listings.Builder;
+using Test.Domain.Marketplace.Listings.Builder;
 
 namespace Test.Domain.Marketplace.Listings
 {

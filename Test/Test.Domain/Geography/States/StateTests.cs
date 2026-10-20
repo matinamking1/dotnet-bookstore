@@ -1,7 +1,7 @@
 using Common.Domain;
 using Common.Domain.Exceptions;
 using Shop.Domain.Geography.States;
-using Test.Domain.Domain.Geography.States.Builder;
+using Test.Domain.Geography.States.Builder;
 
 namespace Test.Domain.Geography.States
 {

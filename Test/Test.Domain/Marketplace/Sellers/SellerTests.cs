@@ -3,7 +3,7 @@ using NSubstitute;
 using Shop.Domain.Marketplace.Sellers;
 using Shop.Domain.Marketplace.Sellers.Enums;
 using Shop.Domain.Marketplace.Sellers.Services;
-using Test.Domain.Domain.Marketplace.Sellers.Builder;
+using Test.Domain.Marketplace.Sellers.Builder;
 
 namespace Test.Domain.Marketplace.Sellers
 {

@@ -4,7 +4,7 @@ using NSubstitute;
 using Shop.Domain.Identity.Roles;
 using Shop.Domain.Identity.Roles.Enums;
 using Shop.Domain.Identity.Roles.Services;
-using Test.Domain.Domain.Identity.Roles.Builder;
+using Test.Domain.Identity.Roles.Builder;
 
 namespace Test.Domain.Identity.Roles
 {

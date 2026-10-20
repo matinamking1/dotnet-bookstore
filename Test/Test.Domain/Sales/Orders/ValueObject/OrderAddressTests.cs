@@ -2,8 +2,8 @@ using Common.Domain.Exceptions;
 using Shop.Domain.Marketplace.Listings.Enums;
 using Shop.Domain.Sales.Orders.ValueObject;
 using Shop.Domain.Shared.ValueObject;
-using Test.Domain.Domain.Sales.Orders.Builder;
-using Test.Domain.Domain.Sales.Orders.Builder.ValueObject;
+using Test.Domain.Sales.Orders.Builder;
+using Test.Domain.Sales.Orders.Builder.ValueObject;
 
 namespace Test.Domain.Sales.Orders.ValueObject
 {

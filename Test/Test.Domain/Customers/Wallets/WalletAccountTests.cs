@@ -4,7 +4,7 @@ using FluentAssertions;
 using Shop.Domain.Customers.Wallets;
 using Shop.Domain.Customers.Wallets.Enums;
 using Shop.Domain.Customers.Wallets.Exceptions;
-using Test.Domain.Domain.Customers.Wallets.Builder;
+using Test.Domain.Customers.Wallets.Builder;
 
 namespace Test.Domain.Customers.Wallets
 {

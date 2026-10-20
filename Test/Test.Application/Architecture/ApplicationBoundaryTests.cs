@@ -1,3 +1,4 @@
+using Shop.Domain.Sales.Orders.Policies;
 using Common.Application;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;

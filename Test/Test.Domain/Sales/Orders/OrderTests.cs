@@ -7,7 +7,7 @@ using Shop.Domain.Sales.Orders.Exceptions;
 using Shop.Domain.Sales.Orders.ValueObject;
 using Shop.Domain.Shared;
 using Shop.Domain.Shared.ValueObject;
-using Test.Domain.Domain.Sales.Orders.Builder;
+using Test.Domain.Sales.Orders.Builder;
 
 namespace Test.Domain.Sales.Orders
 {

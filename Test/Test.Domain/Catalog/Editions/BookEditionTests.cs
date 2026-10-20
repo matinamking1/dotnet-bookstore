@@ -3,7 +3,7 @@ using Common.Domain.Exceptions;
 using FluentAssertions;
 using Shop.Domain.Catalog.Editions;
 using Shop.Domain.Catalog.Editions.Enums;
-using Test.Domain.Domain.Catalog.Editions.Builder;
+using Test.Domain.Catalog.Editions.Builder;
 
 namespace Test.Domain.Catalog.Editions
 {

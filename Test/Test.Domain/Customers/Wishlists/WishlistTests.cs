@@ -2,7 +2,7 @@ using Common.Domain;
 using Common.Domain.Exceptions;
 using Shop.Domain.Customers.Wishlists;
 using Shop.Domain.Marketplace.Listings.Enums;
-using Test.Domain.Domain.Customers.Wishlists.Builder;
+using Test.Domain.Customers.Wishlists.Builder;
 
 namespace Test.Domain.Customers.Wishlists
 {

@@ -1,6 +1,6 @@
 using Shop.Domain.Sales.Orders.Policies;
 using Shop.Domain.Sales.Orders.ValueObject;
-using Test.Domain.Domain.Sales.Orders.Builder.ValueObject;
+using Test.Domain.Sales.Orders.Builder.ValueObject;
 
 namespace Test.Domain.Sales.Orders.Builder.Policies
 {

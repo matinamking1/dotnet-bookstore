@@ -1,3 +1,4 @@
+using Shop.Domain.Sales.Orders.Policies;
 using Shop.Domain.Shared;
 using Shop.Domain.Shared.ValueObject;
 using Shop.Domain.Catalog.Authors;

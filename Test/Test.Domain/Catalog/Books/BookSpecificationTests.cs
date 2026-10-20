@@ -1,6 +1,6 @@
 using Common.Domain.Exceptions;
 using FluentAssertions;
-using Test.Domain.Domain.Catalog.Books.Builder;
+using Test.Domain.Catalog.Books.Builder;
 
 namespace Test.Domain.Catalog.Books
 {

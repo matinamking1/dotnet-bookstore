@@ -11,7 +11,7 @@ namespace Shop.Domain.Catalog.Books
 
         internal BookAuthor(long bookId, long authorId)
         {
-            BookId = DomainGuard.Id(bookId, nameof(BookId));
+            BookId = bookId;
             AuthorId = DomainGuard.Id(authorId, nameof(AuthorId));
         }
     }

@@ -5,7 +5,7 @@ using NSubstitute;
 using Shop.Domain.Catalog.Authors;
 using Shop.Domain.Catalog.Authors.Services;
 using Shop.Domain.Shared.ValueObject;
-using Test.Domain.Domain.Catalog.Authors.Builder;
+using Test.Domain.Catalog.Authors.Builder;
 
 namespace Test.Domain.Catalog.Authors
 {

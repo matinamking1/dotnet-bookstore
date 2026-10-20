@@ -3,7 +3,7 @@ using Common.Domain.Exceptions;
 using NSubstitute;
 using Shop.Domain.Geography.Cities;
 using Shop.Domain.Geography.Cities.Services;
-using Test.Domain.Domain.Geography.Cities.Builder;
+using Test.Domain.Geography.Cities.Builder;
 
 namespace Test.Domain.Geography.Cities
 {

@@ -3,7 +3,7 @@ using Common.Domain.Exceptions;
 using FluentAssertions;
 using Shop.Domain.Content;
 using Shop.Domain.Content.Enums;
-using Test.Domain.Domain.Content.Builder;
+using Test.Domain.Content.Builder;
 
 namespace Test.Domain.Content
 {

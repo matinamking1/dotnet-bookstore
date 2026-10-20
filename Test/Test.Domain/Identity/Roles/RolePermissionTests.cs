@@ -1,7 +1,7 @@
 using Common.Domain;
 using Common.Domain.Exceptions;
 using Shop.Domain.Identity.Roles.Enums;
-using Test.Domain.Domain.Identity.Roles.Builder;
+using Test.Domain.Identity.Roles.Builder;
 
 namespace Test.Domain.Identity.Roles
 {

@@ -2,7 +2,7 @@ using Common.Domain;
 using Common.Domain.Exceptions;
 using FluentAssertions;
 using Shop.Domain.Customers.Users;
-using Test.Domain.Domain.Customers.Users.Builder;
+using Test.Domain.Customers.Users.Builder;
 
 namespace Test.Domain.Customers.Users
 {

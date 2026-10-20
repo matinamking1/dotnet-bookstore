@@ -18,7 +18,7 @@ using Shop.Domain.Sales.Orders.Repository;
 using Shop.Domain.Sales.Orders.ValueObject;
 using Shop.Domain.Marketplace.Listings.Repository;
 using Shop.Domain.Marketplace.Listings.Enums;
-using Shop.Domain.Sales.Orders.Polices;
+using Shop.Domain.Sales.Orders.Policies;
 
 namespace Test.Application.Sales
 {
