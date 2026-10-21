@@ -1,6 +1,5 @@
 using Common.Domain.Exceptions;
 using FluentAssertions;
-using Shop.Domain.Catalog.Shared;
 using Shop.Domain.Catalog.Shared.ValueObject;
 using Test.Domain.Catalog.Shared.Builder;
 

@@ -4,7 +4,6 @@ using FluentAssertions;
 using NSubstitute;
 using Shop.Domain.Catalog.Categories;
 using Shop.Domain.Catalog.Categories.Services;
-using Shop.Domain.Catalog.Shared;
 using Shop.Domain.Catalog.Shared.ValueObject;
 using Shop.Domain.Shared.ValueObject;
 using Test.Domain.Catalog.Categories.Builder;
@@ -110,7 +109,6 @@ namespace Test.Domain.Catalog.Categories
             if (invalid == "DuplicateSlug") service.SlugIsExist(Arg.Any<Slug>()).Returns(true);
 
             //Acct
-            // Nulls intentionally exercise the public API's runtime guards.
             Action act = operation switch
             {
                 "Constructor" => () => new Category(title!, slug!, seo!, service),

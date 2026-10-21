@@ -5,7 +5,6 @@ using Shop.Domain.Sales.Orders;
 using Shop.Domain.Sales.Orders.Enums;
 using Shop.Domain.Sales.Orders.Exceptions;
 using Shop.Domain.Sales.Orders.ValueObject;
-using Shop.Domain.Shared;
 using Shop.Domain.Shared.ValueObject;
 using Test.Domain.Sales.Orders.Builder;
 

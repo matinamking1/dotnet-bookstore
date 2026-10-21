@@ -288,8 +288,6 @@ namespace Test.Domain.Catalog.Authors
             var originalSlug = author.Slug;
             var createdAt = author.CreatedAt;
 
-            // Null is intentional here: exercise the runtime guards of the public API.
-
             //Acct
             Action act = () => author.Edit(service, name!, slug!, biography);
 
