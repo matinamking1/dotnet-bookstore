@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace Shop.Application.Sales.Orders.Expire
+namespace Shop.Application.Sales.Orders.ExpireReservation
 {
     public class ExpireOrderReservationCommandValidator : AbstractValidator<ExpireOrderReservationCommand>
     {

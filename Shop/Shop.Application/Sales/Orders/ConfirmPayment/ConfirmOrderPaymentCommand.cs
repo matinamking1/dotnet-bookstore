@@ -1,6 +1,6 @@
 using Common.Application;
 
-namespace Shop.Application.Sales.Orders.Payments
+namespace Shop.Application.Sales.Orders.ConfirmPayment
 {
     public record ConfirmOrderPaymentCommand : IBaseCommand
     {

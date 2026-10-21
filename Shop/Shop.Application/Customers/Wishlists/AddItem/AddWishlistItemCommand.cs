@@ -1,7 +1,7 @@
 using Common.Application;
 using Shop.Domain.Marketplace.Listings.Enums;
 
-namespace Shop.Application.Customers.Wishlists.AddWishlistItem
+namespace Shop.Application.Customers.Wishlists.AddItem
 {
     public record AddWishlistItemCommand : IBaseCommand<long>
     {

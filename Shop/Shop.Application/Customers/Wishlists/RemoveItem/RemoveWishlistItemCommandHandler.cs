@@ -1,18 +1,14 @@
 using Common.Application;
-using Shop.Domain.Catalog.Books.Repository;
-using Shop.Domain.Catalog.Editions.Repository;
-using Shop.Domain.Customers.Users.Repository;
 using Shop.Domain.Customers.Wishlists.Repository;
 
-namespace Shop.Application.Customers.Wishlists.RemoveWishlistItem
+namespace Shop.Application.Customers.Wishlists.RemoveItem
 {
-    public class RemoveWishlistCommandHandler :
+    public class RemoveWishlistItemCommandHandler :
         IBaseCommandHandler<RemoveWishlistItemCommand>
     {
         private readonly IWishlistRepository _wishlists;
 
-        public RemoveWishlistCommandHandler(IWishlistRepository wishlists, IUserRepository users,
-            IBookRepository books, IBookEditionRepository editions)
+        public RemoveWishlistItemCommandHandler(IWishlistRepository wishlists)
         {
             _wishlists = wishlists;
         }

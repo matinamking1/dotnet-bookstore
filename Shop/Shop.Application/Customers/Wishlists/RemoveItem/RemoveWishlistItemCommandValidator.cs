@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace Shop.Application.Customers.Wishlists.RemoveWishlistItem
+namespace Shop.Application.Customers.Wishlists.RemoveItem
 {
     public class RemoveWishlistItemCommandValidator : AbstractValidator<RemoveWishlistItemCommand>
     {

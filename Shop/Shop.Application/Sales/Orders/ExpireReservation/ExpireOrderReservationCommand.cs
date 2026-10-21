@@ -1,6 +1,6 @@
 using Common.Application;
 
-namespace Shop.Application.Sales.Orders.Expire
+namespace Shop.Application.Sales.Orders.ExpireReservation
 {
     public record ExpireOrderReservationCommand : IBaseCommand
     {

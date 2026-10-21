@@ -39,6 +39,14 @@ Handler و Validator متناظر نیز همین نام پایه را دارن�
 
 Application تنها به Common.Application و Shop.Domain ارجاع دارد. Handler از Repository و Domain Service استفاده می‌کند و به EF، SQL، Query یا Presentation وابسته نیست. Queryهای خواندنی در Shop.Query باقی مانده‌اند.
 
+## ساختار فایل هر عملیات
+
+هر use case پوشه مستقل دارد و Command، Handler و Validator در سه فایل هم‌نام با نوع خود قرار دارند. نسخه‌های انتشار در Catalog/Editions/Create و Edit و علاقه‌مندی در Customers/Wishlists/AddItem و RemoveItem هستند. نام Handlerها AddWishlistItemCommandHandler و RemoveWishlistItemCommandHandler است.
+
+عملیات سفارش در AddItem، RemoveItem، IncreaseItemQuantity، DecreaseItemQuantity، Checkout، Cancel، ExpireReservation، ConfirmPayment، Ship و Deliver قرار دارند. IOrderPaymentVerifier و VerifiedOrderPayment هرکدام فایل مستقل در ConfirmPayment/Services دارند. namespace مطابق مسیر فیزیکی است؛ مصرف‌کنندگان namespaceهای قبلی Payments، Shipping، Expire، AddWishlistItem و RemoveWishlistItem باید usingهای خود را اصلاح کنند.
+
+Shop.Application فایل چندعملیاتی ندارد. در Common.Application فقط خانواده‌های generic و nongeneric هم‌نام IBaseCommand، IBaseCommandHandler و OperationResult در یک فایل هستند؛ این‌ها چند use case مستقل نیستند و namespace عمومی Common.Application برای سازگاری قراردادها حفظ می‌شود.
+
 ## Common.Application
 
 قراردادهای Command در Commands، نتیجه‌ها در Results، صفحه‌بندی در Pagination و قالب‌بندی عدد در Formatting هستند؛ namespace عمومی Common.Application برای این قراردادها حفظ شده است.

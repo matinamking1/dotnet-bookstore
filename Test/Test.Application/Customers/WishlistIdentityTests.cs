@@ -1,7 +1,8 @@
 using Common.Application;
 using Common.Domain;
 using NSubstitute;
-using Shop.Application.Customers.Wishlists;
+using Shop.Application.Customers.Wishlists.AddItem;
+using Shop.Application.Customers.Wishlists.RemoveItem;
 using Shop.Domain.Catalog.Books;
 using Shop.Domain.Catalog.Books.Repository;
 using Shop.Domain.Catalog.Books.Services;
@@ -55,7 +56,7 @@ namespace Test.Application.Customers
             });
 
             //Acct
-            var result = await new WishlistCommandHandler(repository, users, books, editions)
+            var result = await new AddWishlistItemCommandHandler(repository, users, books, editions)
                 .Handle(new AddWishlistItemCommand(1, 10, null, null, null), default);
 
             //Assert

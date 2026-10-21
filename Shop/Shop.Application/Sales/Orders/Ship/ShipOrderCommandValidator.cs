@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace Shop.Application.Sales.Orders.Shipping
+namespace Shop.Application.Sales.Orders.Ship
 {
     public class ShipOrderCommandValidator : AbstractValidator<ShipOrderCommand>
     {

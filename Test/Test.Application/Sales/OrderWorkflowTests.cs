@@ -4,7 +4,7 @@ using Common.Application;
 using Common.Domain;
 using NSubstitute;
 using Shop.Application.Sales.Orders.Checkout;
-using Shop.Application.Sales.Orders.Payments;
+using Shop.Application.Sales.Orders.ConfirmPayment;
 using Shop.Application.Sales.Orders.Cancel;
 using Shop.Application.Sales.Orders.IncreaseItemQuantity;
 using Shop.Domain.Marketplace.Listings;
@@ -19,7 +19,7 @@ using Shop.Domain.Sales.Orders.ValueObject;
 using Shop.Domain.Marketplace.Listings.Repository;
 using Shop.Domain.Marketplace.Listings.Enums;
 using Shop.Domain.Sales.Orders.Policies;
-using Shop.Application.Sales.Orders.Payments.Services;
+using Shop.Application.Sales.Orders.ConfirmPayment.Services;
 
 namespace Test.Application.Sales
 {
@@ -169,7 +169,7 @@ namespace Test.Application.Sales
             Id(order.OrderItems[0], 20);
             var handler = new IncreaseOrderItemQuantityCommandHandler(_orders, _listings, _sellers, new Clock());
             //Acct
-            var result = await handler.Handle(new IncreaseOrderItemQuantityCommand { UserId = 1, ItemId = 20, Count = 1 }, default);
+            var result = await handler.Handle(new IncreaseOrderItemQuantityCommand(1, 20, 1), default);
             //Assert
             Assert.Equal(OperationResultStatus.Error, result.Status);
             Assert.Equal(1, order.OrderItems[0].Count);

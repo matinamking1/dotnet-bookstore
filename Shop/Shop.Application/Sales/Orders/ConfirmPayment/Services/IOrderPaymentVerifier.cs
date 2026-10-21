@@ -1,4 +1,4 @@
-namespace Shop.Application.Sales.Orders.Payments.Services
+namespace Shop.Application.Sales.Orders.ConfirmPayment.Services
 {
     public interface IOrderPaymentVerifier
     {

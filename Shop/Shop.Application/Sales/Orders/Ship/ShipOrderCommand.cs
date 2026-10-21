@@ -1,6 +1,6 @@
 using Common.Application;
 
-namespace Shop.Application.Sales.Orders.Shipping
+namespace Shop.Application.Sales.Orders.Ship
 {
     public record ShipOrderCommand : IBaseCommand
     {

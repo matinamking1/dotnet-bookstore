@@ -27,7 +27,7 @@ Pagination/     PaginationMetadata مبتنی بر تعداد رکورد
 CommonBootstrapper.cs
 ```
 - فایل و namespace موضوعات جدید با مسئولیتشان هماهنگ باشند؛ پوشه‌هایی مثل Helpers، Utils، Services یا CustomValidation برای کلاس‌های نامرتبط نساز. از نام‌هایی مثل SecurityUtil، FileUtil و اسم اشتباه PaginatBase استفاده نکن.
-- نام فایل با نوع اصلی همسان باشد؛ نوع generic و nongeneric یک خانواده می‌توانند کنار هم بمانند. برای نوع عمومی مستقل، فایل مستقل ترجیح دارد.
+- نام فایل با نوع اصلی همسان باشد؛ نوع generic و nongeneric یک خانواده می‌توانند کنار هم بمانند. هر نوع عمومی مستقل در فایل جدا باشد. تنها خانواده‌های generic/nongeneric فعلی IBaseCommand، IBaseCommandHandler و OperationResult می‌توانند در فایل هم‌نام باقی بمانند؛ کلاس، interface یا DTO نامرتبط به آن‌ها اضافه نکن.
 - نام روش عمومی PascalCase، interface با I، پارامتر camelCase و فیلد خصوصی _camelCase باشد. نام رفتار باید اثر واقعی را بیان کند؛ metadata نام فایل تضمین صحت محتوای آن نیست.
 - namespace عمومی قراردادهای قدیمی Commands/Results فعلاً Common.Application است؛ صرفاً برای ظاهر پوشه‌ها آن‌ها را بدون بررسی مصرف‌کننده عوض نکن. namespace مفاهیم جدید موضوعی باشد، مانند Common.Application.Files.
 - تغییر نام/حذف API باید همراه اصلاح همه مصرف‌کننده‌های مخزن، تست و مستندات سازگاری باشد. پوشه فیزیکی ریشه Commin است؛ تغییر نام کل آن خارج از اصلاح یک کلاس است.

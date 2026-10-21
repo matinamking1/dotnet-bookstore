@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace Shop.Application.Sales.Orders.Payments
+namespace Shop.Application.Sales.Orders.ConfirmPayment
 {
     public class ConfirmOrderPaymentCommandValidator : AbstractValidator<ConfirmOrderPaymentCommand>
     {

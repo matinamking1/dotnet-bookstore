@@ -1,9 +1,9 @@
 # قواعد کار در Shop.Application
 
 ## محدوده و مبنای تصمیم
-- این راهنما مخصوص این پوشه و زیرپوشه‌های آن است و همراه `../../AGENTS.md` خوانده می‌شود. دستور صریح کاربر مقدم است.
+- این راهنما مخصوص این پوشه و زیرپوشه‌های آن است و همراه `../../../AGENTS.md` خوانده می‌شود. دستور صریح کاربر مقدم است.
 - پیش از تغییر، status و diff، use case، مدل Domain و تست‌های مرتبط را بررسی کن. تغییرات موجود کاربر را حفظ کن و از reset، clean، بازنویسی یا قالب‌بندی نامرتبط پرهیز کن.
-- قواعد کسب‌وکار در `../../docs/DOMAIN.md` و ملاحظات داده در `../../docs/DATABASE.md` مستند شده‌اند. هنگام تغییر Domain، راهنمای `../Shop.Domain/AGENTS.md` نیز در محدوده همان لایه رعایت شود.
+- قواعد کسب‌وکار در `../../../docs/DOMAIN.md` و ملاحظات داده در `../../../docs/DATABASE.md` مستند شده‌اند. هنگام تغییر Domain، راهنمای `../Shop.Domain/AGENTS.md` نیز در محدوده همان لایه رعایت شود.
 - مبنای تصمیم، صحت بیزنس مدل و مرز Aggregate است. برای ساده کردن Handler، Guard دامنه، کنترل مالکیت، اعتبارسنجی مالی یا تضمین تراکنش را حذف نکن. قابلیت تأییدنشده را موجود فرض نکن.
 
 ## مسئولیت و جهت وابستگی
@@ -16,14 +16,30 @@
 ## پوشه‌بندی و نام‌گذاری
 - ساختار فعلی بر اساس بخش‌های کسب‌وکار Domain است: Catalog/Books، Catalog/Editions، Catalog/Categories، Catalog/Reviews، Marketplace/Sellers، Marketplace/Listings، Sales/Orders، Customers/Users، Customers/Wallets، Customers/Wishlists، Identity/Roles، Geography/Cities، Geography/States، Content/Banners، Content/Sliders و Shared/Files. این بخش‌ها microservice مستقل نیستند.
 - use case جدید را کنار قابلیت مرتبط قرار بده؛ برای قابلیت تازه از مسیر مسئولیت کسب‌وکار مطابق Domain مانند `Catalog/<Feature>/<UseCase>` استفاده کن. پوشه موازی برای قابلیت موجود یا دسته عمومی بی‌معنا مانند Managers نساز.
-- الگوی معمول هر عملیات: `<Action><Feature>Command`، `<Action><Feature>CommandHandler` و `<Action><Feature>CommandValidator` در پوشه همان عملیات است. فایل‌های ترکیبی فعلی را صرفاً برای یکسان‌سازی جابه‌جا نکن.
+- الگوی معمول هر عملیات: `<Action><Feature>Command`، `<Action><Feature>CommandHandler` و `<Action><Feature>CommandValidator` در پوشه همان عملیات است. هر Command، Handler، Validator، interface و DTO مستقل در فایل جدا با نام همان نوع قرار بگیرد؛ فایل کلی مانند BookEditionCommands.cs یا WishlistCommands.cs نساز. helper خصوصیِ صرفاً داخلی می‌تواند داخل کلاس مالک بماند.
 - نام‌ها از واژگان مدل فعلی بیایند: Book برای اثر، BookEdition برای نسخه انتشار و Listing برای عرضه فروشنده؛ Product و Inventory را برای این مفاهیم به کار نبر. شناسه عرضه ListingId است.
 - نام Command فعل و موضوع روشن داشته باشد: CreateBookCommand، AddBookImageCommand، CreateListingCommand، AddOrderItemCommand و AddUserAddressCommand. برای فرزند، نام مالک پیش از نام فرزند بیاید؛ مانند BookImage و OrderItem.
 - نام رفتار واقعی را بیان کند: RequestWalletDepositCommand فقط درخواست واریز ثبت می‌کند و به معنی تأیید یا افزایش قطعی موجودی نیست. از نام کلی مثل Process، Manage و نام گمراه‌کننده برای رفتار مالی پرهیز کن.
 - پسوند اعتبارسنج همیشه CommandValidator است؛ CommandInputValidator و CommandValidation نساز. نام فایل نوع مستقل با نام همان نوع برابر باشد؛ تغییر نام شامل constructor، Handler، Validator، namespace، مصرف‌کننده و تست است.
-- پوشه‌ها به شکل <BusinessArea>/<AggregatePlural>/<UseCase> باشند؛ فعل‌های کوتاه روشن مانند Create، Edit، AddImage، RemoveImage، AddItem، IncreaseItemQuantity و RequestDeposit. namespace دقیقاً با مسیر هماهنگ باشد.
+- پوشه‌ها به شکل <BusinessArea>/<AggregatePlural>/<UseCase> باشند؛ فعل‌های کوتاه روشن مانند Create، Edit، AddImage، RemoveImage، AddItem، RemoveItem، IncreaseItemQuantity، RequestDeposit، Ship، Deliver، ConfirmPayment و ExpireReservation. namespace دقیقاً با مسیر هماهنگ باشد.
+- نام Handler دقیقاً نام Command به‌اضافه Handler باشد؛ مثلاً AddWishlistItemCommandHandler، نه AddWishlistCommandHandler. هر Handler فقط یک Command را پیاده کند؛ وابستگی‌های بلااستفاده باقی‌مانده از تفکیک را حذف کن.
+- قرارداد سرویس و داده پاسخ آن در فایل‌های مستقل و کنار use case مصرف‌کننده قرار بگیرند؛ نمونه فعلی Sales/Orders/ConfirmPayment/Services است. فقط اشتراک واقعی بین use caseها، انتقال به سطح Aggregate یا Shared را توجیه می‌کند.
+- ریشه Shop.Application فقط bootstrapper و فایل پروژه/راهنما را نگه دارد؛ پوشه Commands یا Handlers سراسری موازی ساختار حوزه نساز.
 - collection با نام جمع و متغیر/فیلد با موضوع واقعی مدل نام‌گذاری شود؛ مانند book، _bookRepository و authorIds. تغییر نام قرارداد عمومی یا فیلد سریال‌شده نیازمند بررسی تمام مصرف‌کننده‌هاست؛ در گزارش، تغییرات ناسازگار قرارداد را اعلام کن.
 - `Shared/Files/StorageAreas` نام‌های منطقی محل ذخیره دارد؛ مسیر واقعی فقط در Infrastructure نگاشت می‌شود و این پوشه محل قواعد کسب‌وکار یا هماهنگی use caseها نیست.
+
+الگوی پوشه هر use case:
+```text
+<Area>/<AggregatePlural>/<UseCase>/
+    <Action><Model>Command.cs
+    <Action><Model>CommandHandler.cs
+    <Action><Model>CommandValidator.cs
+    Services/                         فقط در صورت نیاز به port محلی
+        I<Service>.cs
+        <ServiceResult>.cs
+```
+- Catalog/Editions شامل Create و Edit و Customers/Wishlists شامل AddItem و RemoveItem است. Sales/Orders شامل AddItem، RemoveItem، IncreaseItemQuantity، DecreaseItemQuantity، Checkout، Cancel، ExpireReservation، ConfirmPayment، Ship و Deliver است.
+- Common.Application بر اساس مسئولیت فنی مستقل از provider پوشه‌بندی می‌شود؛ ساختار use case فروشگاه را به آن تحمیل نکن. خانواده‌های generic/nongeneric فعلی IBaseCommand، IBaseCommandHandler و OperationResult استثنای مستندِ هم‌فایلی هستند؛ نوع عمومی نامرتبط به آن فایل‌ها اضافه نکن.
 
 ## CQRS و Handler
 - وقتی API دامنه Value Object می‌گیرد، Handler ورودی خام Command/DTO را پیش از mutation به نوع دامنه تبدیل کند؛ مانند new Slug(request.Slug) و new AddressDetails(...). Value Object موجود را مستقیم منتقل کن و برای فراخوانی Domain آن را به string باز و دوباره نساز. قرارداد HTTP/Command لازم نیست نوع دامنه را مستقیماً expose کند؛ اعتبارسنجی ورودی و Guard دامنه مرزهای مستقل‌اند.

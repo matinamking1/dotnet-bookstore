@@ -1,10 +1,10 @@
 using Common.Application;
-using Shop.Application.Sales.Orders.Payments.Services;
+using Shop.Application.Sales.Orders.ConfirmPayment.Services;
 using Shop.Domain.Marketplace.Listings;
 using Shop.Domain.Marketplace.Listings.Repository;
 using Shop.Domain.Sales.Orders.Repository;
 
-namespace Shop.Application.Sales.Orders.Payments
+namespace Shop.Application.Sales.Orders.ConfirmPayment
 {
     public class ConfirmOrderPaymentCommandHandler : IBaseCommandHandler<ConfirmOrderPaymentCommand>
     {

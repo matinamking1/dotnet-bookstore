@@ -25,11 +25,15 @@ namespace Test.Application.Customers
         [Fact]
         public async Task Another_customer_cannot_edit_a_comment()
         {
+            //Arrange
             var comments = Substitute.For<ICommentRepository>();
             var comment = new Comment(1, 2, "Original");
             comments.GetTracking(10).Returns(comment);
-            var result = await new EditCommentCommandHandler(comments).Handle(new EditCommentCommand
-                { Id = 10, UserId = 3, BookId = 2, Text = "Changed" }, default);
+            //Acct
+            var result = await new EditCommentCommandHandler(comments)
+                .Handle(new EditCommentCommand(10, 3, 2, "Changed"), default);
+
+            //Assert
             Assert.Equal(OperationResultStatus.NotFound, result.Status);
             Assert.Equal("Original", comment.Text);
             await comments.DidNotReceive().Save();

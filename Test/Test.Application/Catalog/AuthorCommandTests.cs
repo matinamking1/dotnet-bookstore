@@ -77,26 +77,39 @@ namespace Test.Application.Catalog
         [Fact]
         public async Task Author_commands_propagate_pre_cancellation_without_repository_access()
         {
+            //Arrange
             var repository = Substitute.For<IAuthorRepository>();
             var service = Substitute.For<IAuthorDomainService>();
             var token = new CancellationToken(true);
+            //Acct
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new CreateAuthorCommandHandler(repository, service)
-                .Handle(new CreateAuthorCommand("Name", "slug"), token));
+                .Handle(new CreateAuthorCommand("Name", "slug", null), token));
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new EditAuthorCommandHandler(repository, service)
-                .Handle(new EditAuthorCommand(1, "Name", "slug"), token));
+                .Handle(new EditAuthorCommand(1, "Name", "slug", null), token));
+            //Assert
             Assert.Empty(repository.ReceivedCalls());
         }
 
         [Fact]
         public void Author_validators_reject_invalid_profiles()
         {
+            //Arrange
             var create = new CreateAuthorCommandValidator();
             var edit = new EditAuthorCommandValidator();
-            Assert.True(create.Validate(new CreateAuthorCommand("Name", "slug")).IsValid);
-            Assert.False(create.Validate(new CreateAuthorCommand(" ", "slug")).IsValid);
-            Assert.False(create.Validate(new CreateAuthorCommand("Name", "slug", new string('b', 20001))).IsValid);
-            Assert.False(edit.Validate(new EditAuthorCommand(0, "Name", "slug")).IsValid);
-            Assert.False(edit.Validate(new EditAuthorCommand(1, "Name", " ")).IsValid);
+
+            //Acct
+            var valid = create.Validate(new CreateAuthorCommand("Name", "slug", null));
+            var emptyName = create.Validate(new CreateAuthorCommand(" ", "slug", null));
+            var longBiography = create.Validate(new CreateAuthorCommand("Name", "slug", new string('b', 20001)));
+            var invalidId = edit.Validate(new EditAuthorCommand(0, "Name", "slug", null));
+            var emptySlug = edit.Validate(new EditAuthorCommand(1, "Name", " ", null));
+
+            //Assert
+            Assert.True(valid.IsValid);
+            Assert.False(emptyName.IsValid);
+            Assert.False(longBiography.IsValid);
+            Assert.False(invalidId.IsValid);
+            Assert.False(emptySlug.IsValid);
         }
     }
 }

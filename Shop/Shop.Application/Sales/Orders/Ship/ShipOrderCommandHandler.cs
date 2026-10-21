@@ -2,7 +2,7 @@ using Common.Application;
 using Shop.Domain.Marketplace.Sellers.Repository;
 using Shop.Domain.Sales.Orders.Repository;
 
-namespace Shop.Application.Sales.Orders.Shipping
+namespace Shop.Application.Sales.Orders.Ship
 {
     public class ShipOrderCommandHandler : IBaseCommandHandler<ShipOrderCommand>
     {

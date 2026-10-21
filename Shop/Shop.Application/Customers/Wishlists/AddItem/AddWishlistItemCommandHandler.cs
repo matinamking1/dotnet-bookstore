@@ -5,16 +5,16 @@ using Shop.Domain.Customers.Users.Repository;
 using Shop.Domain.Customers.Wishlists;
 using Shop.Domain.Customers.Wishlists.Repository;
 
-namespace Shop.Application.Customers.Wishlists.AddWishlistItem
+namespace Shop.Application.Customers.Wishlists.AddItem
 {
-    public class AddWishlistCommandHandler : IBaseCommandHandler<AddWishlistItemCommand, long>
+    public class AddWishlistItemCommandHandler : IBaseCommandHandler<AddWishlistItemCommand, long>
     {
         private readonly IWishlistRepository _wishlists;
         private readonly IUserRepository _users;
         private readonly IBookRepository _books;
         private readonly IBookEditionRepository _editions;
 
-        public AddWishlistCommandHandler(IWishlistRepository wishlists, IUserRepository users,
+        public AddWishlistItemCommandHandler(IWishlistRepository wishlists, IUserRepository users,
             IBookRepository books, IBookEditionRepository editions)
         {
             _wishlists = wishlists;

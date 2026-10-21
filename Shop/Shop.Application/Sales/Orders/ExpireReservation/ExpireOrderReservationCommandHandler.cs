@@ -4,7 +4,7 @@ using Shop.Domain.Marketplace.Listings.Repository;
 using Shop.Domain.Sales.Orders.Enums;
 using Shop.Domain.Sales.Orders.Repository;
 
-namespace Shop.Application.Sales.Orders.Expire
+namespace Shop.Application.Sales.Orders.ExpireReservation
 {
     public class ExpireOrderReservationCommandHandler : IBaseCommandHandler<ExpireOrderReservationCommand>
     {
