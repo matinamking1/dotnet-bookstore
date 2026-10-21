@@ -56,13 +56,19 @@ namespace Test.Application.Customers
         [Fact]
         public void Address_validator_checks_national_code_instead_of_family_name()
         {
-            var validator = new EditAddressUserCommandValidator();
-            var valid = new EditAddressUserCommand(1, 1, "1234567890", "Address", "09123456789",
+            //Arrange
+            var validator = new EditUserAddressCommandValidator();
+            var valid = new EditUserAddressCommand(1, 1, "1234567890", "Address", "09123456789",
                 "Name", "Family", "1234567891", 1);
-            Assert.True(validator.Validate(valid).IsValid);
-            var bad = new EditAddressUserCommand(1, 1, "1234567890", "Address", "09123456789",
+            var bad = new EditUserAddressCommand(1, 1, "1234567890", "Address", "09123456789",
                 "Name", "Family", "invalid", 1);
-            Assert.Contains(validator.Validate(bad).Errors, x => x.PropertyName == nameof(bad.NationalCode));
+            //Acct
+            var validResult = validator.Validate(valid);
+            var invalidResult = validator.Validate(bad);
+
+            //Assert
+            Assert.True(validResult.IsValid);
+            Assert.Contains(invalidResult.Errors, x => x.PropertyName == nameof(bad.NationalCode));
         }
 
         [Theory]

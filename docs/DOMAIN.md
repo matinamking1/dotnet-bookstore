@@ -91,7 +91,7 @@ IOrderPaymentVerifier باید توسط adapter واقعی درگاه پیاده
 ## پروفایل نویسنده و قراردادها
 
 - CreateAuthorCommand و EditAuthorCommand در Catalog/Authors هستند؛ انتشار endpoint مدیریتی باید مجوزدهی میزبان را رعایت کند.
-- CreateProductCommand و EditProductCommand به‌جای فهرست نام Authors، AuthorIds از نوع IReadOnlyList<long> می‌گیرند؛ نویسندگان باید قبلاً ایجاد شده باشند. Application پیش از تغییر/آپلود، وجود همه شناسه‌ها را با IAuthorRepository بررسی می‌کند.
+- CreateBookCommand و EditBookCommand به‌جای فهرست نام Authors، AuthorIds از نوع IReadOnlyList<long> می‌گیرند؛ نویسندگان باید قبلاً ایجاد شده باشند. Application پیش از تغییر/آپلود، وجود همه شناسه‌ها را با IAuthorRepository بررسی می‌کند.
 - BookDetailsDto.Authors اکنون فهرست BookAuthorDto(Id, Name, Slug) است؛ مصرف‌کننده می‌تواند لینک پروفایل بسازد. GetAuthorsQuery فهرست قابل جست‌وجو و صفحه‌بندی، GetAuthorByIdQuery بیوگرافی و تعداد کتاب‌ها، و GetAuthorBooksQuery کتاب‌های صفحه‌بندی‌شده را می‌خوانند. جست‌وجوی کتاب نام نویسنده را با رابطه شناسه‌ای از Author می‌خواند.
 - مقاله و اتصال مقاله به نویسنده هنوز پیاده نشده‌اند؛ مدل مستقل Author نقطه ارجاع آینده است. هیچ Aggregate مقاله یا microservice تازه‌ای ساخته نشده است.
 

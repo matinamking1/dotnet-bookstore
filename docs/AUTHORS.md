@@ -33,7 +33,7 @@ erDiagram
 ## قراردادهای استفاده
 
 - CreateAuthorCommand(Name, Slug, Biography) شناسه نویسنده ایجادشده را برمی‌گرداند؛ EditAuthorCommand(AuthorId, Name, Slug, Biography) پروفایل را تغییر می‌دهد. میزبان باید دسترسی مدیریتی را اعمال کند.
-- فرمان‌های تاریخی CreateProductCommand و EditProductCommand اکنون AuthorIds می‌گیرند؛ ارسال نام نویسنده به آن‌ها دیگر معتبر نیست. نویسنده ابتدا باید ایجاد شود.
+- فرمان‌های CreateBookCommand و EditBookCommand اکنون AuthorIds می‌گیرند؛ ارسال نام نویسنده به آن‌ها دیگر معتبر نیست. نویسنده ابتدا باید ایجاد شود.
 - BookDetailsDto.Authors به فهرست BookAuthorDto(Id, Name, Slug) تغییر کرده است؛ مشتری از Id/Slug برای لینک پروفایل استفاده کند.
 - GetAuthorsQuery فهرست قابل جست‌وجو و صفحه‌بندی، GetAuthorByIdQuery پروفایل و تعداد کتاب‌ها، GetAuthorBooksQuery کتاب‌های صفحه‌بندی‌شده را می‌خوانند. صفحه‌بندی و ترتیب پایدار در SQL اجرا می‌شوند.
 - مقاله، مسیر HTTP و صفحه UI نویسنده هنوز در این تغییر ساخته نشده‌اند. مقاله آینده می‌تواند با AuthorId به این هویت متصل شود؛ مجموعه مقاله یا تمام کتاب‌ها به Aggregate نویسنده بارگذاری نمی‌شود.

@@ -53,19 +53,23 @@ namespace Test.Application.Catalog
         [Fact]
         public async Task Book_commands_reject_missing_authors_before_mutating_or_uploading_files()
         {
+            //Arrange
             var authors = Substitute.For<IAuthorRepository>();
             var books = Substitute.For<IBookRepository>();
             var service = Substitute.For<IBookDomainService>();
             var files = Substitute.For<IFileStorage>();
             var content = Substitute.For<IFileContentValidator>();
-            var create = new CreateProductCommand("Book", Substitute.For<IUploadedFile>(), "Description", 1, 2, 3,
+            var create = new CreateBookCommand("Book", Substitute.For<IUploadedFile>(), "Description", 1, 2, 3,
                 "book", SeoData.CreateEmpty(), new(), new long[] { 999 });
-            var edit = new EditProductCommand(1, "Book", null, "Description", 1, 2, 3,
+            var edit = new EditBookCommand(1, "Book", null, "Description", 1, 2, 3,
                 "book", SeoData.CreateEmpty(), new(), new long[] { 999 });
-            Assert.Equal(OperationResultStatus.Error,
-                (await new CreateProductCommandHandler(books, service, files, content, authors).Handle(create, default)).Status);
-            Assert.Equal(OperationResultStatus.Error,
-                (await new EditProductCommandHandler(books, service, files, content, authors).Handle(edit, default)).Status);
+            //Acct
+            var createResult = await new CreateBookCommandHandler(books, service, files, content, authors).Handle(create, default);
+            var editResult = await new EditBookCommandHandler(books, service, files, content, authors).Handle(edit, default);
+
+            //Assert
+            Assert.Equal(OperationResultStatus.Error, createResult.Status);
+            Assert.Equal(OperationResultStatus.Error, editResult.Status);
             Assert.Empty(books.ReceivedCalls());
             Assert.Empty(files.ReceivedCalls());
         }

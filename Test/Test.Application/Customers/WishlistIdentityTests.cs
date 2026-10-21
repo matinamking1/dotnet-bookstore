@@ -71,7 +71,7 @@ namespace Test.Application.Customers
         public void Remove_validator_rejects_nonpositive_long_identity(long id)
         {
             //Arrange
-            var validator = new RemoveWishlistItemCommandInputValidator();
+            var validator = new RemoveWishlistItemCommandValidator();
 
             //Acct
             var result = validator.Validate(new RemoveWishlistItemCommand(1, id));

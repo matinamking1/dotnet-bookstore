@@ -1,10 +1,18 @@
 using Common.Application;
-using FluentValidation;
-using Shop.Domain.Catalog.Authors;
-using Shop.Domain.Catalog.Authors.Repository;
-using Shop.Domain.Catalog.Authors.Services;
 
 namespace Shop.Application.Catalog.Authors.Create
 {
-    public record CreateAuthorCommand(string Name, string Slug, string? Biography = null) : IBaseCommand<long>;
+    public record CreateAuthorCommand : IBaseCommand<long>
+    {
+        public string Name { get; private set; }
+        public string Slug { get; private set; }
+        public string? Biography { get; private set; } = null;
+
+        public CreateAuthorCommand(string name, string slug, string? biography)
+        {
+            Name = name;
+            Slug = slug;
+            Biography = biography;
+        }
+    }
 }

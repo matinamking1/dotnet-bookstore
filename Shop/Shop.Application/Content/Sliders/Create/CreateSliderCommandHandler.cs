@@ -11,7 +11,8 @@ namespace Shop.Application.Content.Sliders.Create
         private readonly IFileStorage _fileStorage;
         private readonly IFileContentValidator _fileContentValidator;
 
-        public CreateSliderCommandHandler(ISliderRepository sliderRepository, IFileStorage fileStorage, IFileContentValidator fileContentValidator)
+        public CreateSliderCommandHandler(ISliderRepository sliderRepository, IFileStorage fileStorage,
+            IFileContentValidator fileContentValidator)
         {
             _sliderRepository = sliderRepository;
             _fileStorage = fileStorage;
@@ -21,7 +22,8 @@ namespace Shop.Application.Content.Sliders.Create
         public async Task<OperationResult> Handle(CreateSliderCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            await ImageUploadOperation.ExecuteImageAsync(_fileStorage, _fileContentValidator, request.ImageName, StorageAreas.Sliders,
+            await ImageUploadOperation.ExecuteImageAsync(_fileStorage, _fileContentValidator, request.ImageName,
+                StorageAreas.Sliders,
                 async name =>
                 {
                     var entity = new Shop.Domain.Content.Slider(request.Title, request.Link, name);

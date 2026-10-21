@@ -11,7 +11,8 @@ namespace Shop.Application.Content.Banners.Create
         private readonly IFileStorage _fileStorage;
         private readonly IFileContentValidator _fileContentValidator;
 
-        public CreateBannerCommandHandler(IBannerRepository bannerRepository, IFileStorage fileStorage, IFileContentValidator fileContentValidator)
+        public CreateBannerCommandHandler(IBannerRepository bannerRepository, IFileStorage fileStorage,
+            IFileContentValidator fileContentValidator)
         {
             _bannerRepository = bannerRepository;
             _fileStorage = fileStorage;
@@ -21,7 +22,8 @@ namespace Shop.Application.Content.Banners.Create
         public async Task<OperationResult> Handle(CreateBannerCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            await ImageUploadOperation.ExecuteImageAsync(_fileStorage, _fileContentValidator, request.ImageName, StorageAreas.Banners,
+            await ImageUploadOperation.ExecuteImageAsync(_fileStorage, _fileContentValidator, request.ImageName,
+                StorageAreas.Banners,
                 async name =>
                 {
                     var entity = new Shop.Domain.Content.Banner(request.Link, name, request.BannerPosition);

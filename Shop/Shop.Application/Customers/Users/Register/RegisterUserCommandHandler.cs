@@ -12,7 +12,8 @@ namespace Shop.Application.Customers.Users.Register
         private readonly IUserDomainService _userDomainService;
         private readonly IPasswordHasher _passwordHasher;
 
-        public RegisterUserCommandHandler(IUserRepository userRepository, IUserDomainService userDomainService, IPasswordHasher passwordHasher)
+        public RegisterUserCommandHandler(IUserRepository userRepository, IUserDomainService userDomainService,
+            IPasswordHasher passwordHasher)
         {
             _userRepository = userRepository;
             _userDomainService = userDomainService;

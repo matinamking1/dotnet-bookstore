@@ -11,7 +11,8 @@ namespace Shop.Application.Content.Sliders.Edit
         private readonly IFileStorage _fileStorage;
         private readonly IFileContentValidator _fileContentValidator;
 
-        public EditSliderCommandHandler(ISliderRepository sliderRepository, IFileStorage fileStorage, IFileContentValidator fileContentValidator)
+        public EditSliderCommandHandler(ISliderRepository sliderRepository, IFileStorage fileStorage,
+            IFileContentValidator fileContentValidator)
         {
             _sliderRepository = sliderRepository;
             _fileStorage = fileStorage;
@@ -23,15 +24,19 @@ namespace Shop.Application.Content.Sliders.Edit
             cancellationToken.ThrowIfCancellationRequested();
             var entity = await _sliderRepository.GetTracking(request.SliderId, cancellationToken);
             if (entity == null) return OperationResult.NotFound();
+
             async Task Persist(string imageName)
             {
                 entity.Edit(request.Title, request.Link, imageName);
                 cancellationToken.ThrowIfCancellationRequested();
                 await _sliderRepository.Save(cancellationToken);
             }
+
             if (request.ImageName == null) await Persist(entity.ImageName);
-            else await ImageUploadOperation.ExecuteImageAsync(_fileStorage, _fileContentValidator, request.ImageName, StorageAreas.Sliders,
-                Persist, entity.ImageName, cancellationToken);
+            else
+                await ImageUploadOperation.ExecuteImageAsync(_fileStorage, _fileContentValidator, request.ImageName,
+                    StorageAreas.Sliders,
+                    Persist, entity.ImageName, cancellationToken);
             return OperationResult.Success();
         }
     }

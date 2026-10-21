@@ -17,7 +17,12 @@
 - ساختار فعلی بر اساس بخش‌های کسب‌وکار Domain است: Catalog/Books، Catalog/Editions، Catalog/Categories، Catalog/Reviews، Marketplace/Sellers، Marketplace/Listings، Sales/Orders، Customers/Users، Customers/Wallets، Customers/Wishlists، Identity/Roles، Geography/Cities، Geography/States، Content/Banners، Content/Sliders و Shared/Files. این بخش‌ها microservice مستقل نیستند.
 - use case جدید را کنار قابلیت مرتبط قرار بده؛ برای قابلیت تازه از مسیر مسئولیت کسب‌وکار مطابق Domain مانند `Catalog/<Feature>/<UseCase>` استفاده کن. پوشه موازی برای قابلیت موجود یا دسته عمومی بی‌معنا مانند Managers نساز.
 - الگوی معمول هر عملیات: `<Action><Feature>Command`، `<Action><Feature>CommandHandler` و `<Action><Feature>CommandValidator` در پوشه همان عملیات است. فایل‌های ترکیبی فعلی را صرفاً برای یکسان‌سازی جابه‌جا نکن.
-- نام تاریخی Products در Commandها به Book و InventoryId به ListingId اشاره دارد. نام و قرارداد عمومی را فقط با بررسی همه مصرف‌کننده‌ها و تست‌ها تغییر بده؛ واژگان قدیمی را در قابلیت جدید تکثیر نکن.
+- نام‌ها از واژگان مدل فعلی بیایند: Book برای اثر، BookEdition برای نسخه انتشار و Listing برای عرضه فروشنده؛ Product و Inventory را برای این مفاهیم به کار نبر. شناسه عرضه ListingId است.
+- نام Command فعل و موضوع روشن داشته باشد: CreateBookCommand، AddBookImageCommand، CreateListingCommand، AddOrderItemCommand و AddUserAddressCommand. برای فرزند، نام مالک پیش از نام فرزند بیاید؛ مانند BookImage و OrderItem.
+- نام رفتار واقعی را بیان کند: RequestWalletDepositCommand فقط درخواست واریز ثبت می‌کند و به معنی تأیید یا افزایش قطعی موجودی نیست. از نام کلی مثل Process، Manage و نام گمراه‌کننده برای رفتار مالی پرهیز کن.
+- پسوند اعتبارسنج همیشه CommandValidator است؛ CommandInputValidator و CommandValidation نساز. نام فایل نوع مستقل با نام همان نوع برابر باشد؛ تغییر نام شامل constructor، Handler، Validator، namespace، مصرف‌کننده و تست است.
+- پوشه‌ها به شکل <BusinessArea>/<AggregatePlural>/<UseCase> باشند؛ فعل‌های کوتاه روشن مانند Create، Edit، AddImage، RemoveImage، AddItem، IncreaseItemQuantity و RequestDeposit. namespace دقیقاً با مسیر هماهنگ باشد.
+- collection با نام جمع و متغیر/فیلد با موضوع واقعی مدل نام‌گذاری شود؛ مانند book، _bookRepository و authorIds. تغییر نام قرارداد عمومی یا فیلد سریال‌شده نیازمند بررسی تمام مصرف‌کننده‌هاست؛ در گزارش، تغییرات ناسازگار قرارداد را اعلام کن.
 - `Shared/Files/StorageAreas` نام‌های منطقی محل ذخیره دارد؛ مسیر واقعی فقط در Infrastructure نگاشت می‌شود و این پوشه محل قواعد کسب‌وکار یا هماهنگی use caseها نیست.
 
 ## CQRS و Handler

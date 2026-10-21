@@ -7,8 +7,8 @@ public class CreateCityCommandValidator : AbstractValidator<CreateCityCommand>
 {
     public CreateCityCommandValidator()
     {
-            RuleFor(x => x.Name).MaximumLength(100);
-            RuleFor(x => x.StateId).GreaterThan(0);
+        RuleFor(x => x.Name).MaximumLength(100);
+        RuleFor(x => x.StateId).GreaterThan(0);
 
         RuleFor(x => x.Name)
             .NotEmpty()

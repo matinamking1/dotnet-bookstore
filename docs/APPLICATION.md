@@ -18,7 +18,24 @@
 | SiteEntities | Content/Banners، Content/Sliders |
 | _Utilities | Shared/Files |
 
-نام تاریخی Commandهای Product و Inventory فعلاً حفظ شده، اما namespaceها تغییر کرده‌اند؛ مصرف‌کنندگان بیرون مخزن باید usingهای خود را به‌روز کنند. مسیرهای فیزیکی تصاویر موجود تغییر نکرده‌اند.
+Commandها اکنون با مدل فعلی نام‌گذاری شده‌اند. نام‌های اصلی تغییرکرده:
+
+| نام قبلی | نام فعلی |
+|---|---|
+| CreateProductCommand / EditProductCommand | CreateBookCommand / EditBookCommand |
+| AddImageProductCommand / AddImageBookCommand | AddBookImageCommand |
+| RemoveImageProductCommand | RemoveBookImageCommand |
+| AddInventorySellerCommand / EditInventorySellerCommand | CreateListingCommand / EditListingCommand |
+| AddItemOrderCommand / RemoveItemOrderCommand | AddOrderItemCommand / RemoveOrderItemCommand |
+| IncreaseCountItemOrderCommand / DecreaseCountItemOrderCommand | IncreaseOrderItemQuantityCommand / DecreaseOrderItemQuantityCommand |
+| AddAddressUserCommand / EditAddressUserCommand / RemoveAddressUserCommand | AddUserAddressCommand / EditUserAddressCommand / RemoveUserAddressCommand |
+| ChargeWalletUserCommand | RequestWalletDepositCommand |
+| ChangeStatusCommentCommand | ChangeCommentStatusCommand |
+| AddChildCategoryCommand | CreateChildCategoryCommand |
+
+Handler و Validator متناظر نیز همین نام پایه را دارند. پسوند تمام Validatorها `CommandValidator` است. پوشه‌های `IncreaseCountItem`، `DecreaseCountItem` و `AddChild` به `IncreaseItemQuantity`، `DecreaseItemQuantity` و `CreateChild` تغییر کرده‌اند و namespaceها مطابق مسیر هستند.
+
+در قرارداد Commandها، `InventoryId` به `ListingId` و collection مشخصات کتاب از `BookSpecification` به `Specifications` تغییر کرده است؛ پارامتر سازنده آن `bookSpecifications` است. مصرف‌کنندگان بیرون مخزن باید نام نوع، using، named argument و نام فیلد ارسالی را مطابق قرارداد جدید به‌روز کنند. alias سازگاری با نام قدیمی اضافه نشده است. این تغییر نام، schema دیتابیس و مسیر فیزیکی تصاویر را تغییر نمی‌دهد.
 
 Application تنها به Common.Application و Shop.Domain ارجاع دارد. Handler از Repository و Domain Service استفاده می‌کند و به EF، SQL، Query یا Presentation وابسته نیست. Queryهای خواندنی در Shop.Query باقی مانده‌اند.
 

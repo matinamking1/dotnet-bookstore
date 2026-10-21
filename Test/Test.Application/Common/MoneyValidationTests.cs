@@ -18,15 +18,19 @@ namespace Test.Application.Common
         [InlineData("10000000000000000", false)]
         public void Monetary_input_validation_matches_domain_precision_without_rejecting_trailing_zeros(string input, bool valid)
         {
+            //Arrange
             var price = decimal.Parse(input, CultureInfo.InvariantCulture);
-            Assert.Equal(valid, Record.Exception(() => DomainGuard.Amount(price, "Price")) == null);
+            //Acct
+            var domainError = Record.Exception(() => DomainGuard.Amount(price, "Price"));
             var results = new[]
             {
-                new AddInventorySellerCommandValidator().Validate(new AddInventorySellerCommand(1, 2, price, 0, null, BookCondition.New, "New", null)),
-                new EditInventorySellerCommandValidator().Validate(new EditInventorySellerCommand(1, 2, price, 0, null, BookCondition.New, "New", null)),
-                new AddWishlistItemCommandInputValidator().Validate(new AddWishlistItemCommand(1, 2, null, price, null)),
-                new ChargeWalletUserCommandValidator().Validate(new ChargeWalletUserCommand(1, price, "Deposit", false, WalletType.Deposit))
+                new CreateListingCommandValidator().Validate(new CreateListingCommand(1, 2, price, 0, null, BookCondition.New, "New", null)),
+                new EditListingCommandValidator().Validate(new EditListingCommand(1, 2, price, 0, null, BookCondition.New, "New", null)),
+                new AddWishlistItemCommandValidator().Validate(new AddWishlistItemCommand(1, 2, null, price, null)),
+                new RequestWalletDepositCommandValidator().Validate(new RequestWalletDepositCommand(1, price, "Deposit", false, WalletType.Deposit))
             };
+            //Assert
+            Assert.Equal(valid, domainError == null);
             Assert.All(results, result => Assert.Equal(valid, result.IsValid));
         }
     }

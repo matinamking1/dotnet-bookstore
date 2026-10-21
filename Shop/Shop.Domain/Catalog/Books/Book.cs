@@ -1,7 +1,6 @@
 using Shop.Domain.Shared.ValueObject;
 using Common.Domain;
 using Common.Domain.Exceptions;
-using Shop.Domain.Catalog.Shared;
 using Shop.Domain.Catalog.Books.Services;
 using Shop.Domain.Catalog.Shared.ValueObject;
 

@@ -6,7 +6,7 @@ using NSubstitute;
 using Shop.Application.Sales.Orders.Checkout;
 using Shop.Application.Sales.Orders.Payments;
 using Shop.Application.Sales.Orders.Cancel;
-using Shop.Application.Sales.Orders.IncreaseCountItem;
+using Shop.Application.Sales.Orders.IncreaseItemQuantity;
 using Shop.Domain.Marketplace.Listings;
 using Shop.Domain.Marketplace.Sellers;
 using Shop.Domain.Marketplace.Sellers.Enums;
@@ -19,6 +19,7 @@ using Shop.Domain.Sales.Orders.ValueObject;
 using Shop.Domain.Marketplace.Listings.Repository;
 using Shop.Domain.Marketplace.Listings.Enums;
 using Shop.Domain.Sales.Orders.Policies;
+using Shop.Application.Sales.Orders.Payments.Services;
 
 namespace Test.Application.Sales
 {
@@ -160,13 +161,16 @@ namespace Test.Application.Sales
         [Fact]
         public async Task Increasing_cart_quantity_cannot_exceed_available_stock()
         {
+            //Arrange
             var order = Cart(); var listing = Listing(); var seller = Seller();
             _orders.CurrentOrderBy(1).Returns(order);
             _listings.GetAsync(11).Returns(listing);
             _sellers.GetAsync(3).Returns(seller);
             Id(order.OrderItems[0], 20);
-            var handler = new IncreaseCountItemOrderCommandHandler(_orders, _listings, _sellers, new Clock());
-            var result = await handler.Handle(new IncreaseCountItemOrderCommand { UserId = 1, ItemId = 20, Count = 1 }, default);
+            var handler = new IncreaseOrderItemQuantityCommandHandler(_orders, _listings, _sellers, new Clock());
+            //Acct
+            var result = await handler.Handle(new IncreaseOrderItemQuantityCommand { UserId = 1, ItemId = 20, Count = 1 }, default);
+            //Assert
             Assert.Equal(OperationResultStatus.Error, result.Status);
             Assert.Equal(1, order.OrderItems[0].Count);
             await _orders.DidNotReceive().Save();
