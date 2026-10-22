@@ -10,7 +10,8 @@ namespace Shop.Application.Customers.Wallets.RequestDeposit
         {
             RuleFor(x => x.UserId).GreaterThan(0);
             RuleFor(x => x.Price).PrecisionScale(18, 2, true);
-            RuleFor(x => x.Description).MaximumLength(500);
+            RuleFor(x => x.Description).Must(description => description == null || description.Trim().Length <= 500)
+                .WithMessage("حداکثر طول توضیحات ۵۰۰ نویسه است");
             RuleFor(x => x.WalletType).IsInEnum();
             RuleFor(x => x.IsFinally).Equal(false);
             RuleFor(x => x.WalletType).Equal(WalletType.Deposit);
