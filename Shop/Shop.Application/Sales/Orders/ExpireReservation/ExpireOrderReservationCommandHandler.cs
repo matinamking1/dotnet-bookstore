@@ -25,6 +25,7 @@ namespace Shop.Application.Sales.Orders.ExpireReservation
         {
             cancellationToken.ThrowIfCancellationRequested();
             var order = await _orders.GetTracking(request.OrderId, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
             if (order == null) return OperationResult.NotFound();
             if (order.Status != OrderStatus.AwaitingPayment || order.ReservationExpiresAt == null ||
                 order.ReservationExpiresAt > _time.GetUtcNow().UtcDateTime)
@@ -40,6 +41,7 @@ namespace Shop.Application.Sales.Orders.ExpireReservation
             foreach (var item in order.OrderItems)
             {
                 var listing = await _listings.GetTracking(item.ListingId, cancellationToken);
+                cancellationToken.ThrowIfCancellationRequested();
                 if (listing != null) listings.Add(listing);
             }
 

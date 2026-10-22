@@ -27,6 +27,7 @@ namespace Shop.Application.Sales.Orders.IncreaseItemQuantity
         {
             cancellationToken.ThrowIfCancellationRequested();
             var currentOrder = await _orderRepository.CurrentOrderBy(request.UserId, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
 
             if (currentOrder == null)
             {
@@ -36,13 +37,15 @@ namespace Shop.Application.Sales.Orders.IncreaseItemQuantity
             var item = currentOrder.OrderItems.FirstOrDefault(x => x.Id == request.ItemId);
             if (item == null) return OperationResult.NotFound();
             var listing = await _listings.GetAsync(item.ListingId, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
             if (listing == null) return OperationResult.NotFound();
             var seller = await _sellers.GetAsync(listing.SellerId, cancellationToken);
-            if (!listing.IsActive || seller?.SellerStatus != SellerStatus.Accepted || listing.SalePrice != item.Price ||
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!listing.IsActive || seller?.SellerStatus != SellerStatus.Accepted || listing.SalePrice != item.Price || listing.BookEditionId != item.Book.BookEditionId ||
                 listing.Condition != item.Book.Condition ||
                 listing.ConditionDescription != item.Book.ConditionDescription ||
                 (long)item.Count + request.Count > listing.AvailableCount(_time.GetUtcNow().UtcDateTime))
-                return OperationResult.Error("قیمت، وضعیت عرضه یا موجودی تغییر کرده است");
+                return OperationResult.Error("Ù‚ÛŒÙ…ØªØŒ ÙˆØ¶Ø¹ÛŒØª Ø¹Ø±Ø¶Ù‡ ÛŒØ§ Ù…ÙˆØ¬ÙˆØ¯ÛŒ ØªØºÛŒÛŒØ± Ú©Ø±Ø¯Ù‡ Ø§Ø³Øª");
             cancellationToken.ThrowIfCancellationRequested();
             currentOrder.IncreaseCountItem(request.ItemId, request.Count);
 

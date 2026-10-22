@@ -17,6 +17,7 @@ namespace Shop.Application.Sales.Orders.Deliver
         {
             cancellationToken.ThrowIfCancellationRequested();
             var order = await _orders.GetTracking(request.OrderId, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
             if (order == null || order.UserId != request.UserId) return OperationResult.NotFound();
             order.Deliver(request.SellerId);
             cancellationToken.ThrowIfCancellationRequested();

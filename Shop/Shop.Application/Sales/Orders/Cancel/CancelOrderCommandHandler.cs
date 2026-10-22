@@ -23,6 +23,7 @@ namespace Shop.Application.Sales.Orders.Cancel
         {
             cancellationToken.ThrowIfCancellationRequested();
             var order = await _orders.GetTracking(request.OrderId, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
             if (order == null || order.UserId != request.UserId) return OperationResult.NotFound();
             return await Cancel(order, cancellationToken);
         }
@@ -36,6 +37,7 @@ namespace Shop.Application.Sales.Orders.Cancel
             foreach (var item in order.OrderItems)
             {
                 var listing = await _listings.GetTracking(item.ListingId, cancellationToken);
+                cancellationToken.ThrowIfCancellationRequested();
                 if (listing != null) listings.Add(listing);
             }
 

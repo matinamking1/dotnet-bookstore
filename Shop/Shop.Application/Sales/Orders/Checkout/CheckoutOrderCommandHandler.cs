@@ -33,6 +33,7 @@ namespace Shop.Application.Sales.Orders.Checkout
         {
             cancellationToken.ThrowIfCancellationRequested();
             var order = await _orders.GetTracking(request.OrderId, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
             if (order == null || order.UserId != request.UserId) return OperationResult.NotFound();
             var address = new OrderAddress(new AddressDetails(request.CityId, request.PostalCode, request.PostalAddress,
                 request.PhoneNumber, request.Name, request.Family, request.NationalCode));
@@ -43,8 +44,10 @@ namespace Shop.Application.Sales.Orders.Checkout
             foreach (var item in order.OrderItems.OrderBy(x => x.ListingId))
             {
                 var listing = await _listings.GetTracking(item.ListingId, cancellationToken);
+                cancellationToken.ThrowIfCancellationRequested();
                 if (listing == null) return OperationResult.Error("عرضه وجود ندارد");
                 var seller = await _sellers.GetTracking(listing.SellerId, cancellationToken);
+                cancellationToken.ThrowIfCancellationRequested();
                 if (seller?.SellerStatus != SellerStatus.Accepted || !listing.IsActive ||
                     listing.SalePrice != item.Price || listing.BookEditionId != item.Book.BookEditionId ||
                     listing.Condition != item.Book.Condition ||

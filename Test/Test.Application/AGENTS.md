@@ -131,6 +131,17 @@
 - ChangeStatus عملیات مدیریتی مستقل است و فقط enum معتبر می‌گیرد؛ حفظ پروفایل، افزایش Version و UpdatedAt و رفتار فعلی درخواست وضعیت یکسان (Save و افزایش نسخه) تست شوند. مجوز HTTP از این تست‌ها نتیجه نشود؛ UserId در میزبان از هویت معتبر بیاید.
 - انتقال توکن، لغو پس از خواندن پیش از mutation، رد دامنه بدون Save، حفظ وضعیت در شکست اعتبارسنجی، خطای سرویس/Add/Read/Save و اجرای واقعی MediatR پوشش داده شوند. شکست Save تضمین rollback حافظه نیست و تست واحد تضمین رقابت SQL نمی‌دهد.
 
+## تست‌های Orders
+- مسیر Sales/Orders شامل AddItem، RemoveItem، IncreaseItemQuantity، DecreaseItemQuantity، Checkout، Cancel، ExpireReservation، ConfirmPayment، Ship و Deliver است؛ هر عملیات HandlerTests، ValidatorTests و PipelineTests مستقل و آماده‌سازی مشترک در Support دارد.
+- مدل Order/Listing/Seller و Value Objectها واقعی باشند؛ Repository، IOrderPaymentVerifier و TimeProvider جایگزین شوند. زمان رزرو ثابت باشد؛ تست واحد به درگاه یا SQL وصل نشود و اثبات transaction/concurrency واقعی معرفی نشود.
+- سبد فقط Pending قابل تغییر است؛ snapshot از کاتالوگ معتبر با قیمت SalePrice ساخته شود. افزایش تعداد باید قیمت، نسخه، وضعیت و توضیح عرضه و موجودی آزاد را دوباره بررسی کند. کاهش تعداد به صفر حذف آیتم محسوب نمی‌شود و رد می‌شود؛ حذف مسیر مستقل دارد.
+- Checkout تمام عرضه‌ها را پیش از mutation بررسی کند؛ رد عرضه دوم نباید عرضه اول را رزرو کند. نرخ ارسال هر فروشنده و مدت رزرو فقط از CheckoutPolicy و زمان از TimeProvider باشند؛ چند فروشنده، یک Save سفارش، Version فروشنده و رزرو Listing بررسی شوند.
+- آدرس Checkout با AddressDetails هماهنگ است: طول پس از Trim، نام/نام خانوادگی با حداقل فعلی Application دو و حداکثر ۵۰، آدرس حداکثر ۵۰۰، کدپستی ۱۰ رقم ASCII، تلفن مطابق DomainGuard.Phone و کد ملی مطابق checksum مشترک. کدپستی/کد ملی Trim نشوند؛ حداقل یک نویسه Domain با حداقل دو نویسه Application تفاوت دارد.
+- ConfirmPayment فقط نتیجه verifier را بپذیرد؛ OrderId، مرجع دقیق پاسخ درگاه، ارز IRR، مبلغ سفارش، وجود/تعداد/انقضای همه رزروها بررسی شوند. تکرار همان پرداخت دوباره راستی‌آزمایی ولی بدون کاهش موجودی یا Save مجدد موفق شود؛ مقایسه مرجع ذخیره‌شده normalization دامنه را رعایت کند. نتیجه mock اثبات مالکیت واقعی پرداخت نزد درگاه نیست.
+- Cancel فقط Pending/AwaitingPayment؛ لغو پرداخت‌شده نیازمند refund جداست. لغو تکراری بی‌اثر و انقضا فقط پس از رسیدن زمان AwaitingPayment عمل کند؛ مرز مساوی انقضا و آزادشدن تمام رزروها تست شوند.
+- Ship هویت مالک فروشنده و Deliver هویت صاحب سفارش را کنترل می‌کند؛ مرسوله باید متعلق به فروشنده همان سفارش باشد. تحویل بخشی سفارش را تا تحویل همه مرسوله‌ها Shipping نگه دارد؛ وضعیت و کد رهگیری نامعتبر بدون mutation/Save رد شوند.
+- شناسه‌های فرمان در میزبان از هویت معتبر بیایند؛ ConfirmPayment و ExpireReservation مجوز مناسب لازم دارند. Pipeline اثبات مجوز HTTP نیست. خطای Repository، لغو پس از خواندن پیش از mutation، توکن یکسان، حفظ وضعیت در رد و تفاوت Save ناموفق با rollback حافظه بررسی شوند.
+
 ## اجرا و گزارش
 - از ریشه: `dotnet test Test/Test.Application/Test.Application.csproj --no-restore`؛ در صورت محدودیت محیط، علت و فرمان واقعی گزارش شود و پکیج اینترنتی خودکار دریافت نشود.
 - تعداد موفق، ناموفق و skip، تغییر Validator و محدودیت پوشش گزارش شوند. تست‌های حذف‌شده قبلی کاربر در تعداد تست‌های موجود محاسبه یا بازیابی نشوند.

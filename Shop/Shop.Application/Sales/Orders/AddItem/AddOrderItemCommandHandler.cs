@@ -34,15 +34,20 @@ namespace Shop.Application.Sales.Orders.AddItem
         {
             cancellationToken.ThrowIfCancellationRequested();
             var listing = await _listings.GetAsync(request.ListingId, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
             if (listing == null) return OperationResult.NotFound();
             var seller = await _sellers.GetAsync(listing.SellerId, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
             if (seller?.SellerStatus != SellerStatus.Accepted || !listing.IsActive)
                 return OperationResult.Error("عرضه یا فروشنده فعال نیست");
             var edition = await _editions.GetAsync(listing.BookEditionId, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
             if (edition == null) return OperationResult.NotFound();
             var book = await _books.GetAsync(edition.BookId, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
             if (book == null) return OperationResult.NotFound();
             var order = await _orders.CurrentOrderBy(request.UserId, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
             var isNew = order == null;
             order ??= new Order(request.UserId);
             var existingCount = order.OrderItems.FirstOrDefault(x => x.ListingId == listing.Id)?.Count ?? 0;

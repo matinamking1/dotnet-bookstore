@@ -19,7 +19,9 @@ namespace Shop.Application.Sales.Orders.Ship
         {
             cancellationToken.ThrowIfCancellationRequested();
             var order = await _orders.GetTracking(request.OrderId, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
             var seller = await _sellers.GetAsync(request.SellerId, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
             if (order == null || seller == null || seller.UserId != request.UserId) return OperationResult.NotFound();
             order.Ship(request.SellerId, request.TrackingCode);
             cancellationToken.ThrowIfCancellationRequested();

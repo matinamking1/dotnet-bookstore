@@ -1,5 +1,7 @@
 using Common.Application.Validation;
+using Common.Domain.Exceptions;
 using FluentValidation;
+using Shop.Domain.Shared;
 
 namespace Shop.Application.Sales.Orders.Checkout
 {
@@ -10,50 +12,25 @@ namespace Shop.Application.Sales.Orders.Checkout
             RuleFor(x => x.UserId).GreaterThan(0);
             RuleFor(x => x.OrderId).GreaterThan(0);
             RuleFor(x => x.CityId).GreaterThan(0);
-            RuleFor(x => x.PostalAddress).MaximumLength(500);
-            RuleFor(x => x.Name).MaximumLength(80);
-            RuleFor(x => x.Family).MaximumLength(80);
-
-            RuleFor(x => x.PostalCode)
-                .NotEmpty()
-                .WithMessage(ValidationMessages.RequiredField("کدپستی"))
-                .Length(10)
-                .WithMessage("کد پستی باید دقیقاً ۱۰ رقم باشد.")
-                .Matches(@"^[0-9]{10}$")
-                .WithMessage("کد پستی باید فقط شامل ارقام باشد.");
-
-            RuleFor(x => x.PostalAddress)
-                .NotEmpty()
-                .WithMessage(ValidationMessages.RequiredField("آدرس پستی"))
-                .MaximumLength(500)
-                .WithMessage("آدرس پستی نمی‌تواند بیشتر از ۵۰۰ کاراکتر باشد.");
-
-            RuleFor(x => x.PhoneNumber)
-                .NotEmpty()
-                .WithMessage(ValidationMessages.RequiredField("تلفن"))
-                .ValidPhoneNumber();
-
-            RuleFor(x => x.Name)
-                .NotEmpty()
-                .NotNull()
-                .WithMessage(ValidationMessages.RequiredField("نام"))
-                .MaximumLength(50)
-                .MinimumLength(2)
-                .WithMessage("تعداد کاراکتر نامعبتر است");
-
-            RuleFor(x => x.Family)
-                .NotEmpty()
-                .NotNull()
-                .WithMessage(ValidationMessages.RequiredField("فامیل"))
-                .MaximumLength(50)
-                .MinimumLength(2)
-                .WithMessage("تعداد کاراکتر نامعبتر است");
-
-            RuleFor(x => x.NationalCode)
-                .NotEmpty()
-                .NotNull()
-                .WithMessage(ValidationMessages.RequiredField("کد ملی"))
-                .ValidNationalId();
+            RuleFor(x => x.PostalAddress).NotEmpty()
+                .Must(value => value == null || value.Trim().Length <= 500)
+                .WithMessage("حداکثر طول آدرس ۵۰۰ نویسه است");
+            RuleFor(x => x.Name).NotEmpty()
+                .Must(value => value == null || value.Trim().Length is >= 2 and <= 50)
+                .WithMessage("نام باید بین ۲ تا ۵۰ نویسه باشد");
+            RuleFor(x => x.Family).NotEmpty()
+                .Must(value => value == null || value.Trim().Length is >= 2 and <= 50)
+                .WithMessage("نام خانوادگی باید بین ۲ تا ۵۰ نویسه باشد");
+            RuleFor(x => x.PostalCode).NotEmpty()
+                .Must(value => value != null && value.Length == 10 && value.All(char.IsAsciiDigit))
+                .WithMessage("کد پستی باید دقیقاً ۱۰ رقم باشد");
+            RuleFor(x => x.PhoneNumber).NotEmpty().Custom((value, context) =>
+            {
+                if (value == null) return;
+                try { _ = DomainGuard.Phone(value); }
+                catch (InvalidDomainException error) { context.AddFailure(error.Message); }
+            });
+            RuleFor(x => x.NationalCode).NotEmpty().ValidNationalId();
         }
     }
 }
