@@ -18,6 +18,7 @@ namespace Shop.Application.Customers.Wishlists.RemoveItem
         {
             cancellationToken.ThrowIfCancellationRequested();
             var wishlist = await _wishlists.GetByUser(request.UserId, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
             if (wishlist == null) return OperationResult.NotFound();
             wishlist.Remove(request.ItemId);
             cancellationToken.ThrowIfCancellationRequested();

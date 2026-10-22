@@ -27,12 +27,16 @@ namespace Shop.Application.Customers.Wishlists.AddItem
             CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (await _users.GetAsync(request.UserId, cancellationToken) == null ||
-                await _books.GetAsync(request.BookId, cancellationToken) == null)
-                return OperationResult<long>.NotFound();
+            var user = await _users.GetAsync(request.UserId, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            if (user == null) return OperationResult<long>.NotFound();
+            var book = await _books.GetAsync(request.BookId, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            if (book == null) return OperationResult<long>.NotFound();
             if (request.BookEditionId.HasValue)
             {
                 var edition = await _editions.GetAsync(request.BookEditionId.Value, cancellationToken);
+                cancellationToken.ThrowIfCancellationRequested();
                 if (edition?.BookId != request.BookId)
                     return OperationResult<long>.Error("نسخه متعلق به کتاب انتخابی نیست");
             }
