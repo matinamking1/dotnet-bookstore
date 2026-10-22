@@ -25,6 +25,7 @@ namespace Shop.Application.Catalog.Categories.Edit
             if (category == null)
                 return OperationResult.NotFound();
 
+            cancellationToken.ThrowIfCancellationRequested();
             category.Edit(request.Title, new Slug(request.Slug),
                 request.SeoData ??
                 throw new Common.Application.Validation.InvalidCommandException("SEO نباید null باشد"),

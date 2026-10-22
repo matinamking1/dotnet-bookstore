@@ -8,9 +8,12 @@ namespace Shop.Application.Catalog.Categories.Create
     {
         public CreateCategoryCommandValidator()
         {
-            RuleFor(x => x.Title).MaximumLength(200);
+            RuleFor(x => x.Title).Must(title => title == null || title.Trim().Length <= 200)
+                .WithMessage("عنوان دسته‌بندی نباید بیش از ۲۰۰ نویسه باشد");
             RuleFor(x => x.Slug).ValidSlug();
-            RuleFor(x => x.SeoData).NotNull();
+            RuleFor(x => x.SeoData).NotNull()
+                .Must(seo => seo == null || (!string.IsNullOrWhiteSpace(seo.Canonical) && seo.Canonical.Trim().Length <= 500))
+                .WithMessage("SEO دسته‌بندی باید Canonical معتبر با حداکثر ۵۰۰ نویسه داشته باشد");
 
             RuleFor(x => x.Title)
                 .NotEmpty()

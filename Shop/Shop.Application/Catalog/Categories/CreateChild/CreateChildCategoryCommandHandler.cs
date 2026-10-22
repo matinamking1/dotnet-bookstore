@@ -26,6 +26,7 @@ namespace Shop.Application.Catalog.Categories.CreateChild
             if (category == null)
                 return OperationResult.NotFound();
 
+            cancellationToken.ThrowIfCancellationRequested();
             category.AddChild(request.Title, new Slug(request.Slug),
                 request.SeoData ??
                 throw new Common.Application.Validation.InvalidCommandException("SEO نباید null باشد"),
