@@ -9,7 +9,8 @@ namespace Shop.Application.Marketplace.Sellers.Edit
         {
             RuleFor(x => x.SellerId).GreaterThan(0);
             RuleFor(x => x.UserId).GreaterThan(0);
-            RuleFor(x => x.ShopName).MaximumLength(200);
+            RuleFor(x => x.ShopName).Must(name => name == null || name.Trim().Length <= 200)
+                .WithMessage("حداکثر طول نام فروشگاه ۲۰۰ نویسه است");
 
             RuleFor(x => x.ShopName)
                 .NotEmpty()

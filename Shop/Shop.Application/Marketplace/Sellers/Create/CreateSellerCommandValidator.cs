@@ -8,7 +8,8 @@ namespace Shop.Application.Marketplace.Sellers.Create
         public CreateSellerCommandValidator()
         {
             RuleFor(x => x.UserId).GreaterThan(0);
-            RuleFor(x => x.ShopName).MaximumLength(200);
+            RuleFor(x => x.ShopName).Must(name => name == null || name.Trim().Length <= 200)
+                .WithMessage("حداکثر طول نام فروشگاه ۲۰۰ نویسه است");
 
             RuleFor(x => x.ShopName)
                 .NotEmpty()

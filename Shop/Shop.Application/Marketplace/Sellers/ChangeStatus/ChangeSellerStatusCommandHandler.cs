@@ -13,6 +13,7 @@ namespace Shop.Application.Marketplace.Sellers.ChangeStatus
         {
             cancellationToken.ThrowIfCancellationRequested();
             var seller = await _sellers.GetTracking(request.SellerId, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
             if (seller == null) return OperationResult.NotFound();
             seller.ChangeStatus(request.Status);
             cancellationToken.ThrowIfCancellationRequested();

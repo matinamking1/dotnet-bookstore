@@ -21,6 +21,7 @@ namespace Shop.Application.Marketplace.Sellers.Create
             cancellationToken.ThrowIfCancellationRequested();
             var seller = new Seller(request.NationalCode, request.UserId, request.ShopName, _sellerDomainService);
 
+            cancellationToken.ThrowIfCancellationRequested();
             _sellerRepository.Add(seller);
 
             cancellationToken.ThrowIfCancellationRequested();

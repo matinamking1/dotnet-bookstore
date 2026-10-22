@@ -20,6 +20,7 @@ namespace Shop.Application.Marketplace.Sellers.Edit
             cancellationToken.ThrowIfCancellationRequested();
             var seller = await _sellerRepository.GetTracking(request.SellerId, cancellationToken);
 
+            cancellationToken.ThrowIfCancellationRequested();
             if (seller == null || seller.UserId != request.UserId)
             {
                 return OperationResult.NotFound();
