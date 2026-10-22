@@ -4,7 +4,7 @@ using FluentAssertions;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
-using Shop.Application.Sales.Orders.Payments;
+using Shop.Application.Sales.Orders.ConfirmPayment;
 using Test.Application.Sales.Orders.Support;
 
 namespace Test.Application.Sales.Orders.ConfirmPayment
