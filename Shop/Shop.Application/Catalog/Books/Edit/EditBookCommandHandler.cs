@@ -35,6 +35,7 @@ namespace Shop.Application.Catalog.Books.Edit
                 return OperationResult.Error("نویسنده انتخاب‌شده وجود ندارد");
             var book = await _bookRepository.GetTracking(request.BookId, cancellationToken);
             if (book == null) return OperationResult.NotFound();
+            cancellationToken.ThrowIfCancellationRequested();
             var specifications = request.Specifications.Select(x => new BookSpecification(x.Key, x.Value)).ToList();
             book.Edit(_bookDomainService, request.Title, request.Description, request.CategoryId,
                 request.SubCategoryId, request.SecondarySubCategoryId, new Slug(request.Slug), request.SeoData);

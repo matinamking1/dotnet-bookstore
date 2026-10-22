@@ -27,6 +27,7 @@
 
   <ItemGroup>
     <Folder Include="Catalog\Authors\Edit\" />
+    <Folder Include="Catalog\Books\" />
   </ItemGroup>
 
 </Project>

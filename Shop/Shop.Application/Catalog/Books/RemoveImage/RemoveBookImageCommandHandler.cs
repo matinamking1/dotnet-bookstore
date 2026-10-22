@@ -28,6 +28,7 @@ namespace Shop.Application.Catalog.Books.RemoveImage
                 return OperationResult.NotFound();
             }
 
+            cancellationToken.ThrowIfCancellationRequested();
             var oldBookImage = book.RemoveImage(request.BookImageId);
 
             cancellationToken.ThrowIfCancellationRequested();

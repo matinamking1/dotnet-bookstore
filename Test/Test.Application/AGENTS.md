@@ -29,6 +29,14 @@
 - فراخوانی مستقیم Handler، FluentValidation را اجرا نمی‌کند. تست Validator و Handler جای تست pipeline نیستند؛ با ApplicationBootstrapper واقعی و IMediator بررسی کن ورودی معتبر ذخیره می‌شود و ورودی نامعتبر InvalidCommandException می‌دهد و Repository/Domain Service فراخوانی نمی‌شوند.
 - substitute تضمین transaction، rollback دیتابیس یا concurrency واقعی نیست. هیچ تستی به درگاه، شبکه یا production وصل نشود.
 
+## تست‌های Books و فایل
+- الگوی Catalog/Books شامل Create، Edit، AddImage و RemoveImage است؛ هر عملیات فایل‌های HandlerTests، ValidatorTests و PipelineTests مستقل دارد. helperهای کوچک مشترک این حوزه در Catalog/Books/Support بمانند؛ BaseTest عمومی یا وابستگی به فایل واقعی نساز.
+- برای متن و مشخصات کتاب، طول پس از Trim، کلید تکراری با مقایسه بدون حساسیت به حروف و فاصله ابتدا/انتها، شناسه نویسندگان و متفاوت بودن سطوح دسته‌بندی بررسی شوند. وجود واقعی نویسنده/مسیر دسته‌بندی در Handler/Domain Service بررسی می‌شود.
+- در تست فایل، IUploadedFile، IFileStorage و IFileContentValidator را جایگزین کن؛ صحت decoder و محدودیت بایت واقعی متعلق به Infrastructure است. صرف اعتبار نام فایل یا mock معتبر، اثبات صحت محتوای واقعی تصویر نیست.
+- انتقال همان توکن به اعتبارسنجی، آپلود و Repository؛ حذف جبرانی فایل جدید با CancellationToken.None در شکست ذخیره؛ و حذف فایل قبلی فقط پس از Save موفق بررسی شوند.
+- FileCleanupException بعد از Save موفق، DataWasSaved=true دارد؛ تست آن را شکست ذخیره یا rollback تلقی نکند. Save ناموفق نیز تضمین نمی‌کند مدل tracked در حافظه به وضعیت قبل برگردد.
+- در ویرایش بدون تصویر جدید، نبود هرگونه عملیات فایل و حفظ تصویر قبلی؛ در افزودن تصویر، ترتیب تکراری؛ و در حذف، تعلق تصویر به همان کتاب بررسی شوند.
+
 ## اجرا و گزارش
 - از ریشه: `dotnet test Test/Test.Application/Test.Application.csproj --no-restore`؛ در صورت محدودیت محیط، علت و فرمان واقعی گزارش شود و پکیج اینترنتی خودکار دریافت نشود.
 - تعداد موفق، ناموفق و skip، تغییر Validator و محدودیت پوشش گزارش شوند. تست‌های حذف‌شده قبلی کاربر در تعداد تست‌های موجود محاسبه یا بازیابی نشوند.

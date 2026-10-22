@@ -16,7 +16,7 @@ namespace Shop.Application.Catalog.Books.AddImage
 
             RuleFor(x => x.Sequence)
                 .GreaterThanOrEqualTo(0)
-                .WithMessage("باید بزرگتر از 0 باشد");
+                .WithMessage("ترتیب تصویر باید صفر یا بیشتر باشد");
         }
     }
 }

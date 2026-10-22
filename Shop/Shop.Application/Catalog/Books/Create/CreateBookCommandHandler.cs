@@ -33,6 +33,7 @@ namespace Shop.Application.Catalog.Books.Create
             cancellationToken.ThrowIfCancellationRequested();
             if (!await _authors.AllExistAsync(request.AuthorIds, cancellationToken))
                 return OperationResult.Error("نویسنده انتخاب‌شده وجود ندارد");
+            cancellationToken.ThrowIfCancellationRequested();
             var book = new Book(_bookDomainService, request.Title, "pending.jpg", request.Description,
                 request.CategoryId, request.SubCategoryId, request.SecondarySubCategoryId, new Slug(request.Slug),
                 request.SeoData);

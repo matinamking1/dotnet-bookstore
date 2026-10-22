@@ -26,6 +26,7 @@ namespace Shop.Application.Catalog.Books.AddImage
             var book = await _bookRepository.GetTracking(request.BookId, cancellationToken);
             if (book == null) return OperationResult.NotFound();
 
+            cancellationToken.ThrowIfCancellationRequested();
             await ImageUploadOperation.ExecuteImageAsync(
                 _fileStorage,
                 _fileContentValidator,
