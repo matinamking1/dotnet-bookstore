@@ -95,6 +95,13 @@
 - تغییر فقط از طریق Root Wishlist و فهرست بارگذاری‌شده با UserId انجام شود. حذف آیتم خارج از همان فهرست، ورودی نامعتبر و حذف تکراری باید بدون Save و mutation رد شوند. افزودن فهرست تازه AddAsync و Save و فهرست موجود فقط Save می‌خواهد؛ شناسه آیتم جدید پس از Save شبیه‌سازی و در Data نتیجه بررسی شود.
 - حفظ سایر آیتم‌ها، افزایش Version فقط در موفقیت، انتقال CancellationToken، لغو پس از هر خواندن و شکست Repository پوشش داده شوند. mock اثبات تراکنش، قید یکتا یا concurrency SQL نیست؛ UserId باید در میزبان از هویت معتبر استخراج شود و تست MediatR جای مجوزدهی HTTP نیست.
 
+## تست‌های Cities
+- مسیر Geography/Cities شامل Create و Edit با HandlerTests، ValidatorTests و PipelineTests مستقل است؛ Support فقط ورودی و Repository/Domain Service مشترک را آماده کند.
+- نام شهر الزامی و حداکثر ۱۰۰ نویسه پس از Trim است؛ شناسه استان و در Edit شناسه شهر مثبت باشند. طول مرزی، null، whitespace، حفظ Command و خطاهای چند property بررسی شوند.
+- وجود استان و تکراری نبودن نام در همان استان توسط CityIsValidForState بررسی می‌شود؛ Create شناسه مستثناشده 0 و Edit شناسه خود شهر را می‌فرستد. جابه‌جایی استان از رفتار Edit فعلی مجاز است ولی باید دوباره همین سرویس را بررسی کند؛ یکتایی سراسری نام شهر اختراع نکن.
+- Create از Add همگام و Save async استفاده می‌کند؛ Edit از GetTracking و Save، بدون Add. مدل واقعی، نام نرمال‌شده، حفظ وضعیت در رد Domain و لغو پس از خواندن، NotFound، شکست Add/Save و انتقال همان CancellationToken بررسی شوند. Domain Service فعلی همگام است و توکن نمی‌گیرد.
+- substitute وجود واقعی استان یا constraint SQL را ثابت نمی‌کند؛ تست MediatR اثبات مجوز مدیریتی HTTP نیست. City فعلی Version ندارد؛ برای مشابه‌سازی مدل‌های دیگر، assertion نسخه یا قرارداد خروجی شناسه اضافه نکن.
+
 ## اجرا و گزارش
 - از ریشه: `dotnet test Test/Test.Application/Test.Application.csproj --no-restore`؛ در صورت محدودیت محیط، علت و فرمان واقعی گزارش شود و پکیج اینترنتی خودکار دریافت نشود.
 - تعداد موفق، ناموفق و skip، تغییر Validator و محدودیت پوشش گزارش شوند. تست‌های حذف‌شده قبلی کاربر در تعداد تست‌های موجود محاسبه یا بازیابی نشوند.

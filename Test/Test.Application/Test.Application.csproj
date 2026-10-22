@@ -34,6 +34,7 @@
     <Folder Include="Customers\Wishlists\" />
     <Folder Include="Customers\Wallets\" />
     <Folder Include="Customers\Users\" />
+    <Folder Include="Geography\Cities\" />
   </ItemGroup>
 
 </Project>

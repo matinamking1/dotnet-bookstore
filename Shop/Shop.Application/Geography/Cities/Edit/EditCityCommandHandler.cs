@@ -20,6 +20,7 @@ namespace Shop.Application.Geography.Cities.Edit
             cancellationToken.ThrowIfCancellationRequested();
             var city = await _cityRepository.GetTracking(request.CityId, cancellationToken);
 
+            cancellationToken.ThrowIfCancellationRequested();
             if (city == null)
             {
                 return OperationResult.NotFound();
