@@ -29,6 +29,7 @@
     <Folder Include="Catalog\Authors\Edit\" />
     <Folder Include="Catalog\Books\" />
     <Folder Include="Catalog\Categories\" />
+    <Folder Include="Content\Banners\" />
   </ItemGroup>
 
 </Project>

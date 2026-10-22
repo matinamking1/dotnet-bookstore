@@ -25,8 +25,11 @@ namespace Shop.Application.Content.Banners.Edit
             var entity = await _bannerRepository.GetTracking(request.BannerId, cancellationToken);
             if (entity == null) return OperationResult.NotFound();
 
+            cancellationToken.ThrowIfCancellationRequested();
+
             async Task Persist(string imageName)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 entity.Edit(request.Link, imageName, request.BannerPosition);
                 cancellationToken.ThrowIfCancellationRequested();
                 await _bannerRepository.Save(cancellationToken);

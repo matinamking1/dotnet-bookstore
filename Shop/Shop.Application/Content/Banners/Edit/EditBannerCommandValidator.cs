@@ -11,7 +11,8 @@ namespace Shop.Application.Content.Banners.Edit
             RuleFor(x => x.BannerPosition).IsInEnum();
 
             RuleFor(x => x.Link)
-                .MaximumLength(500)
+                .Must(link => link == null || link.Trim().Length <= 500)
+                .WithMessage(ValidationMessages.MaximumLength("لینک", 500))
                 .NotEmpty()
                 .NotNull()
                 .WithMessage(ValidationMessages.RequiredField("لینک"));
