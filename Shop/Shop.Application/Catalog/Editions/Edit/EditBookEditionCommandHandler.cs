@@ -22,10 +22,12 @@ namespace Shop.Application.Catalog.Editions.Edit
             cancellationToken.ThrowIfCancellationRequested();
             var edition = await _editions.GetTracking(request.Id, cancellationToken);
             if (edition == null) return OperationResult.NotFound();
+            cancellationToken.ThrowIfCancellationRequested();
             var isbn = BookEdition.NormalizeIsbn(request.Isbn);
             if (isbn != null &&
                 await _editions.ExistsAsync(x => x.Id != request.Id && x.Isbn == isbn, cancellationToken))
                 return OperationResult.Error("شابک تکراری است");
+            cancellationToken.ThrowIfCancellationRequested();
             edition.Edit(isbn, request.Publisher, request.Translator, request.Language,
                 request.PublicationYear, request.EditionNumber, request.PageCount, request.Format);
             cancellationToken.ThrowIfCancellationRequested();
