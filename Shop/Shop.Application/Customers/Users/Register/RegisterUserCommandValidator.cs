@@ -1,5 +1,5 @@
-using Common.Application.Validation;
 using FluentValidation;
+using Shop.Application.Customers.Users.Validation;
 
 namespace Shop.Application.Customers.Users.Register
 {
@@ -7,24 +7,8 @@ namespace Shop.Application.Customers.Users.Register
     {
         public RegisterUserCommandValidator()
         {
-            RuleFor(x => x.Email).MaximumLength(256);
-            RuleFor(x => x.Password).MaximumLength(30);
-
-            RuleFor(x => x.Email)
-                .NotEmpty()
-                .NotNull()
-                .WithMessage(ValidationMessages.RequiredField("ایمیل"))
-                .EmailAddress()
-                .WithMessage("ایمیل نامعتبر است");
-
-            RuleFor(x => x.Password)
-                .NotEmpty()
-                .NotNull()
-                .WithMessage(ValidationMessages.RequiredField("گذرواژه"))
-                .MinimumLength(8)
-                .WithMessage("حداقل شامل 8 کاراکتر")
-                .MaximumLength(30)
-                .WithMessage("حداکثر شامل 30 کاراکتر");
+            RuleFor(x => x.Email).NotEmpty().ValidUserEmail();
+            RuleFor(x => x.Password).NotEmpty().MinimumLength(8).MaximumLength(30);
         }
     }
 }

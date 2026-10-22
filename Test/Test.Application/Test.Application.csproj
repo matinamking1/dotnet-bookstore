@@ -31,6 +31,7 @@
     <Folder Include="Catalog\Categories\" />
     <Folder Include="Content\Banners\" />
     <Folder Include="Content\Sliders\" />
+    <Folder Include="Customers\Users\" />
   </ItemGroup>
 
 </Project>

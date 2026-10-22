@@ -24,9 +24,11 @@ namespace Shop.Application.Customers.Users.Register
         {
             cancellationToken.ThrowIfCancellationRequested();
             var password = _passwordHasher.Hash(request.Password);
+            cancellationToken.ThrowIfCancellationRequested();
 
             var userRegister = User.Register(request.Email, password, _userDomainService);
 
+            cancellationToken.ThrowIfCancellationRequested();
             _userRepository.Add(userRegister);
             cancellationToken.ThrowIfCancellationRequested();
             await _userRepository.Save(cancellationToken);

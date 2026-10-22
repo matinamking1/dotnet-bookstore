@@ -23,6 +23,7 @@ namespace Shop.Application.Customers.Users.AddAddress
                 return OperationResult.NotFound();
             }
 
+            cancellationToken.ThrowIfCancellationRequested();
             var address = new AddressDetails(request.CityId, request.PostalCode,
                 request.PostalAddress, request.PhoneNumber, request.Name, request.Family, request.NationalCode);
 

@@ -24,9 +24,11 @@ namespace Shop.Application.Customers.Users.Create
         {
             cancellationToken.ThrowIfCancellationRequested();
             var password = _passwordHasher.Hash(request.Password);
+            cancellationToken.ThrowIfCancellationRequested();
             var user = new User(request.Name, request.Family, request.PhoneNumber, request.Email, password,
                 request.Gender, _userDomainService);
 
+            cancellationToken.ThrowIfCancellationRequested();
             _userRepository.Add(user);
 
             cancellationToken.ThrowIfCancellationRequested();

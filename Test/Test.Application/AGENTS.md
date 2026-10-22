@@ -72,6 +72,15 @@
 - StorageAreas.Sliders، انتقال CancellationToken، Save پیش از حذف فایل قبلی، جبران فایل جدید در شکست Domain/Add/Save یا لغو و حفظ هر دو خطا هنگام شکست جبران پوشش داده شوند. FileCleanupException پس از Save، DataWasSaved=true دارد و به معنی rollback نیست.
 - مانند Banners، ثبت فعلی CreateSlider از Add همگام و Save async استفاده می‌کند. Decoder و فایل واقعی در تست Infrastructure بررسی می‌شوند؛ Pipeline باید رد اولیه و رد بررسی مجدد تصویر در Handler را پیش از ذخیره نشان دهد.
 
+## تست‌های Users
+- مسیر Customers/Users شامل Create، Register، Edit، AddAddress، EditAddress و RemoveAddress با HandlerTests، ValidatorTests و PipelineTests مستقل است؛ داده‌ها و substituteهای مشترک فقط در Support همین حوزه باشند.
+- Register پروفایل ناقص معتبر ایجاد می‌کند؛ Create پروفایل کامل دارد. هر دو باید فقط خروجی IPasswordHasher را در Domain ذخیره کنند؛ رمز ورودی ۸ تا ۳۰ نویسه است و نباید Trim یا بی‌صدا تغییر کند. تست mock صحت الگوریتم hash یا احراز هویت HTTP را ثابت نمی‌کند.
+- نام/نام خانوادگی پروفایل حداکثر ۸۰ نویسه پس از Trim، ایمیل مطابق NormalizeEmail دامین (Trim، lowercase، حداکثر ۲۵۶ و بررسی مشترک ایمیل) و تلفن مطابق DomainGuard.Phone باشد. یکتایی ایمیل/تلفن و حفظ مقادیر خود کاربر هنگام ویرایش بررسی شوند.
+- برای گیرنده آدرس، حداقل فعلی Application دو و حداکثر ۵۰ نویسه پس از Trim است؛ Domain صرفاً متن غیرخالی می‌خواهد. آدرس حداکثر ۵۰۰ نویسه، کدپستی دقیقاً ۱۰ رقم ASCII و کد ملی با checksum واقعی بررسی شوند؛ کدپستی/کد ملی را برخلاف Domain خودکار Trim نکن.
+- آدرس فقط از طریق Root کاربر تغییر کند. شناسه آدرس خارج از مجموعه همان کاربر باید رد شود؛ سایر آدرس‌ها و انتخاب فعالشان حفظ شوند. UserId فرمان باید از هویت معتبر میزبان بیاید؛ مثبت بودن عدد یا تست MediatR جای مجوزدهی نیست.
+- ویرایش بدون آواتار، تصویر و رمز قبلی را حفظ کند و file/content-validator/hasher را فراخوانی نکند. در جایگزینی آواتار، avatar.png مشترک حذف نشود؛ mutation پروفایل فقط پس از اعتبارسنجی و آپلود موفق، در callback persistence انجام شود.
+- Version و انتقال همان CancellationToken به Repository، عدم mutation پس از لغو خواندن، جبران فایل تازه در شکست، حذف قدیمی پس از Save و تفاوت FileCleanupException با rollback بررسی شوند. تست واحد را اثبات تراکنش SQL یا وجود واقعی شهر/کاربر در دیتابیس معرفی نکن.
+
 ## اجرا و گزارش
 - از ریشه: `dotnet test Test/Test.Application/Test.Application.csproj --no-restore`؛ در صورت محدودیت محیط، علت و فرمان واقعی گزارش شود و پکیج اینترنتی خودکار دریافت نشود.
 - تعداد موفق، ناموفق و skip، تغییر Validator و محدودیت پوشش گزارش شوند. تست‌های حذف‌شده قبلی کاربر در تعداد تست‌های موجود محاسبه یا بازیابی نشوند.

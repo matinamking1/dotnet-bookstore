@@ -1,0 +1,87 @@
+using FluentAssertions;
+using FluentValidation.TestHelper;
+using Shop.Application.Customers.Users.AddAddress;
+using Test.Application.Customers.Users.Support;
+
+namespace Test.Application.Customers.Users.AddAddress
+{
+    public class AddUserAddressCommandValidatorTests
+    {
+        public static IEnumerable<object[]> ValidCommands() => AddressCommandInput.ValidInputs()
+            .Select(input => new object[] { input.AddAddress() });
+
+        public static IEnumerable<object[]> InvalidCommands()
+        {
+            foreach (var (input, property) in AddressCommandInput.InvalidInputs())
+                yield return new object[] { input.AddAddress(), property };
+            foreach (var id in new[] { 0L, -1L, long.MinValue })
+                yield return new object[] { new AddressCommandInput { UserId = id }.AddAddress(), "UserId" };
+        }
+
+        [Theory]
+        [MemberData(nameof(ValidCommands))]
+        public async Task Validate_WhenCommandIsValid_HasNoErrors(AddUserAddressCommand command)
+        {
+            //Arrange
+            var context = new UserCommandTestContext();
+            var validator = new AddUserAddressCommandValidator();
+
+            //Acct
+            var result = await validator.TestValidateAsync(command);
+
+            //Assert
+            result.ShouldNotHaveAnyValidationErrors();
+        }
+
+        [Theory]
+        [MemberData(nameof(InvalidCommands))]
+        public async Task Validate_WhenPropertyIsInvalid_ReportsOnlyThatProperty(AddUserAddressCommand command,
+            string property)
+        {
+            //Arrange
+            var context = new UserCommandTestContext();
+            var validator = new AddUserAddressCommandValidator();
+
+            //Acct
+            var result = await validator.TestValidateAsync(command);
+
+            //Assert
+            result.ShouldHaveValidationErrorFor(property).Only();
+        }
+
+        [Theory]
+        [InlineData(1L)]
+        [InlineData(long.MaxValue)]
+        public async Task Validate_WhenIdentifiersArePositive_HasNoErrors(long id)
+        {
+            //Arrange
+            var context = new UserCommandTestContext();
+            var validator = new AddUserAddressCommandValidator();
+            var command = new AddressCommandInput { UserId = id, Id = id }.AddAddress();
+
+            //Acct
+            var result = await validator.TestValidateAsync(command);
+
+            //Assert
+            result.ShouldNotHaveAnyValidationErrors();
+        }
+
+
+        [Fact]
+        public async Task Validate_WhenSeveralFieldsAreInvalid_ReportsAllAffectedProperties()
+        {
+            //Arrange
+            var context = new UserCommandTestContext();
+            var validator = new AddUserAddressCommandValidator();
+            var command = new AddressCommandInput
+                { Name = " ", Family = " ", PostalCode = "invalid", NationalCode = "invalid" }.AddAddress();
+
+            //Acct
+            var result = await validator.TestValidateAsync(command);
+
+            //Assert
+            result.Errors.Select(error => error.PropertyName).Distinct().Should()
+                .BeEquivalentTo("Name", "Family", "PostalCode", "NationalCode");
+        }
+    }
+}

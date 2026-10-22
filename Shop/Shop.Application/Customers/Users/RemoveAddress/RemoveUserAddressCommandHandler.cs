@@ -22,6 +22,7 @@ namespace Shop.Application.Customers.Users.RemoveAddress
                 return OperationResult.NotFound();
             }
 
+            cancellationToken.ThrowIfCancellationRequested();
             user.RemoveAddress(request.GeneralInformationId);
 
             cancellationToken.ThrowIfCancellationRequested();
