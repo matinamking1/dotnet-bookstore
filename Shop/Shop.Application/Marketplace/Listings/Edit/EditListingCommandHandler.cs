@@ -18,6 +18,7 @@ namespace Shop.Application.Marketplace.Listings.Edit
         {
             cancellationToken.ThrowIfCancellationRequested();
             var listing = await _listings.GetTracking(request.ListingId, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
             if (listing == null || listing.SellerId != request.SellerId) return OperationResult.NotFound();
             listing.Edit(request.Count, request.Price, request.DiscountPercentage, request.Condition,
                 request.ConditionDescription, request.ActualImageName, _time.GetUtcNow().UtcDateTime);

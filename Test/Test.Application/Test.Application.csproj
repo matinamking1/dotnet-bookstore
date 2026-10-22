@@ -37,6 +37,8 @@
     <Folder Include="Geography\Cities\" />
     <Folder Include="Geography\States\" />
     <Folder Include="Identity\Roles\" />
+    <Folder Include="Marketplace\Listings\" />
+    <Folder Include="Marketplace\Sellers\" />
   </ItemGroup>
 
 </Project>

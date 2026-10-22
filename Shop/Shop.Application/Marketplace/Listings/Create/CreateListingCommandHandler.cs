@@ -25,8 +25,11 @@ namespace Shop.Application.Marketplace.Listings.Create
         {
             cancellationToken.ThrowIfCancellationRequested();
             var seller = await _sellers.GetTracking(request.SellerId, cancellationToken);
-            if (seller == null || await _editions.GetAsync(request.BookEditionId, cancellationToken) == null)
-                return OperationResult.NotFound();
+            cancellationToken.ThrowIfCancellationRequested();
+            if (seller == null) return OperationResult.NotFound();
+            var edition = await _editions.GetAsync(request.BookEditionId, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            if (edition == null) return OperationResult.NotFound();
             if (seller.SellerStatus != SellerStatus.Accepted) return OperationResult.Error("فروشنده تأیید نشده است");
             var listing = new Listing(request.SellerId, request.BookEditionId, request.Count, request.Price,
                 request.DiscountPercentage, request.Condition, request.ConditionDescription, request.ActualImageName);
