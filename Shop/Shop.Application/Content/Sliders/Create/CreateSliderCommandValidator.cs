@@ -7,7 +7,8 @@ namespace Shop.Application.Content.Sliders.Create
     {
         public CreateSliderCommandValidator(Common.Application.Files.IFileContentValidator fileContentValidator)
         {
-            RuleFor(x => x.Title).MaximumLength(120);
+            RuleFor(x => x.Title).Must(title => title == null || title.Trim().Length <= 120)
+                .WithMessage(ValidationMessages.MaximumLength("عنوان", 120));
 
             RuleFor(x => x.Title)
                 .NotEmpty()
@@ -15,7 +16,8 @@ namespace Shop.Application.Content.Sliders.Create
                 .WithMessage(ValidationMessages.RequiredField("عنوان"));
 
             RuleFor(x => x.Link)
-                .MaximumLength(500)
+                .Must(link => link == null || link.Trim().Length <= 500)
+                .WithMessage(ValidationMessages.MaximumLength("لینک", 500))
                 .NotEmpty()
                 .NotNull()
                 .WithMessage(ValidationMessages.RequiredField("لینک"));

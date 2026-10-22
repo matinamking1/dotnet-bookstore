@@ -30,6 +30,7 @@
     <Folder Include="Catalog\Books\" />
     <Folder Include="Catalog\Categories\" />
     <Folder Include="Content\Banners\" />
+    <Folder Include="Content\Sliders\" />
   </ItemGroup>
 
 </Project>

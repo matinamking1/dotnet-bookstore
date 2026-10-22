@@ -25,8 +25,11 @@ namespace Shop.Application.Content.Sliders.Edit
             var entity = await _sliderRepository.GetTracking(request.SliderId, cancellationToken);
             if (entity == null) return OperationResult.NotFound();
 
+            cancellationToken.ThrowIfCancellationRequested();
+
             async Task Persist(string imageName)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 entity.Edit(request.Title, request.Link, imageName);
                 cancellationToken.ThrowIfCancellationRequested();
                 await _sliderRepository.Save(cancellationToken);

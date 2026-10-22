@@ -65,6 +65,13 @@
 - ذخیره با StorageAreas.Banners، انتقال توکن درخواست، عدم حذف فایل قبلی پیش از Save، حذف جبرانی فایل جدید در شکست Domain/Add/Save و CancellationToken.None برای جبران بررسی شوند. خطای پاک‌سازی بعد از Save با DataWasSaved=true از شکست persistence جداست.
 - ثبت فعلی CreateBanner از Repository.Add همگام و Save async استفاده می‌کند؛ صرفاً برای مشابه‌سازی تست عملیات دیگر، فراخوانی AddAsync را فرض نکن. لغو پس از خواندن بنر باید پیش از mutation و عملیات فایل بررسی شود.
 
+## تست‌های Sliders
+- مسیر Content/Sliders شامل Create و Edit با HandlerTests، ValidatorTests و PipelineTests جداست؛ Support همان حوزه صرفاً داده ورودی و substituteهای مشترک را آماده کند.
+- Title و Link الزامی‌اند؛ طول نهایی پس از Trim حداکثر ۱۲۰ و ۵۰۰ نویسه است. null، whitespace، حداقل متن غیرخالی، مقدار دقیق مرز و یک نویسه بیشتر بررسی شوند. سیاست URL یا فیلد موقعیت بنر را به Slider تعمیم نده.
+- تصویر Create اجباری و تصویر Edit اختیاری است. در Edit بدون تصویر جدید، نام تصویر قبلی حفظ شود و file/content-validator فراخوانی نشوند؛ Title و Link نیز در مسیر رد نباید تغییر کنند.
+- StorageAreas.Sliders، انتقال CancellationToken، Save پیش از حذف فایل قبلی، جبران فایل جدید در شکست Domain/Add/Save یا لغو و حفظ هر دو خطا هنگام شکست جبران پوشش داده شوند. FileCleanupException پس از Save، DataWasSaved=true دارد و به معنی rollback نیست.
+- مانند Banners، ثبت فعلی CreateSlider از Add همگام و Save async استفاده می‌کند. Decoder و فایل واقعی در تست Infrastructure بررسی می‌شوند؛ Pipeline باید رد اولیه و رد بررسی مجدد تصویر در Handler را پیش از ذخیره نشان دهد.
+
 ## اجرا و گزارش
 - از ریشه: `dotnet test Test/Test.Application/Test.Application.csproj --no-restore`؛ در صورت محدودیت محیط، علت و فرمان واقعی گزارش شود و پکیج اینترنتی خودکار دریافت نشود.
 - تعداد موفق، ناموفق و skip، تغییر Validator و محدودیت پوشش گزارش شوند. تست‌های حذف‌شده قبلی کاربر در تعداد تست‌های موجود محاسبه یا بازیابی نشوند.
