@@ -521,5 +521,73 @@ namespace Test.Domain.Identity.Roles
             Assert.NotNull(property);
             property.SetValue(entity, id);
         }
+        [Fact]
+        public void EditWithPermissions_ShouldReplaceTitleAndCopyPermissions()
+        {
+            //Arrange
+            var service = Substitute.For<IRoleDomainService>();
+            var role = new RoleBuilder().SetTitle("Original").Build();
+            typeof(BaseEntity).GetProperty(nameof(BaseEntity.Id))?.SetValue(role, 42L);
+            var permissions = new List<RolePermission> { new(Permission.ManageCatalog) };
+
+            //Acct
+            role.Edit(" Updated ", permissions, service);
+            permissions.Clear();
+
+            //Assert
+            Assert.Equal("Updated", role.Title);
+            var permission = Assert.Single(role.RolePermissions);
+            Assert.Equal(Permission.ManageCatalog, permission.Permission);
+            Assert.Equal(42L, permission.RoleId);
+            service.Received(1).TitleIsExist("Updated");
+        }
+
+        [Theory]
+        [InlineData("duplicate-permissions")]
+        [InlineData("null-permissions")]
+        [InlineData("null-item")]
+        [InlineData("invalid-title")]
+        [InlineData("duplicate-title")]
+        [InlineData("service-failure")]
+        public void EditWithPermissions_ShouldPreserveEntireRole_WhenValidationFails(string failure)
+        {
+            //Arrange
+            var service = Substitute.For<IRoleDomainService>();
+            var role = new Role("Original", new List<RolePermission> { new(Permission.ManageOrders) }, service);
+            var original = role.RolePermissions[0];
+            var title = failure == "invalid-title" ? " " : "Updated";
+            var permissions = new List<RolePermission> { new(Permission.ManageCatalog) };
+            if (failure == "duplicate-permissions") permissions.Add(new RolePermission(Permission.ManageCatalog));
+            if (failure == "null-permissions") permissions = null!;
+            if (failure == "null-item") permissions.Add(null!);
+            if (failure == "duplicate-title") service.TitleIsExist("Updated").Returns(true);
+            if (failure == "service-failure") service.TitleIsExist("Updated").Returns(_ => throw new InvalidOperationException("Service failure"));
+
+            //Acct
+            var error = Record.Exception(() => role.Edit(title, permissions, service));
+
+            //Assert
+            if (failure == "service-failure") Assert.IsType<InvalidOperationException>(error);
+            else if (failure is "null-permissions" or "null-item") Assert.IsType<NullOrEmptyDomainException>(error);
+            else Assert.IsType<InvalidDomainException>(error);
+            Assert.Equal("Original", role.Title);
+            Assert.Same(original, Assert.Single(role.RolePermissions));
+        }
+
+        [Fact]
+        public void EditWithPermissions_ShouldAllowEmptyPermissionsAtDomainBoundary()
+        {
+            //Arrange
+            var role = new RoleBuilder().Build();
+            var service = Substitute.For<IRoleDomainService>();
+
+            //Acct
+            role.Edit("Updated", new List<RolePermission>(), service);
+
+            //Assert
+            Assert.Equal("Updated", role.Title);
+            Assert.Empty(role.RolePermissions);
+        }
+
     }
 }

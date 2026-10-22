@@ -1,4 +1,5 @@
 using Common.Application;
+using Shop.Domain.Shared;
 using Shop.Domain.Identity.Roles;
 using Shop.Domain.Identity.Roles.Repository;
 using Shop.Domain.Identity.Roles.Services;
@@ -21,18 +22,17 @@ namespace Shop.Application.Identity.Roles.Edit
             cancellationToken.ThrowIfCancellationRequested();
             var role = await _roleRepository.GetTracking(request.RoleId, cancellationToken);
 
+            cancellationToken.ThrowIfCancellationRequested();
             if (role == null)
             {
                 return OperationResult.NotFound();
             }
 
 
-            var rolePermissions = new List<RolePermission>();
+            var rolePermissions = DomainGuard.Required(request.Permission, nameof(request.Permission))
+                .Select(permission => new RolePermission(permission)).ToList();
 
-            request.Permission.ForEach(permission => rolePermissions.Add(new RolePermission(permission)));
-
-            role.Edit(request.Title, _roleDomainService);
-            role.AddPermissions(rolePermissions);
+            role.Edit(request.Title, rolePermissions, _roleDomainService);
 
             cancellationToken.ThrowIfCancellationRequested();
 

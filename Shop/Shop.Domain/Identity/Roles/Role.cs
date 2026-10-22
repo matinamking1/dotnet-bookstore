@@ -28,14 +28,27 @@ namespace Shop.Domain.Identity.Roles
             Title = validTitle;
         }
 
+        public void Edit(string title, List<RolePermission> permissions, IRoleDomainService service)
+        {
+            var copy = CopyPermissions(permissions);
+            Edit(title, service);
+            _rolePermission.Clear();
+            _rolePermission.AddRange(copy);
+        }
+
         public void AddPermissions(List<RolePermission> permissions)
+        {
+            var copy = CopyPermissions(permissions);
+            _rolePermission.Clear();
+            _rolePermission.AddRange(copy);
+        }
+
+        private List<RolePermission> CopyPermissions(List<RolePermission> permissions)
         {
             permissions = DomainGuard.Items(permissions, nameof(permissions));
             if (permissions.Select(x => x.Permission).Distinct().Count() != permissions.Count)
                 throw new InvalidDomainException("دسترسی تکراری است");
-            var copy = permissions.Select(x => new RolePermission(x.Permission) { RoleId = Id }).ToList();
-            _rolePermission.Clear();
-            _rolePermission.AddRange(copy);
+            return permissions.Select(x => new RolePermission(x.Permission) { RoleId = Id }).ToList();
         }
 
         public void AddPermission(RolePermission permission)

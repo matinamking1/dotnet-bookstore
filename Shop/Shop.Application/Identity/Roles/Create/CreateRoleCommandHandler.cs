@@ -1,4 +1,5 @@
 using Common.Application;
+using Shop.Domain.Shared;
 using Shop.Domain.Identity.Roles;
 using Shop.Domain.Identity.Roles.Repository;
 using Shop.Domain.Identity.Roles.Services;
@@ -19,9 +20,8 @@ namespace Shop.Application.Identity.Roles.Create
         public async Task<OperationResult> Handle(CreateRoleCommand request, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var rolePermissions = new List<RolePermission>();
-
-            request.Permission.ForEach(permission => rolePermissions.Add(new RolePermission(permission)));
+            var rolePermissions = DomainGuard.Required(request.Permission, nameof(request.Permission))
+                .Select(permission => new RolePermission(permission)).ToList();
 
             var role = new Role(request.Title, rolePermissions, _domainService);
 

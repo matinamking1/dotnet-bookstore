@@ -36,6 +36,7 @@
     <Folder Include="Customers\Users\" />
     <Folder Include="Geography\Cities\" />
     <Folder Include="Geography\States\" />
+    <Folder Include="Identity\Roles\" />
   </ItemGroup>
 
 </Project>

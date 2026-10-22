@@ -108,6 +108,13 @@
 - Create از Add همگام و Save async و Edit از GetTracking و Save بدون Add استفاده می‌کند. نام نرمال‌شده، حفظ شناسه، NotFound، حفظ وضعیت در رد Domain/لغو خواندن، خطای Add/Read/Save و انتقال همان CancellationToken بررسی شوند.
 - State فعلی Domain Service یکتایی و Version ندارد؛ یکتایی نام یا تغییر نسخه را تأییدشده فرض نکن. قرارداد نتیجه فعلی OperationResult بدون شناسه است. مدل واقعی و pipeline واقعی MediatR تست شوند؛ substitute اثبات persistence و مجوز مدیریتی HTTP نیست.
 
+## تست‌های Roles
+- مسیر Identity/Roles شامل Create و Edit با HandlerTests، ValidatorTests و PipelineTests مستقل است؛ Support همان حوزه از مدل واقعی و Repository/Domain Service جایگزین استفاده کند.
+- عنوان الزامی و حداکثر ۶۰ نویسه پس از Trim است. Permission در Application باید غیرnull، غیرخالی، بدون تکرار و شامل enumهای معتبر باشد؛ خطای عضو نامعتبر با مسیر Permission[index] بررسی شود. Domain فهرست خالی را مجاز می‌داند؛ این تفاوت را در تست مستقیم Handler با pipeline یکسان فرض نکن.
+- Create از AddAsync و Save و Edit از GetTracking و Save بدون Add استفاده کند؛ توکن، NotFound، رد عنوان تکراری، رد ورودی، لغو و شکست Repository پوشش داده شوند. حفظ عنوان فعلی پس از Trim نباید سرویس یکتایی را فراخوانی کند.
+- ویرایش مجوزها جایگزینی کل مجموعه است؛ از overload واحد Role.Edit(title, permissions, service) استفاده شود تا خطای مجوز یا عنوان باعث تغییر ناقص نقش نشود. حفظ وضعیت در شکست، کپی ورودی، RoleId فرزندان و حفظ شناسه نقش بررسی شوند. تست اصلاح این رفتار در Test.Domain نیز الزامی است.
+- Role فعلی Version و نتیجه شناسه‌دار ندارد. مدیریت نقش عملیات دارای مجوز است؛ تست MediatR اثبات مجوزدهی HTTP و mock اثبات constraint یا تراکنش SQL نیست. قرارداد عمومی Permission را صرفاً برای جمع‌بودن نام بدون بررسی مصرف‌کننده تغییر نده.
+
 ## اجرا و گزارش
 - از ریشه: `dotnet test Test/Test.Application/Test.Application.csproj --no-restore`؛ در صورت محدودیت محیط، علت و فرمان واقعی گزارش شود و پکیج اینترنتی خودکار دریافت نشود.
 - تعداد موفق، ناموفق و skip، تغییر Validator و محدودیت پوشش گزارش شوند. تست‌های حذف‌شده قبلی کاربر در تعداد تست‌های موجود محاسبه یا بازیابی نشوند.

@@ -8,7 +8,8 @@ namespace Shop.Application.Identity.Roles.Edit
         public EditRoleCommandValidator()
         {
             RuleFor(x => x.RoleId).GreaterThan(0);
-            RuleFor(x => x.Title).MaximumLength(60);
+            RuleFor(x => x.Title).Must(title => title == null || title.Trim().Length <= 60)
+                .WithMessage("حداکثر طول عنوان نقش ۶۰ نویسه است");
 
             RuleFor(x => x.Title)
                 .NotEmpty()
@@ -19,6 +20,11 @@ namespace Shop.Application.Identity.Roles.Edit
                 .NotEmpty()
                 .NotNull()
                 .WithMessage(ValidationMessages.RequiredField("دسترسی"));
+
+            RuleForEach(x => x.Permission).IsInEnum();
+            RuleFor(x => x.Permission)
+                .Must(permissions => permissions == null || permissions.Distinct().Count() == permissions.Count)
+                .WithMessage("دسترسی تکراری است");
         }
     }
 }
