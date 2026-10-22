@@ -9,12 +9,13 @@ namespace Shop.Application.Catalog.Reviews.Create
         {
             RuleFor(x => x.UserId).GreaterThan(0);
             RuleFor(x => x.BookId).GreaterThan(0);
-            RuleFor(x => x.Text).MaximumLength(4000);
+            RuleFor(x => x.Text).Must(text => text == null || text.Trim().Length <= 4000)
+                .WithMessage("متن نظر نباید بیش از ۴۰۰۰ نویسه باشد");
 
             RuleFor(x => x.Text)
                 .NotEmpty()
                 .NotNull()
-                .MinimumLength(5)
+                .Must(text => text == null || text.Trim().Length >= 5)
                 .WithMessage(ValidationMessages.MinimumLength("متن مورد نظر", 5));
         }
     }

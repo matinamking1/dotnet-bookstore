@@ -23,6 +23,7 @@ namespace Shop.Application.Catalog.Reviews.ChangeStatus
                 return OperationResult.NotFound();
             }
 
+            cancellationToken.ThrowIfCancellationRequested();
             comment.ChangeStatus(request.CommentStatus);
 
             cancellationToken.ThrowIfCancellationRequested();

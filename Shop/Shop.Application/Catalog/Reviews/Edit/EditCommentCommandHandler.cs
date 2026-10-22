@@ -22,6 +22,7 @@ namespace Shop.Application.Catalog.Reviews.Edit
                 return OperationResult.NotFound();
             }
 
+            cancellationToken.ThrowIfCancellationRequested();
             comment.Edit(request.Text);
 
             cancellationToken.ThrowIfCancellationRequested();
