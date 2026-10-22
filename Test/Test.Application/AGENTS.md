@@ -102,6 +102,12 @@
 - Create از Add همگام و Save async استفاده می‌کند؛ Edit از GetTracking و Save، بدون Add. مدل واقعی، نام نرمال‌شده، حفظ وضعیت در رد Domain و لغو پس از خواندن، NotFound، شکست Add/Save و انتقال همان CancellationToken بررسی شوند. Domain Service فعلی همگام است و توکن نمی‌گیرد.
 - substitute وجود واقعی استان یا constraint SQL را ثابت نمی‌کند؛ تست MediatR اثبات مجوز مدیریتی HTTP نیست. City فعلی Version ندارد؛ برای مشابه‌سازی مدل‌های دیگر، assertion نسخه یا قرارداد خروجی شناسه اضافه نکن.
 
+## تست‌های States
+- مسیر Geography/States شامل Create و Edit با HandlerTests، ValidatorTests و PipelineTests مستقل است؛ Support فقط داده و Repository مشترک همین حوزه را آماده کند.
+- نام استان الزامی و حداکثر ۱۰۰ نویسه پس از Trim است؛ در Edit شناسه استان مثبت باشد. null، whitespace، مرز طول، نام فارسی، شناسه‌های مرزی، حفظ ورودی و خطاهای چند property بررسی شوند.
+- Create از Add همگام و Save async و Edit از GetTracking و Save بدون Add استفاده می‌کند. نام نرمال‌شده، حفظ شناسه، NotFound، حفظ وضعیت در رد Domain/لغو خواندن، خطای Add/Read/Save و انتقال همان CancellationToken بررسی شوند.
+- State فعلی Domain Service یکتایی و Version ندارد؛ یکتایی نام یا تغییر نسخه را تأییدشده فرض نکن. قرارداد نتیجه فعلی OperationResult بدون شناسه است. مدل واقعی و pipeline واقعی MediatR تست شوند؛ substitute اثبات persistence و مجوز مدیریتی HTTP نیست.
+
 ## اجرا و گزارش
 - از ریشه: `dotnet test Test/Test.Application/Test.Application.csproj --no-restore`؛ در صورت محدودیت محیط، علت و فرمان واقعی گزارش شود و پکیج اینترنتی خودکار دریافت نشود.
 - تعداد موفق، ناموفق و skip، تغییر Validator و محدودیت پوشش گزارش شوند. تست‌های حذف‌شده قبلی کاربر در تعداد تست‌های موجود محاسبه یا بازیابی نشوند.

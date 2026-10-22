@@ -17,6 +17,7 @@ namespace Shop.Application.Geography.States.Edit
             cancellationToken.ThrowIfCancellationRequested();
             var state = await _stateRepository.GetTracking(request.StateId, cancellationToken);
 
+            cancellationToken.ThrowIfCancellationRequested();
             if (state == null)
             {
                 return OperationResult.NotFound();
