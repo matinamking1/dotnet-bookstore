@@ -7,9 +7,16 @@ namespace Shop.Application.Catalog.Authors.Create
     {
         public CreateAuthorCommandValidator()
         {
-            RuleFor(x => x.Name).NotEmpty().MaximumLength(200);
+            RuleFor(x => x.Name)
+                .NotEmpty()
+                .Must(name => name == null || name.Trim().Length <= 200)
+                .WithMessage("نام نویسنده نباید بیش از ۲۰۰ نویسه باشد");
             RuleFor(x => x.Slug).ValidSlug();
-            RuleFor(x => x.Biography).NotEmpty().MaximumLength(20000).When(x => x.Biography != null);
+            RuleFor(x => x.Biography)
+                .NotEmpty()
+                .Must(biography => biography == null || biography.Trim().Length <= 20000)
+                .WithMessage("بیوگرافی نباید بیش از ۲۰۰۰۰ نویسه باشد")
+                .When(x => x.Biography != null);
         }
     }
 }

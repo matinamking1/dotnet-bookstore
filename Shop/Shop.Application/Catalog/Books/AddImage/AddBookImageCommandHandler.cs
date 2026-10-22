@@ -12,7 +12,8 @@ namespace Shop.Application.Catalog.Books.AddImage
         private readonly IFileStorage _fileStorage;
         private readonly IFileContentValidator _fileContentValidator;
 
-        public AddBookImageCommandHandler(IBookRepository bookRepository, IFileStorage fileStorage, IFileContentValidator fileContentValidator)
+        public AddBookImageCommandHandler(IBookRepository bookRepository, IFileStorage fileStorage,
+            IFileContentValidator fileContentValidator)
         {
             _bookRepository = bookRepository;
             _fileStorage = fileStorage;
@@ -24,13 +25,22 @@ namespace Shop.Application.Catalog.Books.AddImage
             cancellationToken.ThrowIfCancellationRequested();
             var book = await _bookRepository.GetTracking(request.BookId, cancellationToken);
             if (book == null) return OperationResult.NotFound();
-            await ImageUploadOperation.ExecuteImageAsync(_fileStorage, _fileContentValidator, request.ImageName, StorageAreas.BookGallery,
+
+            await ImageUploadOperation.ExecuteImageAsync(
+                _fileStorage,
+                _fileContentValidator,
+                request.ImageName,
+                StorageAreas.BookGallery,
                 async name =>
                 {
                     book.AddImage(new BookImage(name, request.Sequence));
                     cancellationToken.ThrowIfCancellationRequested();
                     await _bookRepository.Save(cancellationToken);
-                }, null, cancellationToken);
+                },
+                null,
+                cancellationToken
+            );
+
             return OperationResult.Success();
         }
     }

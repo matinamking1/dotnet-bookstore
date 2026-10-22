@@ -91,7 +91,8 @@
         public static OperationResult Error(string message, OperationResultStatus status)
         {
             if (!Enum.IsDefined(status) || status == OperationResultStatus.Success)
-                throw new ArgumentOutOfRangeException(nameof(status), "نتیجه خطا نمی‌تواند وضعیت موفق یا تعریف‌نشده داشته باشد");
+                throw new ArgumentOutOfRangeException(nameof(status),
+                    "نتیجه خطا نمی‌تواند وضعیت موفق یا تعریف‌نشده داشته باشد");
             return new OperationResult()
             {
                 Status = status,
@@ -117,6 +118,4 @@
             };
         }
     }
-
-
 }
