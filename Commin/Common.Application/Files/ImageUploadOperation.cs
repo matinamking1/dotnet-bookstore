@@ -15,7 +15,11 @@ namespace Common.Application.Files
         )
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (file == null || !await contentValidator.IsImageAsync(file, cancellationToken))
+            if (file == null)
+                throw new InvalidCommandException("تصویر نامعتبر یا بیش از حد مجاز است");
+            var isImage = await contentValidator.IsImageAsync(file, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!isImage)
                 throw new InvalidCommandException("تصویر نامعتبر یا بیش از حد مجاز است");
             var name = await files.SaveAsync(file, storageArea, cancellationToken);
             try

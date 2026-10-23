@@ -9,6 +9,48 @@ namespace Test.Application.Shared.Files
     public class ImageUploadOperationTests
     {
         [Fact]
+        public async Task ExecuteImageAsync_WhenPersistenceThrowsSynchronously_CompensatesAndPreservesError()
+        {
+            //Arrange
+            var context = new ImageUploadTestContext();
+            var failure = new InvalidOperationException("Persistence failed synchronously");
+            Task Persist(string name) => throw failure;
+
+            //Acct
+            Func<Task> action = () => ImageUploadOperation.ExecuteImageAsync(context.Files, context.Content,
+                context.File, ImageUploadTestContext.Area, Persist, "old.jpg", default);
+
+            //Assert
+            var error = await action.Should().ThrowExactlyAsync<InvalidOperationException>();
+            error.Which.Should().BeSameAs(failure);
+            await context.Files.Received(1).DeleteAsync(ImageUploadTestContext.Area,
+                ImageUploadTestContext.NewName, CancellationToken.None);
+            await context.Files.DidNotReceive().DeleteAsync(ImageUploadTestContext.Area,
+                "old.jpg", Arg.Any<CancellationToken>());
+        }
+
+        [Fact]
+        public async Task DeleteAfterSaveAsync_WhenDeletionCanceled_ReportsSavedDataAndPreservesError()
+        {
+            //Arrange
+            var context = new ImageUploadTestContext();
+            var failure = new OperationCanceledException();
+            context.Files.DeleteAsync(ImageUploadTestContext.Area, "old.jpg", CancellationToken.None)
+                .Returns(Task.FromException(failure));
+
+            //Acct
+            Func<Task> action = () => ImageUploadOperation.DeleteAfterSaveAsync(context.Files,
+                ImageUploadTestContext.Area, "old.jpg");
+
+            //Assert
+            var error = await action.Should().ThrowExactlyAsync<FileCleanupException>();
+            error.Which.DataWasSaved.Should().BeTrue();
+            error.Which.InnerException.Should().BeSameAs(failure);
+            await context.Files.Received(1).DeleteAsync(ImageUploadTestContext.Area,
+                "old.jpg", CancellationToken.None);
+        }
+
+        [Fact]
         public async Task ExecuteImageAsync_WhenSuccessful_ValidatesUploadsPersistsThenDeletesOldFile()
         {
             //Arrange
