@@ -19,4 +19,8 @@
     <ProjectReference Include="../../Shop/Shop.Query/Shop.Query.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="../../Shop/Shop.Application/Shop.Application.csproj" />
+  </ItemGroup>
+
 </Project>

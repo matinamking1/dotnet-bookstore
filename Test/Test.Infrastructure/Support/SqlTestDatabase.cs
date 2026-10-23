@@ -1,3 +1,4 @@
+using Shop.Application;
 using Shop.Domain.Sales.Orders.Policies;
 using Shop.Domain.Shared.ValueObject;
 using Shop.Domain.Catalog.Authors;
@@ -53,6 +54,7 @@ namespace Test.Infrastructure.Support
         {
             if (Environment.GetEnvironmentVariable("KETABKHONE_TEST_LOCALDB") != "1") return;
             var services = new ServiceCollection();
+            ApplicationBootstrapper.InitDomainServices(services);
             InfrastructureBootstrapper.Init(services,
                 $"Server=(localdb)\\MSSQLLocalDB;Database={_databaseName};Integrated Security=true;TrustServerCertificate=true;Pooling=false",
                 new CheckoutPolicy(new ShippingMethod("Post", 100), TimeSpan.FromMinutes(15)));

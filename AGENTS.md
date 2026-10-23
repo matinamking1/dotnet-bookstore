@@ -21,7 +21,7 @@
 - `Common.Application` → Common.Domain: قرارداد Command/Handler، OperationResult، اعتبارسنجی و ابزارهای مستقل از تکنولوژی و portهای فایل/امنیت؛ IFormFile، MVC، decoder و الگوریتم hash در آن نیستند.
 - `Shop.Application` → Common.Application و Shop.Domain: هماهنگی use caseها؛ دسترسی مستقیم به EF/ShopContext ممنوع است.
 - `Common.Query`: قرارداد Query/Handler، DTO و فیلتر مشترک.
-- `Shop.Infrastructure` → Shop.Domain و Common.Application: EF Core/SQL Server، Repository، پیاده‌سازی Domain Service، IFileStorage، IFileContentValidator، IPasswordHasher و ابزار پردازش تصویر و DI.
+- `Shop.Infrastructure` → Shop.Domain و Common.Application: EF Core/SQL Server، Repository، IFileStorage، IFileContentValidator، IPasswordHasher و ابزار پردازش تصویر و DI.
 - `Shop.Query` → Common.Query و Shop.Infrastructure: خواندن با EF و DTO. وابستگی مستقیم Query به ShopContext الگوی عمدی موجود است.
 - Facade کتابخانه‌ای برای adapter فایل HTTP، validation نمایشی و قالب‌بندی است؛ میزبان Web/API و راه‌اندازی اجرایی ASP.NET Core در Solution وجود ندارد.
 - `tools/DatabaseScripts` ابزار کنسولی خارج از Solution برای تولید SQL و مقایسه snapshot است؛ اتصال به دیتابیس یا اجرای migration انجام نمی‌دهد.

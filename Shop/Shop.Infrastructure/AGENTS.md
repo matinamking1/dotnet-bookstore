@@ -19,7 +19,7 @@
 ## پوشه‌بندی و نام‌گذاری
 - `Persistent.Ef`: ShopContext، Configuration، Repository و `Migrations`.
 - `Persistent.Dapper`: اتصال و پیاده‌سازی خواندن SQL در صورت نیاز واقعی.
-- `DomainServices`: پیاده‌سازی مستقل هر قرارداد Domain Service در بخش بیزنس مربوط؛ مانند `Catalog/Books/BookDomainService` و `Marketplace/Sellers/SellerDomainService`. مسئولیت‌های نامرتبط را دوباره در یک سرویس عمومی جمع نکن.
+- سرویس‌های Domain مبتنی بر Repository فقط در Application پیاده و ثبت می‌شوند؛ پوشه DomainServices و پیاده‌سازی تکراری در Infrastructure ایجاد نکن. قرارداد Repository و adapterهای persistence در Infrastructure پیاده شوند؛ تست واحد سرویس‌ها در Test.Application است.
 - `Files`: پیاده‌سازی `IFileStorage` و `IFileContentValidator`؛ `Imaging`: پردازش تصویر وابسته به decoder.
 - `Security`: پیاده‌سازی `IPasswordHasher`؛ `Security/Legacy`: سازگاری الگوریتم‌های قدیمی، نه انتخاب پیش‌فرض برای داده تازه.
 - `Persistent.Ef/Shared/BaseRepository` اشتراک دسترسی Aggregate Rootهاست؛ آن را محل قواعد اختصاصی موجودی، سفارش یا کیف پول نکن.
@@ -114,7 +114,7 @@
 ## تست، بررسی و گزارش
 - تست‌های adapter فایل، تصویر، امنیت و DI تازه در `Test/Test.Infrastructure` و با xUnit و ابزارهای موجود نوشته شوند؛ پکیج تازه بدون نیاز اضافه نکن.
 - تست‌های EF model و workflowهای SQL فعلاً در `Test/Test.Domain/Persistence` هستند؛ آن‌ها را موجود در Test.Infrastructure فرض نکن و انتقالشان را با تغییر مستقل هماهنگ کن.
-- مجموعه تکمیلی Repository، Domain Service، constraint، رقابت و migration اکنون در `Test/Test.Infrastructure/Persistence` و `DomainServices` قرار دارد؛ ماتریس و فرمان پوشش در `docs/INFRASTRUCTURE_TESTS.md` است. تست‌های قدیمی Domain/Persistence نیز حفظ شده‌اند.
+- مجموعه تکمیلی Repository، Domain Service، constraint، رقابت و migration اکنون در `Test/Test.Infrastructure/Persistence` قرار دارد؛ تست واحد Domain Serviceها در `Test/Test.Application` است؛ ماتریس و فرمان پوشش در `docs/INFRASTRUCTURE_TESTS.md` است. تست‌های قدیمی Domain/Persistence نیز حفظ شده‌اند.
 - navigation مجموعه‌ای با نام فیلد نامتعارف، مثل Specifications و RolePermissions، باید HasField و field access صریح داشته باشد؛ تست ذخیره بدون تست بازیابی، صحت mapping را ثابت نمی‌کند.
 - برای mapping و migration از provider SQL Server استفاده کن؛ تست درون‌حافظه‌ای جایگزین بررسی FK، unique index، precision، transaction، concurrency و SQL واقعی نیست.
 - برای رفتار داده جدید، persistence round-trip، loading فرزند، race، rollback، duplicate و idempotency را متناسب با خطر تست کن. برای فایل، traversal، overwrite، length mismatch، cancel و cleanup؛ برای hash، salt، verify و قالب خراب پوشش داده شوند.

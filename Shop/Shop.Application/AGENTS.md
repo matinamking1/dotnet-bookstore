@@ -13,6 +13,12 @@
 - invariant، محاسبات اصلی پول و موجودی و انتقال وضعیت متعلق به Domain هستند؛ Handler نباید با setter، reflection، mutation فرزند یا دست‌کاری collection آن‌ها را دور بزند.
 - Entity یا IQueryable را خروجی use case نکن. نتیجه باید OperationResult، داده خروجی کوچک یا شناسه‌ای باشد که مطابق قرارداد فعلی نیاز است؛ جزئیات persistence را منتشر نکن.
 
+## پیاده‌سازی سرویس‌های Domain
+- پیاده‌سازی سرویس‌های Domain در `<Area>/<AggregatePlural>/Services`، به‌صورت internal sealed و با قرارداد Repositoryهای Domain باشد؛ EF، ShopContext و SQL وارد آن نشوند. قرارداد و invariant در Domain می‌مانند.
+- ApplicationBootstrapper هر هفت سرویس Author، Book، Category، User، City، Role و Seller را scoped ثبت می‌کند و ثبت مجدد نباید descriptor تکراری بسازد. پیاده‌سازی و ثبت این سرویس‌ها فقط در Application است؛ Infrastructure سرویس تکراری ثبت نکند. ترتیب راه‌اندازی این دو لایه انتخاب سرویس را تغییر نمی‌دهد؛ هر دو bootstrapper در composition root فراخوانی شوند و ثبت صریح مصرف‌کننده و mockهای تست حفظ شوند.
+- InitDomainServices فقط هفت سرویس Domain را ثبت می‌کند و توسط Init فراخوانی می‌شود؛ fixtureهای persistence می‌توانند بدون ثبت Handlerها و وابستگی درگاه پرداخت از آن استفاده کنند.
+- تست سرویس‌ها در مسیر متناظر Services در Test.Application باشد؛ predicate واقعی، مسیر موفق و رد، کنارگذاشتن شناسه جاری در صورت وجود در قرارداد، خطای Repository و عدم نوشتن بررسی شوند. تست mock جای تضمین یکتایی یا سازگاری SQL نیست.
+
 ## پوشه‌بندی و نام‌گذاری
 - ساختار فعلی بر اساس بخش‌های کسب‌وکار Domain است: Catalog/Books، Catalog/Editions، Catalog/Categories، Catalog/Reviews، Marketplace/Sellers، Marketplace/Listings، Sales/Orders، Customers/Users، Customers/Wallets، Customers/Wishlists، Identity/Roles، Geography/Cities، Geography/States، Content/Banners، Content/Sliders و Shared/Files. این بخش‌ها microservice مستقل نیستند.
 - use case جدید را کنار قابلیت مرتبط قرار بده؛ برای قابلیت تازه از مسیر مسئولیت کسب‌وکار مطابق Domain مانند `Catalog/<Feature>/<UseCase>` استفاده کن. پوشه موازی برای قابلیت موجود یا دسته عمومی بی‌معنا مانند Managers نساز.
