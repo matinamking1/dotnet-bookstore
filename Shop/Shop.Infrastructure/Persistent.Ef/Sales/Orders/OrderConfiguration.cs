@@ -1,3 +1,4 @@
+using Shop.Infrastructure.Persistence;
 using Shop.Domain.Shared.ValueObject;
 using Shop.Infrastructure.Persistent.Ef.Shared;
 using Microsoft.EntityFrameworkCore;
@@ -16,7 +17,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Sales.Orders
     {
         public void Configure(EntityTypeBuilder<Order> builder)
         {
-            builder.ToTable("Orders", "order");
+            builder.ToTable(DatabaseTables.Orders.Name, DatabaseTables.Orders.Schema);
             builder.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
             builder.HasIndex(x => x.UserId).IsUnique().HasFilter("[Status] = 0");
             builder.HasIndex(x => x.PaymentReference).IsUnique().HasFilter("[PaymentReference] IS NOT NULL");
@@ -26,7 +27,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Sales.Orders
             builder.OwnsOne(x => x.Address, address =>
             {
                 address.WithOwner().HasForeignKey("OrderId");
-                address.ToTable("OrderAddresses", "order");
+                address.ToTable(DatabaseTables.OrderAddresses.Name, DatabaseTables.OrderAddresses.Schema);
                 address.HasOne<City>().WithMany().HasForeignKey(x => x.CityId).OnDelete(DeleteBehavior.Restrict);
                 address.Property(x => x.PostalCode).HasMaxLength(10).IsRequired();
                 address.Property(x => x.PostalAddress).HasMaxLength(500).IsRequired();
@@ -37,7 +38,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Sales.Orders
             });
             builder.OwnsMany(x => x.OrderItems, item =>
             {
-                item.ToTable("OrderItems", "order", table =>
+                item.ToTable(DatabaseTables.OrderItems.Name, DatabaseTables.OrderItems.Schema, table =>
                     table.HasCheckConstraint("CK_OrderItems_QuantityPrice", "[Count] > 0 AND [Price] > 0"));
                 item.WithOwner().HasForeignKey("OrderId");
                 item.HasKey(x => x.Id);
@@ -65,7 +66,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Sales.Orders
             });
             builder.OwnsMany(x => x.Shipments, shipment =>
             {
-                shipment.ToTable("OrderShipments", "order");
+                shipment.ToTable(DatabaseTables.OrderShipments.Name, DatabaseTables.OrderShipments.Schema);
                 shipment.WithOwner().HasForeignKey("OrderId");
                 shipment.HasKey(x => x.Id);
                 shipment.Property(x => x.Id).ValueGeneratedOnAdd();

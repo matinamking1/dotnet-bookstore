@@ -1,3 +1,4 @@
+using Shop.Infrastructure.Persistence;
 using Shop.Domain.Shared.ValueObject;
 using Shop.Infrastructure.Persistent.Ef.Shared;
 using Microsoft.EntityFrameworkCore;
@@ -10,7 +11,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Catalog.Categories
     {
         public void Configure(EntityTypeBuilder<Category> builder)
         {
-            builder.ToTable("Categories", "category");
+            builder.ToTable(DatabaseTables.Categories.Name, DatabaseTables.Categories.Schema);
             builder.Ignore(x => x.Children);
 
             builder.HasKey(x => x.Id);

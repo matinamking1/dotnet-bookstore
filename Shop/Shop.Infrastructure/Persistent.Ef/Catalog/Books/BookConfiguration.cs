@@ -1,3 +1,4 @@
+using Shop.Infrastructure.Persistence;
 using Shop.Domain.Shared.ValueObject;
 using Shop.Infrastructure.Persistent.Ef.Shared;
 using Microsoft.EntityFrameworkCore;
@@ -12,7 +13,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Catalog.Books
     {
         public void Configure(EntityTypeBuilder<Book> builder)
         {
-            builder.ToTable("Books", "catalog");
+            builder.ToTable(DatabaseTables.Books.Name, DatabaseTables.Books.Schema);
             builder.HasIndex(b => b.Slug).IsUnique();
             builder.Property(b => b.Slug).HasConversion<SlugConverter>().IsRequired().HasMaxLength(Slug.MaximumLength);
             builder.Property(b => b.Title).IsRequired().HasMaxLength(200);
@@ -33,7 +34,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Catalog.Books
             builder.Navigation(x => x.SeoData).IsRequired();
             builder.OwnsMany(b => b.Authors, option =>
             {
-                option.ToTable("BookAuthors", "catalog");
+                option.ToTable(DatabaseTables.BookAuthors.Name, DatabaseTables.BookAuthors.Schema);
                 option.WithOwner().HasForeignKey("BookId");
                 option.HasKey("BookId", nameof(BookAuthor.AuthorId));
                 option.HasIndex(x => x.AuthorId);
@@ -41,7 +42,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Catalog.Books
             });
             builder.OwnsMany(b => b.Images, option =>
             {
-                option.ToTable("BookImages", "catalog");
+                option.ToTable(DatabaseTables.BookImages.Name, DatabaseTables.BookImages.Schema);
                 option.WithOwner().HasForeignKey("BookId");
                 option.HasKey(x => x.Id);
                 option.Property(x => x.Id).ValueGeneratedOnAdd();
@@ -50,7 +51,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Catalog.Books
             });
             builder.OwnsMany(b => b.Specifications, option =>
             {
-                option.ToTable("BookSpecifications", "catalog");
+                option.ToTable(DatabaseTables.BookSpecifications.Name, DatabaseTables.BookSpecifications.Schema);
                 option.WithOwner().HasForeignKey("BookId");
                 option.HasKey(x => x.Id);
                 option.Property(x => x.Id).ValueGeneratedOnAdd();

@@ -1,3 +1,4 @@
+using Shop.Infrastructure.Persistence;
 using Common.Query;
 using Common.Query.Pagination;
 using System.Data;
@@ -49,12 +50,12 @@ namespace Shop.Query.Customers.Wallets
             await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
             // Two bounded result sets, no owned-graph materialization or row multiplication.
             WalletDto? wallet;
-            using (var rows = await connection.QueryMultipleAsync(new CommandDefinition(@"
+            using (var rows = await connection.QueryMultipleAsync(new CommandDefinition($@"
 SELECT w.[Id],w.[UserId],w.[Balance],
-       (SELECT COUNT(*) FROM [user].[WalletEntries] e WHERE e.[WalletAccountId]=w.[Id]) AS TotalCount
-FROM [user].[WalletAccounts] w WHERE w.[UserId]=@UserId;
+       (SELECT COUNT(*) FROM {DatabaseTables.WalletEntries.QualifiedName} e WHERE e.[WalletAccountId]=w.[Id]) AS TotalCount
+FROM {DatabaseTables.WalletAccounts.QualifiedName} w WHERE w.[UserId]=@UserId;
 SELECT e.[TransactionId],e.[Price],e.[Description],e.[WalletType],e.[IsFinally],e.[FinallyDate],e.[Reference]
-FROM [user].[WalletEntries] e JOIN [user].[WalletAccounts] w ON w.[Id]=e.[WalletAccountId]
+FROM {DatabaseTables.WalletEntries.QualifiedName} e JOIN {DatabaseTables.WalletAccounts.QualifiedName} w ON w.[Id]=e.[WalletAccountId]
 WHERE w.[UserId]=@UserId ORDER BY e.[TransactionId] OFFSET @Skip ROWS FETCH NEXT @Take ROWS ONLY;",
                 new { request.UserId, Skip = skip, request.Take }, transaction: transaction, commandTimeout: 30, cancellationToken: cancellationToken)))
             {

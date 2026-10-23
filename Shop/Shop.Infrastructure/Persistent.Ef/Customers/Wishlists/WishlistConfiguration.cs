@@ -1,3 +1,4 @@
+using Shop.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Shop.Domain.Catalog.Books;
@@ -11,13 +12,13 @@ namespace Shop.Infrastructure.Persistent.Ef.Customers.Wishlists
     {
         public void Configure(EntityTypeBuilder<Wishlist> builder)
         {
-            builder.ToTable("Wishlists", "user");
+            builder.ToTable(DatabaseTables.Wishlists.Name, DatabaseTables.Wishlists.Schema);
             builder.HasIndex(x => x.UserId).IsUnique();
             builder.HasOne<User>().WithOne().HasForeignKey<Wishlist>(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
             builder.Property(x => x.Version).IsConcurrencyToken();
             builder.OwnsMany(x => x.Items, item =>
             {
-                item.ToTable("WishlistItems", "user");
+                item.ToTable(DatabaseTables.WishlistItems.Name, DatabaseTables.WishlistItems.Schema);
                 item.WithOwner().HasForeignKey("WishlistId");
                 item.HasKey(x => x.Id);
                 item.Property(x => x.Id).UseIdentityColumn();

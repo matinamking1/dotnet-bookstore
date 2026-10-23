@@ -1,3 +1,4 @@
+using Shop.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Shop.Domain.Customers.Users;
@@ -9,7 +10,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Marketplace.Sellers
     {
         public void Configure(EntityTypeBuilder<Seller> builder)
         {
-            builder.ToTable("Sellers", "seller");
+            builder.ToTable(DatabaseTables.Sellers.Name, DatabaseTables.Sellers.Schema);
             builder.HasIndex(x => x.NationalCode).IsUnique();
             builder.HasIndex(x => x.UserId).IsUnique();
             builder.HasOne<User>().WithOne().HasForeignKey<Seller>(x => x.UserId).OnDelete(DeleteBehavior.Restrict);

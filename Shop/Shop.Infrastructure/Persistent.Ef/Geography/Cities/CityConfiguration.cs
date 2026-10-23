@@ -1,3 +1,4 @@
+using Shop.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Shop.Domain.Geography.Cities;
@@ -9,7 +10,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Geography.Cities
     {
         public void Configure(EntityTypeBuilder<City> builder)
         {
-            builder.ToTable("Cities", "address");
+            builder.ToTable(DatabaseTables.Cities.Name, DatabaseTables.Cities.Schema);
 
             builder.HasKey(x => x.Id);
             builder.HasIndex(x => new { x.StateId, x.Name }).IsUnique();

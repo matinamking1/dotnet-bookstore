@@ -1,3 +1,4 @@
+using Shop.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Shop.Domain.Content;
@@ -8,6 +9,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Content
     {
         public void Configure(EntityTypeBuilder<Slider> builder)
         {
+            builder.ToTable(DatabaseTables.Sliders.Name, DatabaseTables.Sliders.Schema);
             builder.Property(b => b.ImageName)
                 .HasMaxLength(120).IsRequired();
 

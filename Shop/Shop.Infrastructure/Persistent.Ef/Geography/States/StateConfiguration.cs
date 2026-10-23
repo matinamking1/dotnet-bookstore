@@ -1,3 +1,4 @@
+using Shop.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Shop.Domain.Geography.States;
@@ -8,7 +9,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Geography.States
     {
         public void Configure(EntityTypeBuilder<State> builder)
         {
-            builder.ToTable("States", "address");
+            builder.ToTable(DatabaseTables.States.Name, DatabaseTables.States.Schema);
 
             builder.HasKey(x => x.Id);
 

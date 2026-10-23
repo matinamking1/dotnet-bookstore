@@ -1,3 +1,4 @@
+using Shop.Infrastructure.Persistence;
 using Shop.Domain.Shared.ValueObject;
 using Shop.Infrastructure.Persistent.Ef.Shared;
 using Microsoft.EntityFrameworkCore;
@@ -10,7 +11,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Catalog.Authors
     {
         public void Configure(EntityTypeBuilder<Author> builder)
         {
-            builder.ToTable("Authors", "catalog");
+            builder.ToTable(DatabaseTables.Authors.Name, DatabaseTables.Authors.Schema);
             builder.Property(x => x.Name).IsRequired().HasMaxLength(200);
             builder.Property(x => x.Slug).HasConversion<SlugConverter>().IsRequired().HasMaxLength(Slug.MaximumLength);
             builder.HasIndex(x => x.Slug).IsUnique();

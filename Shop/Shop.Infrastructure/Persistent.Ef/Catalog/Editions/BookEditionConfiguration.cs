@@ -1,3 +1,4 @@
+using Shop.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Shop.Domain.Catalog.Books;
@@ -9,7 +10,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Catalog.Editions
     {
         public void Configure(EntityTypeBuilder<BookEdition> builder)
         {
-            builder.ToTable("BookEditions", "catalog", table =>
+            builder.ToTable(DatabaseTables.BookEditions.Name, DatabaseTables.BookEditions.Schema, table =>
             {
                 table.HasCheckConstraint("CK_BookEditions_Numbers", "[PageCount] > 0 AND [EditionNumber] > 0 AND [PublicationYear] BETWEEN 1 AND 9999");
                 table.HasCheckConstraint("CK_BookEditions_Format", "[Format] BETWEEN 0 AND 2");

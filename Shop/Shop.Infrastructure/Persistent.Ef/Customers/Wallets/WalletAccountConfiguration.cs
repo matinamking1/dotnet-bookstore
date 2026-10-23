@@ -1,3 +1,4 @@
+using Shop.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Shop.Domain.Customers.Users;
@@ -9,7 +10,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Customers.Wallets
     {
         public void Configure(EntityTypeBuilder<WalletAccount> builder)
         {
-            builder.ToTable("WalletAccounts", "user", table =>
+            builder.ToTable(DatabaseTables.WalletAccounts.Name, DatabaseTables.WalletAccounts.Schema, table =>
                 table.HasCheckConstraint("CK_WalletAccounts_Balance", "[Balance] >= 0"));
             builder.HasIndex(x => x.UserId).IsUnique();
             builder.HasOne<User>().WithOne().HasForeignKey<WalletAccount>(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
@@ -17,7 +18,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Customers.Wallets
             builder.Property(x => x.Version).IsConcurrencyToken();
             builder.OwnsMany(x => x.Entries, entry =>
             {
-                entry.ToTable("WalletEntries", "user", table =>
+                entry.ToTable(DatabaseTables.WalletEntries.Name, DatabaseTables.WalletEntries.Schema, table =>
                     table.HasCheckConstraint("CK_WalletEntries_Amount", "[Price] > 0"));
                 entry.WithOwner().HasForeignKey("WalletAccountId");
                 entry.HasKey(x => x.TransactionId);

@@ -1,3 +1,4 @@
+using Shop.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Shop.Domain.Catalog.Reviews;
@@ -10,7 +11,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Catalog.Reviews
     {
         public void Configure(EntityTypeBuilder<Comment> builder)
         {
-            builder.ToTable("Comments", "comment");
+            builder.ToTable(DatabaseTables.Comments.Name, DatabaseTables.Comments.Schema);
 
             builder.HasKey(x => x.Id);
 

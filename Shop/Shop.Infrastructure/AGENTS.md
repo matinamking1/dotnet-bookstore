@@ -19,6 +19,7 @@
 ## پوشه‌بندی و نام‌گذاری
 - `Persistent.Ef`: ShopContext، Configuration، Repository و `Migrations`.
 - `Persistent.Dapper`: اتصال و پیاده‌سازی خواندن SQL در صورت نیاز واقعی.
+- `Persistence/DatabaseTables`: مرجع مشترک نام و schema همه جدول‌ها برای EF و Dapper است؛ نگاشت‌ها از Name/Schema و SQL از QualifiedName استفاده کنند. نام جدول از ورودی کاربر ساخته نشود و مقادیر SQL پارامتری بمانند. تغییر ثابت، جای migration واقعی را نمی‌گیرد؛ migration و snapshot تاریخی به ثابت‌های قابل تغییر وابسته نشوند.
 - سرویس‌های Domain مبتنی بر Repository فقط در Application پیاده و ثبت می‌شوند؛ پوشه DomainServices و پیاده‌سازی تکراری در Infrastructure ایجاد نکن. قرارداد Repository و adapterهای persistence در Infrastructure پیاده شوند؛ تست واحد سرویس‌ها در Test.Application است.
 - `Files`: پیاده‌سازی `IFileStorage` و `IFileContentValidator`؛ `Imaging`: پردازش تصویر وابسته به decoder.
 - `Security`: پیاده‌سازی `IPasswordHasher`؛ `Security/Legacy`: سازگاری الگوریتم‌های قدیمی، نه انتخاب پیش‌فرض برای داده تازه.

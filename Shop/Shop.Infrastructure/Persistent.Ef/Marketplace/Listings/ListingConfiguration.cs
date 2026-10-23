@@ -1,3 +1,4 @@
+using Shop.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Shop.Domain.Catalog.Editions;
@@ -11,7 +12,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Marketplace.Listings
     {
         public void Configure(EntityTypeBuilder<Listing> builder)
         {
-            builder.ToTable("Listings", "seller", table =>
+            builder.ToTable(DatabaseTables.Listings.Name, DatabaseTables.Listings.Schema, table =>
             {
                 table.HasCheckConstraint("CK_Listings_StockPrice", "[Count] >= 0 AND [Price] > 0");
                 table.HasCheckConstraint("CK_Listings_Discount", "[DiscountPercentage] IS NULL OR [DiscountPercentage] BETWEEN 0 AND 99");
@@ -27,7 +28,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Marketplace.Listings
             builder.Ignore(x => x.SalePrice);
             builder.OwnsMany(x => x.Reservations, reservation =>
             {
-                reservation.ToTable("StockReservations", "seller", table =>
+                reservation.ToTable(DatabaseTables.StockReservations.Name, DatabaseTables.StockReservations.Schema, table =>
                     table.HasCheckConstraint("CK_StockReservations_Quantity", "[Quantity] > 0"));
                 reservation.WithOwner().HasForeignKey("ListingId");
                 reservation.HasKey("ListingId", nameof(StockReservation.OrderId));

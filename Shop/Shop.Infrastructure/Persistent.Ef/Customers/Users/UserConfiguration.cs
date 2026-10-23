@@ -1,3 +1,4 @@
+using Shop.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Shop.Domain.Customers.Users;
@@ -10,7 +11,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Customers.Users
     {
         public void Configure(EntityTypeBuilder<User> builder)
         {
-            builder.ToTable("Users", "user");
+            builder.ToTable(DatabaseTables.Users.Name, DatabaseTables.Users.Schema);
             builder.HasIndex(x => x.Email).IsUnique();
             builder.HasIndex(x => x.PhoneNumber).IsUnique().HasFilter("[PhoneNumber] IS NOT NULL");
             builder.Property(x => x.Email).HasMaxLength(256).IsRequired();
@@ -22,7 +23,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Customers.Users
             builder.Property(x => x.Version).IsConcurrencyToken();
             builder.OwnsMany(x => x.Addresses, address =>
             {
-                address.ToTable("Addresses", "user");
+                address.ToTable(DatabaseTables.Addresses.Name, DatabaseTables.Addresses.Schema);
                 address.WithOwner().HasForeignKey("UserId");
                 address.HasKey(x => x.Id);
                 address.Property(x => x.Id).ValueGeneratedOnAdd();
@@ -36,7 +37,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Customers.Users
             });
             builder.OwnsMany(x => x.Roles, role =>
             {
-                role.ToTable("UserRoles", "user");
+                role.ToTable(DatabaseTables.UserRoles.Name, DatabaseTables.UserRoles.Schema);
                 role.WithOwner().HasForeignKey("UserId");
                 role.HasKey(x => x.Id);
                 role.Property(x => x.Id).ValueGeneratedOnAdd();

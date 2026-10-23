@@ -1,3 +1,4 @@
+using Shop.Query.Catalog.Authors.Show;
 using Shop.Query.Catalog.Authors;
 using Common.Query;
 using MediatR;
