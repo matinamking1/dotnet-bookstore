@@ -1,9 +1,10 @@
+using Common.Query.Dtos;
 using Common.Query;
 using Shop.Domain.Catalog.Reviews.Enums;
 
 namespace Shop.Query.Comment.DTOs
 {
-    public class CommentDto : AbstractDto
+    public class CommentDto : BaseDto
     {
         public long BookID { get; set; }
         public long UserId { get; set; }

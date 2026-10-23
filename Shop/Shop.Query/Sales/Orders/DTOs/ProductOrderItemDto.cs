@@ -1,9 +1,10 @@
+using Common.Query.Dtos;
 using Common.Query;
 using Shop.Domain.Marketplace.Listings.Enums;
 
 namespace Shop.Query.Orders.DTOs
 {
-    public class ProductOrderItemDto : AbstractDto
+    public class ProductOrderItemDto : BaseDto
     {
         public long BookEditionId { get; set; }
         public long SellerId { get; set; }

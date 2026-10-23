@@ -2,7 +2,7 @@ namespace Common.Query.Pagination
 {
     public static class PageRequest
     {
-        public static int Validate(int page, int take, int maximumTake = 100)
+        public static int CalculateOffset(int page, int take, int maximumTake = 100)
         {
             ArgumentOutOfRangeException.ThrowIfLessThan(page, 1);
             ArgumentOutOfRangeException.ThrowIfLessThan(take, 1);

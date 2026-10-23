@@ -37,18 +37,23 @@ namespace Test.Query.Common
         [MemberData(nameof(Cases))]
         public async Task Every_handler_rejects_invalid_identity_or_paging_before_connecting(string name)
         {
+            //Arrange
             await using var provider = Provider(); using var scope = provider.CreateScope();
             var request = QueryCases.All()[name]();
             var page = request.GetType().GetProperty("Page");
             if (page != null) page.SetValue(request, 0);
-            else if (request.GetType().GetProperty("FilterParams")?.GetValue(request) is global::Common.Query.Filter.AbstractFilterParam filter)
+            else if (request.GetType().GetProperty("FilterParams")?.GetValue(request) is global::Common.Query.Pagination.PaginationParameters filter)
                 filter.PageId = 0;
             else
             {
                 var id = request.GetType().GetProperties().First(x => x.PropertyType == typeof(long) && (x.Name.EndsWith("Id") || x.Name == "Id"));
                 id.SetValue(request, 0L);
             }
-            await Assert.ThrowsAnyAsync<ArgumentException>(() => scope.ServiceProvider.GetRequiredService<IMediator>().Send(request));
+            //Acct
+            Func<Task> action = () => scope.ServiceProvider.GetRequiredService<IMediator>().Send(request);
+
+            //Assert
+            await Assert.ThrowsAnyAsync<ArgumentException>(action);
         }
 
         [Theory]

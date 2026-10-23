@@ -18,7 +18,7 @@ namespace Shop.Query.Categories.GetList
 
         public async Task<List<CategoryDto>> Handle(GetListCategoryQuery request, CancellationToken cancellationToken)
         {
-            var skip = Common.Query.Pagination.PageRequest.Validate(request.Page, request.Take);
+            var skip = Common.Query.Pagination.PageRequest.CalculateOffset(request.Page, request.Take);
             cancellationToken.ThrowIfCancellationRequested();
             var categories = await _shopContext.Categories
                 .Where(x => x.ParentId == null)

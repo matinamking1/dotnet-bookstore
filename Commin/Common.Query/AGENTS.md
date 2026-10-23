@@ -1,50 +1,42 @@
 # راهنمای Common.Query
 
-## محدوده و هدف
-- این راهنما برای `Commin/Common.Query` و همراه AGENTS ریشه است؛ دستور صریح کاربر اولویت دارد. قبل از تغییر status و diff را بخوان و کار قبلی کاربر را حفظ کن.
-- این پروژه قراردادهای مشترک خواندن را نگه می‌دارد، نه بیزنس کتاب‌فروشی، اتصال دیتابیس یا اجرای SQL. قواعد اختصاصی Shop.Query در راهنمای همان پروژه قرار دارند.
-- ساختار فعلی شامل `IQuery`، `IQueryHandler`، `AbstractDto`، `AbstractQueryFilter` و پوشه `Filter` است؛ net10.0 و MediatR 14.2.0 دارد و ProjectReference ندارد.
-- EF، Dapper، SqlClient، DbContext، ASP.NET Core، DI میزبان، Domain اختصاصی فروشگاه و Application به این پروژه وارد نشوند. قرارداد MediatR فعلی مجاز است؛ ابزار یا پکیج تازه بدون نیاز اضافه نکن.
-- قابلیت موجود را دقیق توصیف کن؛ provider مستقل یا validation pipeline و pagination async در وضعیت فعلی پیاده نشده‌اند.
+## محدوده و معماری
+- این راهنما همراه AGENTS ریشه اجرا شود. پیش از تغییر status و diff خوانده و تغییرات قبلی کاربر حفظ شوند؛ بازآرایی نامرتبط، نصب پکیج و بازنویسی کار کاربر مجاز نیست.
+- این پروژه قراردادهای مشترک خواندن و محاسبات خالص pagination را نگه می‌دارد؛ net10.0، MediatR 14.2.0 و بدون ProjectReference است.
+- EF، Dapper، SqlClient، DbContext، ASP.NET Core، Application، Domain اختصاصی فروشگاه، اتصال و اجرای SQL به این پروژه وارد نشوند.
+- IQuery و IQueryHandler فقط قرارداد خواندن هستند. Save، mutation، عملیات مالی، فایل و اثر بیرونی در Query ممنوع است؛ MediatR به معنی وجود validation pipeline اختصاصی نیست.
 
-## CQRS و قرارداد
-- IQuery فقط قرارداد درخواست خواندنی و IQueryHandler قرارداد پاسخ async آن است؛ Command، Save، mutation، عملیات مالی و اثر بیرونی وارد قراردادهای مشترک نشوند.
-- DTO عمومی از Entity یا Aggregate مشتق نشود و رفتار بیزنس نداشته باشد. AbstractDto فعلاً Id از نوع long و CreatedAt nullable دارد؛ همه read modelها الزاماً Entity دارای این شناسه نیستند، بنابراین وراثت اجباری تحمیل نکن.
-- filter مشترک فقط مفاهیم عمومی مثل صفحه و اندازه صفحه را نگه دارد؛ UserId، SellerId، وضعیت سفارش و فیلترهای کتاب متعلق به feature فروشگاه‌اند.
-- نتیجه خالی، نبود جزئیات، خطای اعتبارسنجی و خطای dependency معنای جدا دارند. nullable واقعی را صریح مدل کن و برای پنهان کردن هشدار از `!` یا suppression عمومی استفاده نکن.
-- IQueryHandler فعلی Handle را دوباره اعلام کرده و warning پنهان کردن عضو ایجاد می‌کند؛ آن را الگوی ضروری برای interface جدید ندان. اصلاح آن با بررسی همه Handlerها انجام شود، نه افزودن `new` صرفاً برای خاموشی هشدار.
-- تغییر نام، امضا، nullable، default یا ساختار serialization باید با مصرف‌کننده‌ها و تست همراه باشد؛ قرارداد DTO فقط جزئیات داخلی محسوب نمی‌شود.
+## ساختار و نام‌گذاری
+- Queries: قراردادهای IQuery، IQueryHandler و PagedQuery. namespace این قراردادها Common.Query است تا با قراردادهای موجود درخواست/Handler هماهنگ بماند.
+- Dtos: BaseDto در namespace Common.Query.Dtos، با Id از نوع long و CreatedAt nullable؛ همه read modelها ملزم به ارث‌بری از آن نیستند.
+- Pagination: PaginationParameters، PagedFilterResult، PagedFilterResultOfT، PageRequest و PagedResult در namespace Common.Query.Pagination.
+- نوع generic و nongeneric نتیجه در فایل‌های جدا قرار دارند؛ پسوند OfT در نام فایل نسخه generic است، نام خود نوع PagedFilterResult<TData,TParameters> باقی می‌ماند.
+- نام نوع، متد و عضو عمومی PascalCase، interface با I، پارامتر camelCase و فیلد خصوصی _camelCase باشد. namespace بلوکی و چهار فاصله را حفظ کن.
+- نام Abstract صرفاً برای اعلام abstract بودن انتخاب نشود؛ نام باید نقش نوع را بیان کند. helper محاسباتی نامی داشته باشد که خروجی و اثرش روشن باشد.
+- IQueryHandler از IRequestHandler ارث می‌برد؛ Handle را بدون نیاز دوباره اعلام نکن.
 
-## صفحه‌بندی و استقلال اجرا
-- PageId پیش‌فرض یک و Take پیش‌فرض ده است؛ تغییر این مقادیر می‌تواند رفتار مصرف‌کننده را عوض کند. مقدار صفر/منفی و overflow قبل از محاسبات رد شوند.
-- سقف Take باید سیاست روشن داشته باشد؛ سقف اختصاصی هر feature را بدون بررسی به همه قراردادهای مشترک تحمیل نکن.
-- شمارش قبل از paging، روی همان فیلتر و مالکیت باشد. helper مشترک ترتیب، query یا هویت را حدس نزند؛ اجرای آن‌ها در Shop.Query باقی بماند.
-- GeneratePaging فعلی IQueryable<object> می‌گیرد و Count همگام انجام می‌دهد. IQueryable از BCL است، اما این متد به اجرای query وابسته می‌شود؛ آن را خالص یا async فرض نکن.
-- هنگام اصلاح، ترجیحاً metadata صفحه‌بندی از totalCount محاسبه شود و CountAsync/SQL در Shop.Query بماند؛ برای async کردن helper، EF یا اتصال به Common.Query اضافه نکن.
-- EntityCount، CurrentPage، PageCount، StartPage، EndPage و Take باید برای نتیجه صفر، یک صفحه، آخرین صفحه و صفحه خارج محدوده قرارداد سازگار داشته باشند. تقسیم بر صفر و محدوده نامعتبر پنهان نشوند.
-- Data برای لیست خالی مجموعه خالی باشد؛ null بودن خود collection یا عناصر آن فقط با نیاز واقعی قرارداد مجاز است. nullable فعلی `List<TData?>` را بدون بررسی مصرف‌کننده تغییر نده و آن را دلیل مجاز بودن row خالی در feature جدید ندان.
-- DateTime و decimal صرفاً نوع قراردادند؛ timezone، واحد پول و rounding اختصاصی Domain در helper مشترک بازتعریف نشوند.
+## قرارداد و صفحه‌بندی
+- PaginationParameters فقط PageId با پیش‌فرض ۱ و Take با پیش‌فرض ۱۰ دارد؛ فیلترهای خاص فروشگاه در Shop.Query بمانند.
+- PageRequest.CalculateOffset ورودی را اعتبارسنجی و offset را برمی‌گرداند؛ صفحه و اندازه مثبت، maximumTake مثبت، سقف اندازه و overflow کنترل شوند. سقف پیش‌فرض ۱۰۰ است؛ تغییر آن تغییر رفتار عمومی است.
+- PagedFilterResult.SetPagination تعداد از قبل محاسبه‌شده را می‌گیرد و I/O ندارد. CountAsync، فیلتر، ترتیب پایدار و اجرای SQL در Shop.Query باشند. metadata تاریخی سقف ۱۰۰ را تحمیل نمی‌کند و اعتبار offset را با int.MaxValue می‌سنجد.
+- EntityCount، CurrentPage، PageCount، StartPage، EndPage و Take برای صفر رکورد، آخرین صفحه و صفحه خارج محدوده قرارداد سازگار داشته باشند؛ در خطا تمام وضعیت قبلی حفظ شود.
+- Data در PagedFilterResult<TData,TParameters> ابتدا خالی و FilterParams ابتدا نمونه معتبر است؛ assignment مقدار null رد شود. PagedQuery نیز null را در سازنده و setter نپذیرد.
+- PagedResult<T> قرارداد ساده TotalCount/Items برای Queryهای جدید است؛ آن را با نتیجه تاریخی Data/EntityCount بدون بررسی مصرف‌کننده و serialization یکی نکن.
+- نام فیلدهای serialized مانند PageId، Take، FilterParams و EntityCount بخشی از قراردادند. تغییر نام نوع یا متد C# نیز باید همراه اصلاح تمام مصرف‌کننده‌ها و گزارش سازگاری باشد.
+- شمارش پیش از paging روی همان فیلتر و مالکیت انجام شود؛ metadata یا helper مشترک query و هویت را حدس نزند.
+- نتیجه خالی، نبود جزئیات، خطای ورودی و خطای dependency معنای متفاوت دارند؛ null واقعی صریح مدل شود و با suppression پنهان نشود.
+- DTO رفتار کسب‌وکار یا وراثت از Entity ندارد؛ مفهوم اختصاصی فروشگاه، timezone، واحد پول و policy امنیتی به Common منتقل نشوند.
 
-## پوشه‌بندی، Clean Code و SOLID
-- قراردادهای درخواست/Handler، DTO و pagination مسئولیت جدا داشته باشند. اگر بازآرایی لازم شد، پوشه‌هایی مثل `Queries`، `Dtos` و `Pagination` با بررسی namespace و مصرف‌کننده ایجاد شوند؛ این راهنما به‌تنهایی دستور جابه‌جایی فایل‌های فعلی نیست.
-- هر فایل نوع اصلی روشن و نام منطبق داشته باشد. PascalCase، I برای interface، camelCase، `_camelCase`، namespace بلوکی و چهار فاصله رعایت شوند.
-- مسئولیت محدود، قرارداد کوچک و رفتار قابل جانشینی حفظ شود؛ کلاس پایه عمومی، interface یا generic تازه برای اشتراک صوری ساخته نشود.
-- DTO اختصاصی، mapper فروشگاه، policy امنیتی میزبان و ابزار SQL وارد Utils عمومی نشوند. abstraction نباید محل اجرای پنهانی I/O باشد.
-- خطای ورودی عمومی را از خطای بیزنس یا provider جدا کن؛ exception سفارشی فقط برای failure مستقل و قابل واکنش اضافه شود. تشخیص خطا به متن پیام وابسته نباشد.
-
-## تست اجباری
-- هر قرارداد رفتاری، helper یا تغییر pagination با تست مرتبط در `Test/Test.Query/Common` همراه باشد. برای interface و DTO بی‌رفتار، تست property assignment یا mock صرف لازم نیست؛ سازگاری در آزمون مصرف‌کننده و dispatch بررسی شود.
-- مرز صفر/منفی، overflow، empty، تعداد دقیق مضرب صفحه، صفحه آخر/خارج محدوده، داده nullable و رفتار خطا متناسب با تغییر تست شوند.
-- helper محاسباتی باید بدون دیتابیس تست شود؛ صحت CountAsync و SQL در تست یکپارچه Shop.Query با SQL Server واقعی بررسی شود.
-- `Test.Query` فعلاً فقط csproj xUnit و collector دارد و به Common.Query/Shop.Query reference ندارد؛ هنگام پیاده‌سازی تست reference لازم اضافه شود و اجرای بدون تست موفقیت پوشش معرفی نشود.
-- پکیج mock تازه برای قراردادهای ساده نصب نکن. مرز framework و استقلال این assembly از EF/Dapper/HTTP با بررسی وابستگی و Build مصرف‌کننده‌ها حفظ شود.
+## کیفیت و تست
+- SRP، قرارداد کوچک و نام روشن حفظ شوند؛ abstraction، interface یا کلاس پایه برای اشتراک صوری اضافه نکن.
+- خطای ورودی عمومی با exception استاندارد مناسب گزارش شود؛ exception سفارشی فقط برای خطای مستقل قابل واکنش و بدون تشخیص مبتنی بر متن پیام باشد.
+- هر رفتار جدید یا اصلاح‌شده در Test/Test.Query/Common تست شود؛ assignment ساده DTO یا interface بی‌رفتار تست مستقل نمی‌خواهد.
+- صفر، منفی، سقف، overflow، مضرب دقیق، صفحه خارج محدوده، حفظ وضعیت پس از شکست و عدم پذیرش null متناسب با تغییر تست شوند.
+- تست جدید یا ویرایش‌شده بخش‌های //Arrange، //Acct و //Assert با همین املا داشته باشد.
+- helper خالص بدون SQL تست شود؛ ترجمه predicate، CountAsync و SQL به تست یکپارچه مربوط‌اند. تست‌های LocalDB فقط با opt-in ریشه اجرا شوند.
+- پروژه Test.Query به Shop.Query و برای fixtureهای یکپارچه به Shop.Application ارجاع دارد؛ پکیج mock جدید برای قرارداد ساده اضافه نکن.
+- مرز assembly از نظر عدم وابستگی به EF/Dapper/HTTP و Domain بررسی شود؛ نام namespace به‌تنهایی تضمین معماری نیست.
 
 ## اجرا و گزارش
-از ریشه مخزن، برای تغییر کد:
-```powershell
-dotnet build KetabKhone.slnx --no-restore
-dotnet test Test/Test.Query/Test.Query.csproj --no-restore
-```
-- تست‌های Query مصرف‌کننده و رگرسیون SQL مربوط نیز طبق راهنمای Shop.Query اجرا شوند؛ هر تست فقط resource موقت خود را استفاده کند.
-- محدودیت SDK، restore یا محیط، هشدار Build، بدون تست بودن پروژه و تعداد موفق/ناموفق/skip دقیق گزارش شوند؛ هیچ نتیجه اجرا‌نشده موفق اعلام نشود.
-- در پایان diff/status و تغییرات قرارداد گزارش شوند؛ تغییر صرفاً مستنداتی نیازی به ادعای Build یا تست موفق ندارد. کار قبلی کاربر و فایل نامرتبط تغییر نکند.
+- متناسب با تغییر، از ریشه dotnet build KetabKhone.slnx --no-restore و dotnet test Test/Test.Query/Test.Query.csproj --no-restore اجرا شوند.
+- در پایان diff/status، نام‌های تغییرکرده، اثر قرارداد، فرمان واقعی، تعداد موفق/ناموفق/skip و محدودیت محیط گزارش شوند. نتیجه اجرا‌نشده موفق اعلام نشود.

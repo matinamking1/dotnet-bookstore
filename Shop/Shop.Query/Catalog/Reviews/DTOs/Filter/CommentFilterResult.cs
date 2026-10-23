@@ -1,8 +1,8 @@
-using Common.Query.Filter;
+using Common.Query.Pagination;
 
 namespace Shop.Query.Comment.DTOs.Filter
 {
-    public class CommentFilterResult : AbstractFilter<CommentDto, CommentFilterParam>
+    public class CommentFilterResult : PagedFilterResult<CommentDto, CommentFilterParam>
     {
     }
 }

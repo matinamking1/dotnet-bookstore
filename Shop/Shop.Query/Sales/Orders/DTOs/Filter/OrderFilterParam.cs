@@ -1,9 +1,9 @@
-using Common.Query.Filter;
+using Common.Query.Pagination;
 using Shop.Domain.Sales.Orders.Enums;
 
 namespace Shop.Query.Orders.DTOs.Filter
 {
-    public class OrderFilterParam : AbstractFilterParam
+    public class OrderFilterParam : PaginationParameters
     {
         public long? UserId { get; set; }
         public DateTime? StartDate { get; set; }

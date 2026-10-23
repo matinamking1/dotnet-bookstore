@@ -1,5 +1,5 @@
 using Common.Query;
-using Common.Query.Filter;
+using Common.Query.Dtos;
 using Common.Query.Pagination;
 
 namespace Test.Query.Common
@@ -14,45 +14,101 @@ namespace Test.Query.Common
         [InlineData(1000, 10, 50, 100, 46, 55)]
         [InlineData(1, 10, 100, 1, 1, 1)]
         [InlineData(int.MaxValue, 1, int.MaxValue, int.MaxValue, int.MaxValue - 4, int.MaxValue)]
-        public void Paging_metadata_is_pure_and_handles_empty_exact_and_out_of_range_pages(int total, int take, int page, int pages, int start, int end)
+        public void SetPagination_WhenValid_CalculatesMetadata(int total, int take, int page,
+            int pages, int start, int end)
         {
+            //Arrange
             var result = new TestResult();
-            result.GeneratePaging(total, take, page);
-            Assert.Equal(total, result.EntityCount); Assert.Equal(take, result.Take); Assert.Equal(page, result.CurrentPage);
-            Assert.Equal(pages, result.PageCount); Assert.Equal(start, result.StartPage); Assert.Equal(end, result.EndPage);
-            Assert.Empty(result.Data); Assert.NotNull(result.FilterParams);
+
+            //Acct
+            result.SetPagination(total, take, page);
+
+            //Assert
+            Assert.Equal(total, result.EntityCount);
+            Assert.Equal(take, result.Take);
+            Assert.Equal(page, result.CurrentPage);
+            Assert.Equal(pages, result.PageCount);
+            Assert.Equal(start, result.StartPage);
+            Assert.Equal(end, result.EndPage);
+            Assert.Empty(result.Data);
+            Assert.NotNull(result.FilterParams);
         }
 
         [Theory]
-        [InlineData(0, 10)]
-        [InlineData(-1, 10)]
-        [InlineData(1, 0)]
-        [InlineData(1, -1)]
-        [InlineData(1, 101)]
-        [InlineData(int.MaxValue, 100)]
-        public void Paging_rejects_invalid_or_overflowing_offsets(int page, int take) =>
-            Assert.Throws<ArgumentOutOfRangeException>(() => PageRequest.Validate(page, take));
-
-        [Fact]
-        public void Invalid_metadata_does_not_overwrite_previous_result()
+        [InlineData(0, 10, 100, "page")]
+        [InlineData(-1, 10, 100, "page")]
+        [InlineData(1, 0, 100, "take")]
+        [InlineData(1, -1, 100, "take")]
+        [InlineData(1, 101, 100, "take")]
+        [InlineData(int.MaxValue, 100, 100, "page")]
+        [InlineData(1, 1, 0, "maximumTake")]
+        [InlineData(1, 1, -1, "maximumTake")]
+        public void CalculateOffset_WhenInvalid_IdentifiesArgument(int page, int take, int maximumTake,
+            string parameter)
         {
-            var result = new TestResult(); result.GeneratePaging(20, 10, 1);
-            Assert.Throws<ArgumentOutOfRangeException>(() => result.GeneratePaging(-1, 10, 1));
-            Assert.Throws<ArgumentOutOfRangeException>(() => result.GeneratePaging(0, 0, 1));
-            Assert.Equal(20, result.EntityCount);
-            Assert.Equal(0, PageRequest.Validate(1, 100));
-            Assert.Equal(100, PageRequest.Validate(2, 100));
+            //Arrange
+
+            //Acct
+            Action action = () => PageRequest.CalculateOffset(page, take, maximumTake);
+
+            //Assert
+            Assert.Equal(parameter, Assert.Throws<ArgumentOutOfRangeException>(action).ParamName);
+        }
+
+        [Theory]
+        [InlineData(1, 100, 100, 0)]
+        [InlineData(2, 100, 100, 100)]
+        [InlineData(2, int.MaxValue, int.MaxValue, int.MaxValue)]
+        public void CalculateOffset_WhenWithinBounds_ReturnsOffset(int page, int take, int limit, int expected)
+        {
+            //Arrange
+
+            //Acct
+            var offset = PageRequest.CalculateOffset(page, take, limit);
+
+            //Assert
+            Assert.Equal(expected, offset);
+        }
+
+        [Theory]
+        [InlineData(-1, 10, 1)]
+        [InlineData(0, 0, 1)]
+        [InlineData(0, 10, 0)]
+        [InlineData(0, 100, int.MaxValue)]
+        public void SetPagination_WhenInvalid_PreservesAllPreviousMetadata(int total, int take, int page)
+        {
+            //Arrange
+            var result = new TestResult();
+            result.SetPagination(200, 10, 7);
+            var before = (result.EntityCount, result.CurrentPage, result.PageCount,
+                result.StartPage, result.EndPage, result.Take);
+
+            //Acct
+            Action action = () => result.SetPagination(total, take, page);
+
+            //Assert
+            Assert.Throws<ArgumentOutOfRangeException>(action);
+            Assert.Equal(before, (result.EntityCount, result.CurrentPage, result.PageCount,
+                result.StartPage, result.EndPage, result.Take));
         }
 
         [Fact]
-        public void Query_contracts_have_no_database_or_domain_dependencies()
+        public void Contracts_WhenInspected_HaveNoDatabaseOrDomainDependencies()
         {
-            var references = typeof(IQuery<>).Assembly.GetReferencedAssemblies().Select(x => x.Name).ToArray();
-            Assert.DoesNotContain(references, x => x != null && (x.Contains("EntityFrameworkCore") || x.Contains("SqlClient") || x is "Dapper" or "Shop.Domain" or "Microsoft.AspNetCore.Http"));
+            //Arrange
+            var assembly = typeof(IQuery<>).Assembly;
+
+            //Acct
+            var references = assembly.GetReferencedAssemblies().Select(reference => reference.Name).ToArray();
+
+            //Assert
+            Assert.DoesNotContain(references, name => name != null && (name.Contains("EntityFrameworkCore") ||
+                name.Contains("SqlClient") || name is "Dapper" or "Shop.Domain" or "Shop.Infrastructure" or
+                    "Shop.Application" or "Microsoft.AspNetCore.Http"));
         }
 
-        private sealed class TestParam : AbstractFilterParam { }
-        private sealed class TestDto : AbstractDto { }
-        private sealed class TestResult : AbstractFilter<TestDto, TestParam> { }
+        private sealed class TestParam : PaginationParameters { }
+        private sealed class TestDto : BaseDto { }
+        private sealed class TestResult : PagedFilterResult<TestDto, TestParam> { }
     }
 }

@@ -7,7 +7,7 @@ namespace Shop.Query.Shared
     {
         public static async Task<PagedResult<T>> Read<T>(IQueryable<T> ordered, int page, int take, CancellationToken token)
         {
-            var skip = PageRequest.Validate(page, take);
+            var skip = PageRequest.CalculateOffset(page, take);
             token.ThrowIfCancellationRequested();
             var count = await ordered.CountAsync(token);
             var items = await ordered.Skip(skip).Take(take).ToListAsync(token);

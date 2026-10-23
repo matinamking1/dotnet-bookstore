@@ -1,9 +1,10 @@
+using Common.Query.Dtos;
 using Shop.Query.Shared;
 using Common.Query;
 
 namespace Shop.Query.Categories.DTOs
 {
-    public class CategoryDto : AbstractDto
+    public class CategoryDto : BaseDto
     {
         public string Title { get; set; } = string.Empty;
         public string? Slug { get; set; }

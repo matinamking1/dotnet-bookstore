@@ -1,8 +1,6 @@
-using Common.Query.Pagination;
-
-namespace Common.Query.Filter
+namespace Common.Query.Pagination
 {
-    public abstract class AbstractFilter
+    public abstract class PagedFilterResult
     {
         public int EntityCount { get; private set; }
         public int CurrentPage { get; private set; }
@@ -11,10 +9,10 @@ namespace Common.Query.Filter
         public int EndPage { get; private set; }
         public int Take { get; private set; }
 
-        public void GeneratePaging(int entityCount, int take, int currentPage)
+        public void SetPagination(int entityCount, int take, int currentPage)
         {
             ArgumentOutOfRangeException.ThrowIfNegative(entityCount);
-            PageRequest.Validate(currentPage, take, int.MaxValue);
+            PageRequest.CalculateOffset(currentPage, take, int.MaxValue);
             EntityCount = entityCount;
             Take = take;
             CurrentPage = currentPage;
@@ -23,12 +21,5 @@ namespace Common.Query.Filter
             StartPage = PageCount == 0 ? 0 : Math.Max(1, visiblePage - 4);
             EndPage = (int)Math.Min(PageCount, (long)visiblePage + 5);
         }
-    }
-
-    public abstract class AbstractFilter<TData, TParam> : AbstractFilter
-        where TParam : AbstractFilterParam, new() where TData : AbstractDto
-    {
-        public List<TData> Data { get; set; } = new();
-        public TParam FilterParams { get; set; } = new();
     }
 }

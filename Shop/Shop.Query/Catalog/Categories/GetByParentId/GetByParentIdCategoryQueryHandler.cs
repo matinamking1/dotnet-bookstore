@@ -18,7 +18,7 @@ namespace Shop.Query.Categories.GetByParentId
             CancellationToken cancellationToken)
         {
             Shop.Query.Shared.QueryInput.Id(request.ParentId);
-            var skip = Common.Query.Pagination.PageRequest.Validate(request.Page, request.Take);
+            var skip = Common.Query.Pagination.PageRequest.CalculateOffset(request.Page, request.Take);
             cancellationToken.ThrowIfCancellationRequested();
             var childCategories = await _shopContext.Categories
                 .Where(x => x.ParentId == request.ParentId)

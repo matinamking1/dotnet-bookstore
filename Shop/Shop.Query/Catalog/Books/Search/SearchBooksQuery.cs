@@ -41,7 +41,7 @@ namespace Shop.Query.Catalog
 
         public async Task<BookSearchResult> Handle(SearchBooksQuery request, CancellationToken cancellationToken)
         {
-            var offset = Common.Query.Pagination.PageRequest.Validate(request.Page, request.Take);
+            var offset = Common.Query.Pagination.PageRequest.CalculateOffset(request.Page, request.Take);
             Shop.Query.Shared.QueryInput.Enum(request.Condition);
             foreach (var text in new[] { request.Text, request.Author, request.Publisher, request.Translator, request.Isbn })
                 Shop.Query.Shared.QueryInput.Text(text);

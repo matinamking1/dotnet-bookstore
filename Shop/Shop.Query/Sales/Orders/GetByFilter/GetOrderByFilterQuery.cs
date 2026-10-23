@@ -9,7 +9,7 @@ using Shop.Domain.Sales.Orders;
 
 namespace Shop.Query.Orders.GetByFilter
 {
-    public class GetOrderByFilterQuery : AbstractQueryFilter<OrderFilterResult, OrderFilterParam>
+    public class GetOrderByFilterQuery : PagedQuery<OrderFilterResult, OrderFilterParam>
     {
         public GetOrderByFilterQuery(OrderFilterParam filterParams) : base(filterParams)
         {
@@ -32,7 +32,7 @@ namespace Shop.Query.Orders.GetByFilter
         {
             var result = _shopContext.Orders.AsQueryable();
             var @params = request.FilterParams ?? throw new ArgumentNullException(nameof(request.FilterParams));
-            var skip = PageRequest.Validate(@params.PageId, @params.Take);
+            var skip = PageRequest.CalculateOffset(@params.PageId, @params.Take);
             QueryInput.Enum(@params.OrderStatus); QueryInput.Dates(@params.StartDate, @params.EndDate);
             var owner = _access.ScopeUser(@params.UserId);
             if (owner.HasValue) result = result.Where(x => x.UserId == owner);
@@ -92,7 +92,7 @@ namespace Shop.Query.Orders.GetByFilter
                 FilterParams = @params
             };
 
-            orderFilter.GeneratePaging(totalCount, @params.Take, @params.PageId);
+            orderFilter.SetPagination(totalCount, @params.Take, @params.PageId);
 
             return orderFilter;
         }

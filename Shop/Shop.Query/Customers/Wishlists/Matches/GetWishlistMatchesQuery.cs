@@ -22,7 +22,7 @@ namespace Shop.Query.Customers
         public GetWishlistMatchesQueryHandler(ShopContext context, TimeProvider time, QueryAccess access) { _context = context; _time = time; _access = access; }
         public async Task<WishlistMatchesResult> Handle(GetWishlistMatchesQuery request, CancellationToken cancellationToken)
         {
-            var skip = Common.Query.Pagination.PageRequest.Validate(request.Page, request.Take);
+            var skip = Common.Query.Pagination.PageRequest.CalculateOffset(request.Page, request.Take);
             _access.RequireUser(request.UserId);
             cancellationToken.ThrowIfCancellationRequested();
             var now = _time.GetUtcNow().UtcDateTime;

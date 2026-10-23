@@ -41,7 +41,7 @@ namespace Shop.Query.Customers.Wallets
         public async Task<WalletDto?> Handle(GetWalletQuery request, CancellationToken cancellationToken)
         {
             _access.RequireUser(request.UserId);
-            var skip = PageRequest.Validate(request.Page, request.Take);
+            var skip = PageRequest.CalculateOffset(request.Page, request.Take);
             cancellationToken.ThrowIfCancellationRequested();
             await using var connection = (DbConnection)_context.CreateConnection();
             await connection.OpenAsync(cancellationToken);

@@ -1,8 +1,9 @@
+using Common.Query.Dtos;
 using Common.Query;
 
 namespace Shop.Query.Orders.DTOs
 {
-    public class OrderItemDto : AbstractDto
+    public class OrderItemDto : BaseDto
     {
         public ProductOrderItemDto ProductOrderItem { get; set; } = new();
         public string ShopName { get; set; } = string.Empty;

@@ -16,7 +16,7 @@ namespace Shop.Query.Comment.GetByFilter
         public async Task<CommentFilterResult> Handle(GetByFilterCommentQuery request, CancellationToken cancellationToken)
         {
             var filter = request.FilterParams ?? throw new ArgumentNullException(nameof(request.FilterParams));
-            var skip = PageRequest.Validate(filter.PageId, filter.Take);
+            var skip = PageRequest.CalculateOffset(filter.PageId, filter.Take);
             QueryInput.Enum(filter.CommentStatus); QueryInput.Dates(filter.StartDate, filter.EndDate);
             if (filter.UserId.HasValue) QueryInput.Id(filter.UserId.Value);
             if (filter.BookId.HasValue) QueryInput.Id(filter.BookId.Value);
@@ -35,7 +35,7 @@ namespace Shop.Query.Comment.GetByFilter
                 Data = await query.OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id)
                     .Skip(skip).Take(filter.Take).ToListAsync(cancellationToken)
             };
-            result.GeneratePaging(count, filter.Take, filter.PageId);
+            result.SetPagination(count, filter.Take, filter.PageId);
             return result;
         }
     }

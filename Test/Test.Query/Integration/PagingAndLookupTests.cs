@@ -27,11 +27,16 @@ namespace Test.Query.Integration
         [MemberData(nameof(Pages))]
         public async Task Every_paged_query_returns_empty_items_beyond_the_last_page_without_losing_total_count(string name)
         {
+            //Arrange
             await using var session = await _database.OpenSession();
             var request = QueryCases.All(_database)[name]();
             if (request.GetType().GetProperty("Page") is { } page) page.SetValue(request, 100);
-            else if (request.GetType().GetProperty("FilterParams")?.GetValue(request) is global::Common.Query.Filter.AbstractFilterParam filter) filter.PageId = 100;
-            var result = await session.Get<IMediator>().Send(request); Assert.NotNull(result);
+            else if (request.GetType().GetProperty("FilterParams")?.GetValue(request) is global::Common.Query.Pagination.PaginationParameters filter) filter.PageId = 100;
+            //Acct
+            var result = await session.Get<IMediator>().Send(request);
+
+            //Assert
+            Assert.NotNull(result);
             var type = result.GetType();
             var collection = result as System.Collections.IEnumerable ?? (System.Collections.IEnumerable?)(
                 type.GetProperty("Items")?.GetValue(result) ?? type.GetProperty("Data")?.GetValue(result) ?? type.GetProperty("Entries")?.GetValue(result));

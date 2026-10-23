@@ -1,8 +1,8 @@
-using Common.Query.Filter;
+using Common.Query.Pagination;
 
 namespace Shop.Query.Orders.DTOs.Filter
 {
-    public class OrderFilterResult : AbstractFilter<OrderFilterDto, OrderFilterParam>
+    public class OrderFilterResult : PagedFilterResult<OrderFilterDto, OrderFilterParam>
     {
     }
 }
