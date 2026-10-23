@@ -7,7 +7,8 @@
 - `POST /api/v1/auth/registrations`: email و password با طول ۱۲ تا ۳۰. ثبت‌نام هیچ نقش مدیریتی نمی‌دهد. ایمیل تکراری در قرارداد فعلی خطای عمومی 400 دارد؛ تأیید مالکیت ایمیل هنوز پیاده نشده است.
 - `POST /api/v1/auth/tokens`: email/password؛ پاسخ accessToken، refreshToken، expiresIn=900 و tokenType=Bearer. اعتبار نامعتبر 401 است.
 - همه درخواست‌های خصوصی: `Authorization: Bearer <accessToken>`؛ token در URL یا cookie قرار نگیرد.
-- توکن opaque تصادفی ۲۵۶ بیتی است، JWT نیست؛ DB فقط hash آن را نگه می‌دارد. access پانزده دقیقه و refresh حداکثر هفت روز از ایجاد نشست معتبر است.
+- Access Token یک JWT امضاشده با RS256 و نوع at+jwt است؛ claims شامل sub (کاربر)، sid (نشست)، jti، iss، aud، iat، nbf و exp هستند. رمز، ایمیل و Permission در JWT قرار نمی‌گیرند. JWT رمزگذاری‌شده نیست و payload آن قابل خواندن است. refresh همچنان یک secret تصادفی ۲۵۶ بیتی است. DB فقط hash هر دو را نگه می‌دارد. access پانزده دقیقه و refresh حداکثر هفت روز از ایجاد نشست معتبر است.
+- امضا و الگوریتم RS256، issuer، audience، نوع توکن و زمان با clock skew صفر بررسی می‌شوند؛ پس از آن نشست/مالک/نسخه کاربر از DB بررسی می‌شود. JWT معتبرِ متعلق به نشست باطل‌شده مجوز ورود نیست؛ مجوزهای نقش از داده جاری خوانده می‌شوند و بررسی آنلاین DB عمداً باقی است.
 - `POST /api/v1/auth/tokens/refresh` با `{ "refreshToken": "..." }`: هر استفاده هر دو توکن را عوض می‌کند؛ توکن دسترسی قبلی هم باطل می‌شود. کلاینت refresh را فقط یکبار همزمان اجرا کند. بازاستفاده refresh مصرف‌شده، خانواده نشست را باطل می‌کند؛ درخواست رقیب باید ورود دوباره انجام دهد.
 - `DELETE /api/v1/auth/sessions/current` خروج از نشست و `DELETE /api/v1/auth/sessions` خروج از همه دستگاه‌ها است.
 - `PUT /api/v1/auth/password` با currentPassword/newPassword؛ پس از موفقیت همه نشست‌ها نامعتبرند. hash قدیمی هنگام ورود موفق به PBKDF2 ارتقا می‌یابد.
@@ -30,7 +31,7 @@
 
 - .NET 10 با runtime به‌روز امنیتی؛ decoder فعلی تصویر بر پایه System.Drawing فقط Windows را پشتیبانی می‌کند. آپلود روی Linux/Docker فعلی به جایگزینی adapter تصویر نیاز دارد؛ container در این تغییر آزمایش نشده است.
 - .NET 10؛ `dotnet build KetabKhone.slnx --no-restore`.
-- متغیرهای محیطی/secret store: `ConnectionStrings__DefaultConnection`، `Checkout__PerSellerShippingCost` (ریال)، `Checkout__ReservationMinutes` (پیش‌فرض ۱۵)، و `AllowedHosts` متناسب با hostname واقعی.
+- متغیرهای محیطی/secret store: `ConnectionStrings__DefaultConnection`، `Checkout__PerSellerShippingCost` (ریال)، `Checkout__ReservationMinutes` (پیش‌فرض ۱۵)، و `AllowedHosts` متناسب با hostname واقعی. تنظیمات JWT اجباری‌اند: `Jwt__Issuer`، `Jwt__Audience` و `Jwt__PrivateKeyPem` (کلید خصوصی RSA در قالب PEM از secret store، حداقل ۲۰۴۸ بیت؛ هیچ کلید پیش‌فرضی وجود ندارد). کلید هنگام startup اعتبارسنجی می‌شود. برای آزمایش محلی کلید مستقل بساز و در فایل tracked ذخیره نکن؛ private key را در موبایل توزیع نکن.
 - TLS certificate و URL HTTPS را در میزبان تنظیم کن؛ نمونه اجرای محلی پس از تنظیم مقادیر: `dotnet run --project Shop/EndPoints/Shop.Api --urls https://localhost:7140`.
 - برای وب‌کلاینت cross-origin، `Cors__AllowedOrigins__0=https://your-client.example`؛ برای موبایل CORS مجوز امنیتی محسوب نمی‌شود. wildcard/credentials فعال نیست.
 - پشت proxy فقط IPهای واقعی و قابل اعتماد را در `ReverseProxy__KnownProxies__0` و ... تنظیم کن. بدون این تنظیم، Forwarded header پذیرفته نمی‌شود؛ proxy باید TLS و Host را درست منتقل کند.
@@ -167,3 +168,20 @@ dotnet run --project tools/DatabaseScripts/DatabaseScripts.csproj -- --check
 این بررسی جای بررسی deployment، آزمون نفوذ و اتصال واقعی providerهای بیرونی را نمی‌گیرد؛ پوشش endpointهای مجوز به معنی تست انتهابه‌انتهای تمام بیزنس‌ها با درگاه واقعی نیست.
 
 - `dotnet list KetabKhone.slnx package --vulnerable --include-transitive --no-restore` بدون خروجی باقی ماند و متوقف شد؛ audit آنلاین کامل وابستگی‌ها تأیید نشده است. رفع هشدار Pkcs در restore/Build بررسی شد.
+
+## تغییر Access Token به JWT
+
+- پیاده‌سازی رمزنگاری در `Shop.Infrastructure/Security/Tokens` و port در Common.Application است؛ API همچنان Bearer header را دریافت می‌کند. کتابخانه Microsoft.IdentityModel.JsonWebTokens مستقیم با نسخه موجود 8.14.0 ارجاع داده شده است.
+- JWT فقط پس از validation رمزنگاری به نشست متصل می‌شود؛ مقدار sub و sid و hash باید با همان نشست ذخیره‌شده تطبیق داشته باشند. refresh rotation، replay detection و خروج فوری حفظ شده‌اند.
+- این تغییر schema یا migration تازه ندارد؛ AccessHash قبلاً SHA256 با طول ۶۴ بود و اکنون hash JWT است. Access Tokenهای opaque قبلی دیگر معتبر نیستند؛ با refresh معتبر یا ورود دوباره JWT بگیر.
+- کلید تمام instanceهای همین issuer باید یکسان و ساعت سرورها همگام باشد. header دارای kid مشتق‌شده از کلید عمومی است؛ پذیرش همزمان چند کلید فعلاً پیاده نشده و تعویض کلید، JWTهای قبلی را باطل می‌کند. refreshهای معتبر همچنان می‌توانند JWT با کلید جدید دریافت کنند.
+- این میزبان جریان ورود محلی موجود را حفظ می‌کند و یک سرور کامل OAuth/OIDC نیست؛ برای federation/SSO یا ورود موبایل مبتنی بر Authorization Code/PKCE باید provider استاندارد جدا اضافه شود. معیارهای validation مطابق [راهنمای رسمی JWT در ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/configure-jwt-bearer-authentication?view=aspnetcore-10.0) بررسی شده‌اند.
+
+### نتیجه تست تغییر JWT
+
+- Restore آفلاین از cache با NuGetAudit=false انجام شد؛ پکیج جدیدی از شبکه دریافت نشد.
+- Build کل Solution: موفق، صفر warning و error.
+- تست‌های عادی کل Solution: Application=4006، Domain=1600، Infrastructure=118، Presentation.Facade=126، Query=130 موفق؛ صفر شکست. Infrastructure=42 و Query=23 تست opt-in در این اجرا skip شدند.
+- اجرای جداگانه Infrastructure با KETABKHONE_TEST_LOCALDB=1: همه 277 تست موفق، صفر شکست/skip. شامل 19 تست JWT و تست‌های SQL نشست/refresh/ابطال است.
+- دو تست HTTP با JWT واقعی اضافه شدند: JWT امضاشده مجاز پذیرفته و توکن دستکاری‌شده پیش از endpoint رد می‌شود. سایر تست‌های policy قبلی هم حفظ شده‌اند.
+- طرح جداول تغییر نکرده؛ migration/SQL تازه تولید یا روی دیتابیس واقعی اجرا نشد. audit آنلاین آسیب‌پذیری‌ها در این تغییر اجرا نشده است.

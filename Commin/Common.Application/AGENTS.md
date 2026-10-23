@@ -72,3 +72,5 @@ dotnet test Test/Test.Presentation.Facade/Test.Presentation.Facade.csproj --no-r
 ```
 - در تغییر هماهنگی خرید/DI، تست رگرسیون Domain و LocalDB موقت مطابق راهنمای ریشه نیز اجرا شود. تست به دیتابیس واقعی وصل نشود؛ محدودیت محیط یا restore لازم دقیق گزارش شود.
 - پایان کار diff/status، APIهای تغییرکرده، اثر داده، دستورهای واقعاً اجراشده و تعداد موفق/ناموفق/skip را گزارش کن. تغییرات قبلی کاربر حفظ شوند و اجرای انجام‌نشده موفق اعلام نشود.
+
+- قرارداد IAccessTokenService و AccessTokenIdentity مستقل از تکنولوژی هستند؛ JWT، RSA، کلید امضا و تنظیمات issuer/audience فقط در Infrastructure و composition root بمانند.

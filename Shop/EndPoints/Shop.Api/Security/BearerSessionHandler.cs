@@ -8,7 +8,7 @@ namespace Shop.Api.Security
 {
     public sealed class BearerSessionHandler : AuthenticationHandler<AuthenticationSchemeOptions>
     {
-        public const string SchemeName = "AccessSession";
+        public const string SchemeName = "Bearer";
         private readonly IAccessSessionService _sessions;
         public BearerSessionHandler(IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logger,
             UrlEncoder encoder, IAccessSessionService sessions) : base(options, logger, encoder) => _sessions = sessions;

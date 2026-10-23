@@ -1,3 +1,4 @@
+using Shop.Infrastructure.Security.Tokens;
 using Shop.Infrastructure.Security.Sessions;
 using Shop.Domain.Catalog.Authors.Repository;
 using Shop.Infrastructure.Persistent.Ef.Catalog.Authors;
@@ -62,6 +63,8 @@ namespace Shop.Infrastructure
             services.AddScoped<IFileOwnershipStore, FileOwnershipStore>();
             services.AddSingleton<IFileContentValidator, ImageContentValidator>();
             services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
+            services.AddSingleton<IAccessTokenService>(provider => new JwtAccessTokenService(
+                provider.GetRequiredService<JwtAccessTokenOptions>(), provider.GetRequiredService<TimeProvider>()));
             services.AddScoped<IAccessSessionService, AccessSessionService>();
             services.AddSingleton(checkoutPolicy);
 

@@ -19,6 +19,10 @@ namespace Test.Presentation.Facade.Api
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.UseEnvironment("Testing");
+            using var signingKey = System.Security.Cryptography.RSA.Create(2048);
+            builder.UseSetting("Jwt:Issuer", "https://issuer.example.test");
+            builder.UseSetting("Jwt:Audience", "shop-test");
+            builder.UseSetting("Jwt:PrivateKeyPem", signingKey.ExportRSAPrivateKeyPem());
             builder.UseSetting("ConnectionStrings:DefaultConnection", "Server=MustNotConnect;Database=MustNotConnect;Integrated Security=true");
             builder.UseSetting("Checkout:PerSellerShippingCost", "100");
             builder.ConfigureTestServices(services =>

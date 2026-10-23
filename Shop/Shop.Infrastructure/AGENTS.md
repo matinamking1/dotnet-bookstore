@@ -142,7 +142,7 @@
 
 ## نشست Bearer و مالکیت آپلود
 - portهای IAccessSessionService و IFileOwnershipStore در Common.Application و پیاده‌سازی فنی در Infrastructure است؛ اطلاعات هویت HTTP و Permission policy در میزبان می‌مانند.
-- Security/Sessions فقط hash توکن تصادفی را ذخیره کند؛ عمر، Version، انقضا، ابطال، چرخش اتمیک و تاریخ refresh مصرف‌شده حفظ شوند. refresh تکراری/رقابتی خانواده نشست را باطل می‌کند.
+- Security/Tokens پیاده‌سازی IAccessTokenService با JWT/RS256 و کلید RSA حداقل ۲۰۴۸ بیت است؛ کتابخانه JWT به Common/Application وارد نشود. Security/Sessions فقط hash JWT و refresh تصادفی را ذخیره کند؛ عمر، Version، انقضا، ابطال، چرخش اتمیک و تاریخ refresh مصرف‌شده حفظ شوند. refresh تکراری/رقابتی خانواده نشست را باطل می‌کند.
 - رمز قدیمی فقط در ورود موفق به PBKDF2 ارتقا یابد؛ اعتبار نقش و User.Version در اعتبارسنجی نشست از DB بررسی شود. token خام یا رمز به log وارد نشود.
 - جدول‌های security در DatabaseTables و migration جدید تعریف می‌شوند؛ تاریخچه deployed بازنویسی نشود. تست‌های انقضا، replay، رقابت، خروج، تغییر رمز، ارتقای hash و مالکیت تصویر در Test.Infrastructure/Security روی DB موقت اجرا شوند.
 - مالکیت فایل به UserId و area محدود شود؛ نام فایل به تنهایی مجوز استفاده در عرضه نیست. پاک‌سازی فایل استفاده‌نشده/حساب‌های حذف‌شده بدون سیاست retention و کنترل ارجاع انجام نشود.

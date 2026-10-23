@@ -54,6 +54,9 @@ namespace Test.Infrastructure.Support
         {
             if (Environment.GetEnvironmentVariable("KETABKHONE_TEST_LOCALDB") != "1") return;
             var services = new ServiceCollection();
+            using var signingKey = System.Security.Cryptography.RSA.Create(2048);
+            services.AddSingleton(new Shop.Infrastructure.Security.Tokens.JwtAccessTokenOptions(
+                "https://issuer.example.test", "shop-test", signingKey.ExportRSAPrivateKeyPem()));
             ApplicationBootstrapper.InitDomainServices(services);
             InfrastructureBootstrapper.Init(services,
                 $"Server=(localdb)\\MSSQLLocalDB;Database={_databaseName};Integrated Security=true;TrustServerCertificate=true;Pooling=false",

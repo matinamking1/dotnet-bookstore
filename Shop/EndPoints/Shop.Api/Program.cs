@@ -1,3 +1,4 @@
+using Shop.Infrastructure.Security.Tokens;
 using System.Threading.RateLimiting;
 using System.Net;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -102,7 +103,14 @@ builder.Services.RegisterShopDependency(connectionString,
     LocalFileStorageOptions.ForWebRoot(builder.Environment.ContentRootPath));
 builder.Services.AddScoped<IOrderPaymentVerifier, UnconfiguredPaymentVerifier>();
 
+var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? throw new InvalidOperationException("Jwt:Issuer is required.");
+var jwtAudience = builder.Configuration["Jwt:Audience"] ?? throw new InvalidOperationException("Jwt:Audience is required.");
+var jwtPrivateKey = builder.Configuration["Jwt:PrivateKeyPem"] ?? throw new InvalidOperationException("Jwt:PrivateKeyPem is required in the secret store.");
+builder.Services.AddSingleton(new JwtAccessTokenOptions(jwtIssuer, jwtAudience, jwtPrivateKey));
+
 var app = builder.Build();
+// Validate the signing key during startup, before accepting requests.
+_ = app.Services.GetRequiredService<IAccessTokenService>();
 if (trustedProxies.Length > 0) app.UseForwardedHeaders();
 app.UseExceptionHandler();
 if (!app.Environment.IsDevelopment()) app.UseHsts();

@@ -120,7 +120,7 @@ namespace Test.Infrastructure.Security
             Assert.Equal(userId, account.UserId);
             Assert.Equal(900, tokens.ExpiresIn);
             Assert.Equal("Bearer", tokens.TokenType);
-            Assert.Equal(64, tokens.AccessToken.Length);
+            Assert.Equal(3, tokens.AccessToken.Split('.').Length);
             Assert.Equal(97, tokens.RefreshToken.Length);
             Assert.DoesNotContain(tokens.AccessToken, tokens.ToString());
         }

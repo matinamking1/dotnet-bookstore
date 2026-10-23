@@ -12,12 +12,14 @@ namespace Shop.Infrastructure.Security.Sessions
         private readonly ShopContext _context;
         private readonly IPasswordHasher _hasher;
         private readonly TimeProvider _time;
+        private readonly IAccessTokenService _tokens;
 
-        public AccessSessionService(ShopContext context, IPasswordHasher hasher, TimeProvider time)
+        public AccessSessionService(ShopContext context, IPasswordHasher hasher, TimeProvider time, IAccessTokenService tokens)
         {
             _context = context;
             _hasher = hasher;
             _time = time;
+            _tokens = tokens;
         }
 
         public async Task<AccessTokens?> LoginAsync(string email, string password, CancellationToken cancellationToken)
@@ -88,10 +90,11 @@ namespace Shop.Infrastructure.Security.Sessions
 
         public async Task<AuthenticatedAccount?> AuthenticateAsync(string accessToken, CancellationToken cancellationToken)
         {
-            if (accessToken == null || accessToken.Length != 64) return null;
+            var identity = await _tokens.ValidateAsync(accessToken, cancellationToken);
+            if (identity == null) return null;
             var hash = Hash(accessToken);
             var now = _time.GetUtcNow().UtcDateTime;
-            var session = await _context.Set<AccessSession>().Where(x => x.AccessHash == hash &&
+            var session = await _context.Set<AccessSession>().Where(x => x.Id == identity.SessionId && x.UserId == identity.UserId && x.AccessHash == hash &&
                     x.RevokedAt == null && x.AccessExpiresAt > now && x.RefreshExpiresAt > now)
                 .Select(x => new { x.Id, x.UserId, x.UserVersion }).SingleOrDefaultAsync(cancellationToken);
             if (session == null) return null;
@@ -135,11 +138,11 @@ namespace Shop.Infrastructure.Security.Sessions
 
         private AccessTokens Rotate(AccessSession session)
         {
-            var access = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+            session.AccessExpiresAt = _time.GetUtcNow().UtcDateTime.AddMinutes(15);
+            var access = _tokens.Create(session.UserId, session.Id, session.AccessExpiresAt);
             var refresh = session.Id.ToString("N") + "." + Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
             session.AccessHash = Hash(access);
             session.RefreshHash = Hash(refresh);
-            session.AccessExpiresAt = _time.GetUtcNow().UtcDateTime.AddMinutes(15);
             session.Version++;
             return new AccessTokens(access, refresh, 900);
         }
