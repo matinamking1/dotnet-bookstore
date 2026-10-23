@@ -7,7 +7,7 @@
 - تغییر و قالب‌بندی را به محدوده درخواست محدود کن. پکیج، ابزار و وابستگی تازه را بدون نیاز به پروژه اضافه نکن. اسرار و connection string واقعی را در کد، تست یا گزارش ننویس.
 
 ## ساختار معماری
-- Solution ریشه `KetabKhone.slnx` است: سه پروژه Common، پنج پروژه Shop و پنج پروژه تست Domain، Application، Infrastructure، Query و Presentation.Facade؛ هدف همگی net10.0 است. پوشه واقعی مشترک `Commin` است.
+- Solution ریشه `KetabKhone.slnx` است: سه پروژه Common، پنج پروژه Shop، دو پروژه EndPoints و پنج پروژه تست Domain، Application، Infrastructure، Query و Presentation.Facade؛ هدف همگی net10.0 است. پوشه واقعی مشترک `Commin` است.
 - `Common.Domain`: SeedWork، BaseEntity، AggregateRoot، BaseDomainEvent، استثناها، قرارداد Repository و ابزارهای پایه. وابستگی پکیجی ندارد؛ MediatR و نگاشت persistence نباید به آن برگردند.
 - `Shop.Domain` فقط به Common.Domain ارجاع دارد. پوشه‌ها بخش‌های کسب‌وکار یک برنامه یکپارچه‌اند، نه microserviceهای مستقل:
   - `Catalog/Books`: اثر کتاب، ارتباط با نویسندگان، تصاویر و مشخصات تکمیلی.
@@ -23,7 +23,7 @@
 - `Common.Query`: قرارداد Query/Handler، DTO و فیلتر مشترک.
 - `Shop.Infrastructure` → Shop.Domain و Common.Application: EF Core/SQL Server، Repository، IFileStorage، IFileContentValidator، IPasswordHasher و ابزار پردازش تصویر و DI.
 - `Shop.Query` → Common.Query و Shop.Infrastructure: خواندن با EF و DTO. وابستگی مستقیم Query به ShopContext الگوی عمدی موجود است.
-- Facade کتابخانه‌ای برای adapter فایل HTTP، validation نمایشی و قالب‌بندی است؛ میزبان Web/API و راه‌اندازی اجرایی ASP.NET Core در Solution وجود ندارد.
+- Facade قراردادهای صریح هر حوزه، adapter ورودی HTTP و dispatch به Application/Query را دارد. `Shop/EndPoints/Shop.Api` میزبان REST API و `Shop.Config` محل ترکیب DI هستند؛ قواعد امنیت و راه‌اندازی در `docs/API.md` و `Shop/EndPoints/AGENTS.md` است.
 - `tools/DatabaseScripts` ابزار کنسولی خارج از Solution برای تولید SQL و مقایسه snapshot است؛ اتصال به دیتابیس یا اجرای migration انجام نمی‌دهد.
 - جزئیات تصمیم‌ها در `docs/DOMAIN.md` و راهنمای داده در `docs/DATABASE.md` است.
 
@@ -99,7 +99,7 @@ dotnet test Test/Test.Domain/Test.Domain.csproj --no-restore
 dotnet run --project tools/DatabaseScripts/DatabaseScripts.csproj -- --check
 dotnet run --project tools/DatabaseScripts/DatabaseScripts.csproj -- --output Shop/Shop.Infrastructure/Persistent.Ef/Migrations/Bookstore.sql
 ```
-- تا وقتی میزبان اجرایی اضافه نشده، فرمان dotnet run برای اجرای فروشگاه ارائه نکن.
+- اجرای Shop.Api نیازمند HTTPS، ConnectionStrings:DefaultConnection، سیاست ارسال و migration بررسی‌شده است؛ راهنمای `docs/API.md` را دنبال کن. startup خودکار migration اجرا نمی‌کند.
 
 ## گزارش نهایی
 - تغییرات، علت، فایل‌های اصلی و تغییر قرارداد/داده را مختصر گزارش کن.

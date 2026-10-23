@@ -6,6 +6,7 @@ namespace Shop.Query.Security
         long? UserId { get; }
         long? SellerId { get; }
         bool IsAdministrator { get; }
+        bool HasPermission(Shop.Domain.Identity.Roles.Enums.Permission permission) => IsAdministrator;
     }
 
     internal sealed class AnonymousQueryIdentity : IQueryIdentity

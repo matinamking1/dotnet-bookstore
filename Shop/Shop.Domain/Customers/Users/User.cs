@@ -91,6 +91,12 @@ namespace Shop.Domain.Customers.Users
             Version++;
         }
 
+        public void ChangePasswordHash(string passwordHash)
+        {
+            Password = DomainGuard.Text(passwordHash, nameof(passwordHash), 512);
+            Version++;
+        }
+
         public void SetRole(List<UserRole> roles)
         {
             roles = DomainGuard.Items(roles, nameof(roles));

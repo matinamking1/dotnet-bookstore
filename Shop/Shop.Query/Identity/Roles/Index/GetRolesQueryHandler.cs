@@ -21,7 +21,7 @@ namespace Shop.Query.Identity.Roles.Index
 
         public async Task<PagedResult<RoleDto>> Handle(GetRolesQuery request, CancellationToken cancellationToken)
         {
-            _access.RequireAdministrator();
+            _access.RequireAdministrator(Shop.Domain.Identity.Roles.Enums.Permission.ManageRoles);
             return await ReadPaging.Read(RoleRead.Query(_context).OrderBy(x => x.Id), request.Page, request.Take,
                 cancellationToken);
         }

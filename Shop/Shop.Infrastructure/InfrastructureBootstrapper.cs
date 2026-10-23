@@ -1,3 +1,4 @@
+using Shop.Infrastructure.Security.Sessions;
 using Shop.Domain.Catalog.Authors.Repository;
 using Shop.Infrastructure.Persistent.Ef.Catalog.Authors;
 using Common.Application.Files;
@@ -58,8 +59,10 @@ namespace Shop.Infrastructure
             services.TryAddSingleton<TimeProvider>(TimeProvider.System);
             services.AddSingleton(fileStorageOptions);
             services.AddScoped<IFileStorage, LocalFileStorage>();
+            services.AddScoped<IFileOwnershipStore, FileOwnershipStore>();
             services.AddSingleton<IFileContentValidator, ImageContentValidator>();
             services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
+            services.AddScoped<IAccessSessionService, AccessSessionService>();
             services.AddSingleton(checkoutPolicy);
 
             services.AddDbContext<ShopContext>(options => options.UseSqlServer(connectionString));

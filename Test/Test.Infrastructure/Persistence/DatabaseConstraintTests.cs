@@ -25,15 +25,27 @@ namespace Test.Infrastructure.Persistence
         [MemberData(nameof(ForeignKeys))]
         public async Task Every_physical_foreign_key_rejects_an_orphan_row(string schema, string table, string[] columns, string name)
         {
+            //Arrange
             await using var session = await _database.OpenSession();
             await FinancialGraph.Create(session, _database);
+            if (schema == "security")
+            {
+                var sessionId = Guid.NewGuid();
+                await session.Context.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO [security].[AccessSessions] ([Id],[UserId],[UserVersion],[AccessHash],[RefreshHash],[AccessExpiresAt],[RefreshExpiresAt],[Version]) VALUES ({sessionId},{_database.UserId},0,{new string('A', 64)},{new string('B', 64)},SYSUTCDATETIME(),DATEADD(day,7,SYSUTCDATETIME()),1)");
+                await session.Context.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO [security].[UsedRefreshTokens] ([Hash],[SessionId]) VALUES ({new string('C', 64)},{sessionId})");
+                await session.Context.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO [security].[OwnedUploads] ([Area],[FileName],[UserId],[CreatedAt]) VALUES ('listing-images','test.jpg',{_database.UserId},SYSUTCDATETIME())");
+            }
             var assignments = string.Join(",", columns.Select(column => "[" + column + "]=@missing"));
             // Identifiers come from trusted EF metadata; the attempted key is a SQL parameter.
             await using var command = session.Context.Database.GetDbConnection().CreateCommand();
             command.Transaction = session.Context.Database.CurrentTransaction?.GetDbTransaction();
             command.CommandText = $"UPDATE [{schema}].[{table}] SET {assignments}";
-            command.Parameters.Add(new SqlParameter("@missing", long.MaxValue));
+            command.Parameters.Add(new SqlParameter("@missing", table == "UsedRefreshTokens" ? (object)Guid.NewGuid() : long.MaxValue));
+
+            //Acct
             var error = await Assert.ThrowsAsync<SqlException>(() => command.ExecuteNonQueryAsync());
+
+            //Assert
             Assert.Equal(547, error.Number);
             Assert.Contains(name, error.Message);
         }

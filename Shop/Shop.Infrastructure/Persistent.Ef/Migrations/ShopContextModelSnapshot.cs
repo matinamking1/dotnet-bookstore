@@ -17,7 +17,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.13")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -271,7 +271,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Banners");
+                    b.ToTable("Banners", (string)null);
                 });
 
             modelBuilder.Entity("Shop.Domain.Content.Slider", b =>
@@ -302,7 +302,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Sliders");
+                    b.ToTable("Sliders", (string)null);
                 });
 
             modelBuilder.Entity("Shop.Domain.Customers.Users.User", b =>
@@ -649,6 +649,92 @@ namespace Shop.Infrastructure.Persistent.Ef.Migrations
                     b.ToTable("Orders", "order");
                 });
 
+            modelBuilder.Entity("Shop.Infrastructure.Files.OwnedUpload", b =>
+                {
+                    b.Property<string>("Area")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("FileName")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Area", "FileName");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("OwnedUploads", "security");
+                });
+
+            modelBuilder.Entity("Shop.Infrastructure.Security.Sessions.AccessSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("AccessExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("AccessHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("RefreshExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RefreshHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("UserVersion")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccessHash")
+                        .IsUnique();
+
+                    b.HasIndex("RefreshExpiresAt");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AccessSessions", "security");
+                });
+
+            modelBuilder.Entity("Shop.Infrastructure.Security.Sessions.UsedRefreshToken", b =>
+                {
+                    b.Property<string>("Hash")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Hash");
+
+                    b.HasIndex("SessionId");
+
+                    b.ToTable("UsedRefreshTokens", "security");
+                });
+
             modelBuilder.Entity("Shop.Domain.Catalog.Books.Book", b =>
                 {
                     b.HasOne("Shop.Domain.Catalog.Categories.Category", null)
@@ -669,7 +755,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.OwnsOne("Shop.Domain.Catalog.Shared.SeoData", "SeoData", b1 =>
+                    b.OwnsOne("Shop.Domain.Catalog.Shared.ValueObject.SeoData", "SeoData", b1 =>
                         {
                             b1.Property<long>("BookId")
                                 .HasColumnType("bigint");
@@ -819,7 +905,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Migrations
                         .HasForeignKey("ParentId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.OwnsOne("Shop.Domain.Catalog.Shared.SeoData", "SeoData", b1 =>
+                    b.OwnsOne("Shop.Domain.Catalog.Shared.ValueObject.SeoData", "SeoData", b1 =>
                         {
                             b1.Property<long>("CategoryId")
                                 .HasColumnType("bigint");
@@ -1078,14 +1164,14 @@ namespace Shop.Infrastructure.Persistent.Ef.Migrations
 
                             SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<long>("Id"));
 
-                            b1.Property<DateTime>("CreatedAt")
-                                .HasColumnType("datetime2");
-
                             b1.Property<long?>("BookEditionId")
                                 .HasColumnType("bigint");
 
                             b1.Property<long>("BookId")
                                 .HasColumnType("bigint");
+
+                            b1.Property<DateTime>("CreatedAt")
+                                .HasColumnType("datetime2");
 
                             b1.Property<decimal?>("MaximumPrice")
                                 .HasPrecision(18, 2)
@@ -1234,60 +1320,6 @@ namespace Shop.Infrastructure.Persistent.Ef.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.OwnsOne("Shop.Domain.Sales.Orders.OrderAddress", "Address", b1 =>
-                        {
-                            b1.Property<long>("OrderId")
-                                .HasColumnType("bigint");
-
-                            b1.Property<long>("CityId")
-                                .HasColumnType("bigint");
-
-                            b1.Property<string>("Family")
-                                .IsRequired()
-                                .HasMaxLength(50)
-                                .HasColumnType("nvarchar(50)");
-
-                            b1.Property<string>("Name")
-                                .IsRequired()
-                                .HasMaxLength(50)
-                                .HasColumnType("nvarchar(50)");
-
-                            b1.Property<string>("NationalCode")
-                                .IsRequired()
-                                .HasMaxLength(10)
-                                .HasColumnType("nvarchar(10)");
-
-                            b1.Property<string>("PhoneNumber")
-                                .IsRequired()
-                                .HasMaxLength(11)
-                                .HasColumnType("nvarchar(11)");
-
-                            b1.Property<string>("PostalAddress")
-                                .IsRequired()
-                                .HasMaxLength(500)
-                                .HasColumnType("nvarchar(500)");
-
-                            b1.Property<string>("PostalCode")
-                                .IsRequired()
-                                .HasMaxLength(10)
-                                .HasColumnType("nvarchar(10)");
-
-                            b1.HasKey("OrderId");
-
-                            b1.HasIndex("CityId");
-
-                            b1.ToTable("OrderAddresses", "order");
-
-                            b1.HasOne("Shop.Domain.Geography.Cities.City", null)
-                                .WithMany()
-                                .HasForeignKey("CityId")
-                                .OnDelete(DeleteBehavior.Restrict)
-                                .IsRequired();
-
-                            b1.WithOwner()
-                                .HasForeignKey("OrderId");
-                        });
-
                     b.OwnsMany("Shop.Domain.Sales.Orders.OrderItem", "OrderItems", b1 =>
                         {
                             b1.Property<long>("Id")
@@ -1333,7 +1365,7 @@ namespace Shop.Infrastructure.Persistent.Ef.Migrations
                             b1.WithOwner()
                                 .HasForeignKey("OrderId");
 
-                            b1.OwnsOne("Shop.Domain.Sales.Orders.PurchasedBook", "Book", b2 =>
+                            b1.OwnsOne("Shop.Domain.Sales.Orders.ValueObject.PurchasedBook", "Book", b2 =>
                                 {
                                     b2.Property<long>("OrderItemId")
                                         .HasColumnType("bigint");
@@ -1493,6 +1525,60 @@ namespace Shop.Infrastructure.Persistent.Ef.Migrations
                                 .HasForeignKey("OrderId");
                         });
 
+                    b.OwnsOne("Shop.Domain.Sales.Orders.ValueObject.OrderAddress", "Address", b1 =>
+                        {
+                            b1.Property<long>("OrderId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<long>("CityId")
+                                .HasColumnType("bigint");
+
+                            b1.Property<string>("Family")
+                                .IsRequired()
+                                .HasMaxLength(50)
+                                .HasColumnType("nvarchar(50)");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasMaxLength(50)
+                                .HasColumnType("nvarchar(50)");
+
+                            b1.Property<string>("NationalCode")
+                                .IsRequired()
+                                .HasMaxLength(10)
+                                .HasColumnType("nvarchar(10)");
+
+                            b1.Property<string>("PhoneNumber")
+                                .IsRequired()
+                                .HasMaxLength(11)
+                                .HasColumnType("nvarchar(11)");
+
+                            b1.Property<string>("PostalAddress")
+                                .IsRequired()
+                                .HasMaxLength(500)
+                                .HasColumnType("nvarchar(500)");
+
+                            b1.Property<string>("PostalCode")
+                                .IsRequired()
+                                .HasMaxLength(10)
+                                .HasColumnType("nvarchar(10)");
+
+                            b1.HasKey("OrderId");
+
+                            b1.HasIndex("CityId");
+
+                            b1.ToTable("OrderAddresses", "order");
+
+                            b1.HasOne("Shop.Domain.Geography.Cities.City", null)
+                                .WithMany()
+                                .HasForeignKey("CityId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired();
+
+                            b1.WithOwner()
+                                .HasForeignKey("OrderId");
+                        });
+
                     b.OwnsOne("Shop.Domain.Sales.Orders.ValueObject.ShippingMethod", "ShippingMethod", b1 =>
                         {
                             b1.Property<long>("OrderId")
@@ -1524,6 +1610,33 @@ namespace Shop.Infrastructure.Persistent.Ef.Migrations
                     b.Navigation("Shipments");
 
                     b.Navigation("ShippingMethod");
+                });
+
+            modelBuilder.Entity("Shop.Infrastructure.Files.OwnedUpload", b =>
+                {
+                    b.HasOne("Shop.Domain.Customers.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Shop.Infrastructure.Security.Sessions.AccessSession", b =>
+                {
+                    b.HasOne("Shop.Domain.Customers.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Shop.Infrastructure.Security.Sessions.UsedRefreshToken", b =>
+                {
+                    b.HasOne("Shop.Infrastructure.Security.Sessions.AccessSession", null)
+                        .WithMany()
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Shop.Domain.Catalog.Categories.Category", b =>

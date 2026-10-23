@@ -22,7 +22,7 @@ namespace Shop.Query.Sales.Orders.Show
         public async Task<OrderDto?> Handle(GetOrderByIdQuery request, CancellationToken cancellationToken)
         {
             QueryInput.Id(request.OrderId);
-            _access.RequireUser(request.UserId);
+            _access.RequireUser(request.UserId, Shop.Domain.Identity.Roles.Enums.Permission.ManageOrders);
             cancellationToken.ThrowIfCancellationRequested();
             var order = await _context.Orders.AsNoTracking().AsSplitQuery()
                 .SingleOrDefaultAsync(x => x.Id == request.OrderId && x.UserId == request.UserId, cancellationToken);

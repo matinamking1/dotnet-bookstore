@@ -22,7 +22,7 @@ namespace Shop.Query.Identity.Roles.Show
 
         public async Task<RoleDto?> Handle(GetRoleByIdQuery request, CancellationToken cancellationToken)
         {
-            _access.RequireAdministrator();
+            _access.RequireAdministrator(Shop.Domain.Identity.Roles.Enums.Permission.ManageRoles);
             QueryInput.Id(request.RoleId);
             cancellationToken.ThrowIfCancellationRequested();
             var sql = $"""

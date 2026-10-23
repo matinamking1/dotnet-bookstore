@@ -2,6 +2,27 @@ namespace Shop.Infrastructure.Persistence
 {
     public static class DatabaseTables
     {
+        public static class OwnedUploads
+        {
+            public const string Schema = "security";
+            public const string Name = "OwnedUploads";
+            public static string QualifiedName => $"[{Schema}].[{Name}]";
+        }
+
+        public static class AccessSessions
+        {
+            public const string Schema = "security";
+            public const string Name = "AccessSessions";
+            public static string QualifiedName => $"[{Schema}].[{Name}]";
+        }
+
+        public static class UsedRefreshTokens
+        {
+            public const string Schema = "security";
+            public const string Name = "UsedRefreshTokens";
+            public static string QualifiedName => $"[{Schema}].[{Name}]";
+        }
+
         public static class Addresses
         {
             public const string Schema = "user";

@@ -923,7 +923,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261016021932_InitialBookstore', N'10.0.12');
+    VALUES (N'20261016021932_InitialBookstore', N'10.0.13');
 END;
 
 COMMIT;
@@ -1069,7 +1069,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261016081348_CompleteDomainRelationships', N'10.0.12');
+    VALUES (N'20261016081348_CompleteDomainRelationships', N'10.0.13');
 END;
 
 COMMIT;
@@ -1170,7 +1170,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261017105104_IntroduceAuthorAggregate', N'10.0.12');
+    VALUES (N'20261017105104_IntroduceAuthorAggregate', N'10.0.13');
 END;
 
 COMMIT;
@@ -1239,7 +1239,116 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261020120000_UseLongWishlistItemIdentity', N'10.0.12');
+    VALUES (N'20261020120000_UseLongWishlistItemIdentity', N'10.0.13');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261023141038_AddAccessSessionsAndOwnedUploads'
+)
+BEGIN
+    IF SCHEMA_ID(N'security') IS NULL EXEC(N'CREATE SCHEMA [security];');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261023141038_AddAccessSessionsAndOwnedUploads'
+)
+BEGIN
+    CREATE TABLE [security].[AccessSessions] (
+        [Id] uniqueidentifier NOT NULL,
+        [UserId] bigint NOT NULL,
+        [UserVersion] bigint NOT NULL,
+        [AccessHash] nvarchar(64) NOT NULL,
+        [RefreshHash] nvarchar(64) NOT NULL,
+        [AccessExpiresAt] datetime2 NOT NULL,
+        [RefreshExpiresAt] datetime2 NOT NULL,
+        [RevokedAt] datetime2 NULL,
+        [Version] bigint NOT NULL,
+        CONSTRAINT [PK_AccessSessions] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_AccessSessions_Users_UserId] FOREIGN KEY ([UserId]) REFERENCES [user].[Users] ([Id]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261023141038_AddAccessSessionsAndOwnedUploads'
+)
+BEGIN
+    CREATE TABLE [security].[OwnedUploads] (
+        [FileName] nvarchar(120) NOT NULL,
+        [Area] nvarchar(50) NOT NULL,
+        [UserId] bigint NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_OwnedUploads] PRIMARY KEY ([Area], [FileName]),
+        CONSTRAINT [FK_OwnedUploads_Users_UserId] FOREIGN KEY ([UserId]) REFERENCES [user].[Users] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261023141038_AddAccessSessionsAndOwnedUploads'
+)
+BEGIN
+    CREATE TABLE [security].[UsedRefreshTokens] (
+        [Hash] nvarchar(64) NOT NULL,
+        [SessionId] uniqueidentifier NOT NULL,
+        CONSTRAINT [PK_UsedRefreshTokens] PRIMARY KEY ([Hash]),
+        CONSTRAINT [FK_UsedRefreshTokens_AccessSessions_SessionId] FOREIGN KEY ([SessionId]) REFERENCES [security].[AccessSessions] ([Id]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261023141038_AddAccessSessionsAndOwnedUploads'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_AccessSessions_AccessHash] ON [security].[AccessSessions] ([AccessHash]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261023141038_AddAccessSessionsAndOwnedUploads'
+)
+BEGIN
+    CREATE INDEX [IX_AccessSessions_RefreshExpiresAt] ON [security].[AccessSessions] ([RefreshExpiresAt]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261023141038_AddAccessSessionsAndOwnedUploads'
+)
+BEGIN
+    CREATE INDEX [IX_AccessSessions_UserId] ON [security].[AccessSessions] ([UserId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261023141038_AddAccessSessionsAndOwnedUploads'
+)
+BEGIN
+    CREATE INDEX [IX_OwnedUploads_UserId] ON [security].[OwnedUploads] ([UserId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261023141038_AddAccessSessionsAndOwnedUploads'
+)
+BEGIN
+    CREATE INDEX [IX_UsedRefreshTokens_SessionId] ON [security].[UsedRefreshTokens] ([SessionId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261023141038_AddAccessSessionsAndOwnedUploads'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261023141038_AddAccessSessionsAndOwnedUploads', N'10.0.13');
 END;
 
 COMMIT;

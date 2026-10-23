@@ -29,6 +29,7 @@ namespace Shop.Infrastructure.Files
                 ["book-gallery"] = "wwwroot/images/products/gallery",
                 ["banners"] = "wwwroot/images/banners",
                 ["sliders"] = "wwwroot/images/sliders",
+                ["listing-images"] = "wwwroot/images/listings",
                 ["avatars"] = "wwwroot/images/users"
             });
     }

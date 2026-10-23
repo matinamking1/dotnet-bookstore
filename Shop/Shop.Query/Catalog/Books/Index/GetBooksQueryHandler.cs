@@ -21,7 +21,7 @@ namespace Shop.Query.Catalog.Books.Index
         public async Task<PagedResult<BookSummaryDto>> Handle(GetBooksQuery request,
             CancellationToken cancellationToken)
         {
-            _access.RequireAdministrator();
+            _access.RequireAdministrator(Shop.Domain.Identity.Roles.Enums.Permission.ManageCatalog);
             QueryInput.Text(request.Text);
             cancellationToken.ThrowIfCancellationRequested();
 

@@ -19,7 +19,7 @@ namespace Shop.Query.Customers.Users.Show
 
         public Task<UserProfileDto?> Handle(GetUserProfileQuery request, CancellationToken cancellationToken)
         {
-            _access.RequireUser(request.UserId);
+            _access.RequireUser(request.UserId, Shop.Domain.Identity.Roles.Enums.Permission.ManageUsers);
             cancellationToken.ThrowIfCancellationRequested();
             return _context.Users.AsSplitQuery().Where(x => x.Id == request.UserId).Select(x => new UserProfileDto
             {

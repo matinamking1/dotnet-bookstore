@@ -72,7 +72,12 @@ namespace Test.Infrastructure.Persistence
         [InlineData("Slider")]
         public async Task Every_repository_round_trips_its_root_and_persists_only_tracked_changes(string kind)
         {
+            //Arrange
             await using var session = await _database.OpenSession();
+
+            //Acct
+            //Assert
+            // Check verifies persistence after each aggregate-specific change.
             switch (kind)
             {
                 case "Book":
@@ -96,10 +101,11 @@ namespace Test.Infrastructure.Persistence
                         x => { Assert.Equal("Updated publisher", x.Publisher); Assert.Equal(200, x.PageCount); Assert.Null(x.Isbn); });
                     break;
                 case "Category":
-                    var category = new Category("Round trip", new Slug("round-trip-category"), SeoData.CreateEmpty(), session.Get<ICategoryDomainService>());
-                    category.AddChild("Nested", new Slug("nested"), SeoData.CreateEmpty(), session.Get<ICategoryDomainService>());
+                    var categorySeo = new SeoData("Title", "Description", "Keywords", true, "https://example.test/category", "{}");
+                    var category = new Category("Round trip", new Slug("round-trip-category"), categorySeo, session.Get<ICategoryDomainService>());
+                    category.AddChild("Nested", new Slug("nested"), categorySeo with { }, session.Get<ICategoryDomainService>());
                     await Check(session, session.Get<ICategoryRepository>(), category,
-                        x => x.Edit("Updated category", x.Slug, SeoData.CreateEmpty(), session.Get<ICategoryDomainService>()),
+                        x => x.Edit("Updated category", x.Slug, categorySeo with { }, session.Get<ICategoryDomainService>()),
                         x => Assert.Equal("Updated category", x.Title));
                     var hierarchy = await session.Get<ICategoryRepository>().GetTracking(category.Id);
                     Assert.NotNull(hierarchy);
