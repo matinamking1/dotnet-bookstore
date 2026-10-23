@@ -1,17 +1,18 @@
+using Shop.Query.Catalog.Categories.Children.Index;
+using Shop.Query.Catalog.Categories.Show;
+using Shop.Query.Content.Banners.Index;
+using Shop.Query.Content.Banners.Show;
+using Shop.Query.Content.Sliders.Show;
+using Shop.Query.Geography.Cities.Index;
+using Shop.Query.Geography.Cities.Show;
+using Shop.Query.Geography.States.Show;
+using Shop.Query.Identity.Roles.Show;
+using Shop.Query.Sales.Orders.Index;
+using Shop.Query.Sales.Orders.Index.Filters;
+using Shop.Query.Sales.Orders.Show;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Shop.Domain.Sales.Orders;
-using Shop.Query.Categories.GetById;
-using Shop.Query.Categories.GetByParentId;
-using Shop.Query.Categories.GetList;
-using Shop.Query.Content.Banners;
-using Shop.Query.Content.Sliders;
-using Shop.Query.Geography.Cities;
-using Shop.Query.Geography.States;
-using Shop.Query.Identity.Roles;
-using Shop.Query.Orders.DTOs.Filter;
-using Shop.Query.Orders.GetByFilter;
-using Shop.Query.Orders.GetById;
 using Test.Query.Support;
 
 namespace Test.Query.Integration
@@ -63,21 +64,31 @@ namespace Test.Query.Integration
         [InlineData("slider")]
         public async Task Every_detail_query_models_not_found_as_null(string name)
         {
+            //Arrange
             await using var session = await _database.OpenSession();
             var request = QueryCases.All(_database)[name]();
             var property = request.GetType().GetProperties().First(x => x.PropertyType == typeof(long));
             property.SetValue(request, long.MaxValue);
-            Assert.Null(await session.Get<IMediator>().Send(request));
+            //Acct
+            var actual = await session.Get<IMediator>().Send(request);
+
+            //Assert
+            Assert.Null(actual);
         }
 
         [SqlServerFact]
         public async Task Category_hierarchy_geography_content_and_role_permissions_map_their_actual_fields()
         {
+            //Arrange
             await using var session = await _database.OpenSession(); var mediator = session.Get<IMediator>();
-            var category = await mediator.Send(new GetByIdCategoryQuery { CategoryId = _database.CategoryId }); Assert.NotNull(category);
+            //Acct
+            var category = await mediator.Send(new GetCategoryByIdQuery { CategoryId = _database.CategoryId });
+
+            //Assert
+            Assert.NotNull(category);
             Assert.Equal("Root", category.Title); Assert.Equal("seed-root", category.Slug);
             Assert.Equal("Leaf", Assert.Single(Assert.Single(category.ChildCategory).SecondaryChildCategory).Title);
-            Assert.Empty(await mediator.Send(new GetByParentIdCategoryQuery { ParentId = long.MaxValue }));
+            Assert.Empty(await mediator.Send(new GetChildCategoriesQuery { ParentId = long.MaxValue }));
             var role = await mediator.Send(new GetRoleByIdQuery(_database.RoleId)); Assert.NotNull(role);
             Assert.Equal(Shop.Domain.Identity.Roles.Enums.Permission.ManageCatalog, Assert.Single(role.Permissions));
             var city = await mediator.Send(new GetCityByIdQuery(_database.CityId)); Assert.NotNull(city); Assert.Equal(_database.StateId, city.StateId);
@@ -91,10 +102,13 @@ namespace Test.Query.Integration
         [SqlServerFact]
         public async Task Empty_cart_has_zero_totals_and_nullable_profile_does_not_break_order_filters()
         {
+            //Arrange
             await using var session = await _database.OpenSession();
             var cart = new Order(_database.SecondUserId); session.Context.Add(cart); await session.Context.SaveChangesAsync(); session.Context.ChangeTracker.Clear();
             var mediator = session.Get<IMediator>();
-            var result = await mediator.Send(new GetOrderByFilterQuery(new OrderFilterParam { UserId = _database.SecondUserId }));
+            //Acct
+            var result = await mediator.Send(new GetOrdersQuery(new OrderFilterParam { UserId = _database.SecondUserId }));
+            //Assert
             var row = Assert.Single(result.Data); Assert.Equal(0, row.TotalPrice); Assert.Equal(0, row.TotalItemCount);
             Assert.Null(row.City); Assert.Null(row.State); Assert.Null(row.ShipingType);
             var detail = await mediator.Send(new GetOrderByIdQuery(cart.Id, _database.SecondUserId)); Assert.NotNull(detail);

@@ -8,7 +8,7 @@
 - ساختار فعلی را قبل از تصمیم بخوان؛ قاعده مطلوب آینده را با قابلیت پیاده‌شده اشتباه نگیر. جزئیات داده در `docs/DATABASE.md` و مدل بیزنس در `docs/DOMAIN.md` است.
 
 ## معماری و CQRS
-- پروژه فعلی net10.0 است و به `Common.Query` و `Shop.Infrastructure` ارجاع دارد؛ Handlerها فعلاً با EF و ShopContext می‌خوانند. دسترسی مستقیم Query به Context در این مخزن عمدی است.
+- پروژه فعلی net10.0 است و به `Common.Query` و `Shop.Infrastructure` ارجاع دارد؛ Handlerها با EF/ShopContext یا Dapper می‌خوانند. دسترسی مستقیم Query به Context در این مخزن عمدی است.
 - قراردادهای `IQuery<TResponse>`، `IQueryHandler<TRequest,TResponse>`، DTO و فیلتر پایه در Common.Query هستند. MediatR در `QueryBootstrapper` با اسکن assembly ثبت می‌شود.
 - Query فقط داده بخواند و DTO برگرداند؛ SaveChanges، Repository.Save، تغییر Entity، رزرو موجودی، تأیید پرداخت، برداشت Wallet، انتشار event، ارسال پیام و ایجاد/حذف فایل در مسیر Query ممنوع است.
 - درخواست دارای اثر بیزنس، Command در Application است؛ آن را با نام Query یا SELECT پوشش نده. HTTP GET نیز نباید اثر بیزنس پنهان داشته باشد.
@@ -19,9 +19,9 @@
 - نتیجه خواندن مجوز یا تضمین خرید نیست؛ Application در زمان نوشتن قیمت، موجودی، مالکیت و وضعیت فروشنده را دوباره بررسی می‌کند.
 
 ## پوشه‌بندی، فایل و نام
-- بخش‌های فعلی: `Catalog` برای جست‌وجوی عرضه کتاب، `Customers` برای تطبیق علاقه‌مندی، و پوشه‌های تاریخی `Categories`، `Comment` و `Orders` برای دسته‌بندی، نظر و سفارش هستند.
+- ساختار فعلی با حوزه‌های Domain هماهنگ است: Catalog/Authors|Books|Categories|Editions|Reviews، Content/Banners|Sliders، Customers/Users|Wallets|Wishlists، Geography/Cities|States، Identity/Roles، Marketplace/Listings|Sellers و Sales/Orders. راهنمای مسیرها و تغییر نام‌ها در docs/QUERY.md است.
 - نام تاریخی ProductOrderItem، InventoryId، ShipingType و مسیرهای قدیمی را بدون بررسی مصرف‌کننده، serialization و تست تغییر نده. تغییر نام DTO می‌تواند قرارداد بیرونی را بشکند.
-- برای بخش جدید یا بازآرایی مجاز، ساختار بخش بیزنس Domain را ادامه بده: `Catalog/Books`، `Catalog/Categories`، `Catalog/Reviews`، `Marketplace/Listings`، `Marketplace/Sellers`، `Sales/Orders` و `Customers/Users|Wallets|Wishlists` به تناسب نیاز؛ همه این پوشه‌ها فعلاً ایجاد نشده‌اند.
+- برای بخش جدید یا بازآرایی مجاز، ساختار بخش بیزنس Domain را ادامه بده: `Catalog/Books`، `Catalog/Categories`، `Catalog/Reviews`، `Marketplace/Listings`، `Marketplace/Sellers`، `Sales/Orders` و `Customers/Users|Wallets|Wishlists` به تناسب نیاز؛ namespace نیز با همین مسیر هماهنگ باشد.
 - الگوی تأییدشده برای بخش‌های جدید و بازآرایی‌های درخواستی، ساختار فعلی `Catalog/Authors` است: `Index` برای فهرست، `Show` برای جزئیات و `<RelatedResource>/Index` برای فهرست مرتبط؛ مانند `Authors/Books/Index`. عملیات مستقل مثل Search نیز پوشه همان عملیات را داشته باشد. نام پوشه عملیات نباید باعث تغییر نام روشن Query مانند GetAuthorByIdQuery شود.
 - هر Query و Handler در فایل مستقل هم‌نام نوع، داخل پوشه عملیات باشند؛ Handler پسوند QueryHandler داشته باشد و namespace با مسیر هماهنگ باشد. DTO اختصاصی در `DTOs` همان عملیات قرار گیرد؛ نمونه‌ها `Index/DTOs/AuthorSummaryDto.cs` و `Show/DTOs/AuthorDetailsDto.cs` هستند. از ایجاد DTO تکراری برای قرارداد مشترک واقعی مثل BookSummaryDto پرهیز کن.
 - Query و DTO ساده ترجیحاً record با constructor باشند؛ برای DTO خروجی صرفاً برای خاموش کردن Nullable مقدار خالی جعلی یا setter غیرضروری اضافه نکن. جزئیات پیدا‌نشدنی در Query و Handler به‌صورت nullable و فهرست صفحه‌بندی‌شده با PagedResult<TDto> مدل شوند؛ ارث‌بری از BaseDto اجباری نیست.
@@ -34,8 +34,8 @@
 - قبل از ادعای بهبود performance، تعداد فرمان SQL یا رفتار قابل اندازه‌گیری تست شود. در ReadPaging پس از count، اگر offset خارج نتایج است، Items خالی با همان count برگردد و SQL صفحه اجرا نشود؛ همه مسیرها همان helper را استفاده کنند و لغو درخواست حفظ شود.
 - برای شمارش ارتباط‌ها فقط جدول و ستون‌های لازم خوانده شوند؛ GROUP BY روی متن بلند یا DISTINCT بدون نیاز اضافه نشود. نتیجه جست‌وجوی چندنویسنده‌ای نباید عرضه را تکرار کند؛ از EXISTS/Any متناسب با SQL استفاده کن. افزایش index یا تغییر isolation بدون نیاز و شواهد انجام نشود.
 - Dapper چند SELECT را با QueryMultipleAsync و خواندن مجموعه‌ها به ترتیب نگاشت کند؛ رابطه‌ها و DTO تو‌در‌تو خودکار پر نمی‌شوند. مجموع نتیجه‌ها بدون حاصل‌ضرب collectionها خوانده شود، نام‌های رزروشده escape شوند و منابع آزاد شوند. یک batch چند SELECT به‌تنهایی تضمین snapshot تراکنشی نیست؛ در نیاز سازگاری هم‌زمان سیاست مشخص و تست جدا لازم است.
-- Mapper فقط در صورت نیاز در feature مربوط بماند؛ DTO اختصاصی فروشگاه به Common.Query منتقل نشود و Shared محل انباشت نامرتبط نباشد.
-- پوشه خالی GetById سفارش، پیاده‌سازی آن قابلیت محسوب نمی‌شود. در این درخواست راهنما، پوشه‌ها یا APIهای برنامه را خودسرانه بازآرایی نکن.
+- DTO مشترک واقعی بین Index و Show در Shared/DTOs همان حوزه، helper خواندن در Shared و mapper مشترک در Shared/Mappers بماند. DTO اختصاصی در DTOs همان عملیات باشد؛ DTO فروشگاه به Common.Query منتقل نشود. Shared محل انباشت نامرتبط نیست.
+- برای عملیات تازه، پوشه خالی نساز؛ هر فایل یک نوع اصلی مستقل داشته باشد. نام‌های مصوب Query از الگوی GetCategoriesQuery، GetCategoryByIdQuery، GetChildCategoriesQuery، GetCommentsQuery، GetCommentByIdQuery و GetOrdersQuery پیروی می‌کنند.
 
 ## قرارداد DTO، null و خطا
 - Entity یا graph دامنه خروجی عمومی نباشد؛ فقط ستون‌های لازم را به DTO تصویر کن. نوعی با setter عمومی در DTO مجوز mutation Domain ایجاد نمی‌کند.
@@ -100,7 +100,7 @@
 
 ## تست اجباری هر بخش
 - هر Query/Handler تازه یا تغییرکرده، هر Mapper، Filter، محاسبه قیمت/موجودی و قرارداد صفحه‌بندی باید تست رفتار مرتبط در `Test/Test.Query` داشته باشد. feature بدون تست تکمیل‌شده محسوب نمی‌شود.
-- `Test.Query` فعلاً پروژه xUnit با collector دارد، اما source تست و ProjectReference به Query ندارد؛ هنگام شروع پیاده‌سازی تست، reference لازم اضافه شود. صرف ساخته شدن پروژه یا اجرای بدون تست پوشش محسوب نمی‌شود.
+- Test.Query دارای تست‌های Common، امنیت/dispatch، نگاشت و SQL است و به Shop.Query و برای fixtureهای یکپارچه به Application ارجاع دارد؛ اجرای بدون تست پوشش محسوب نمی‌شود.
 - چند تست یکپارچه Query فعلاً در `Test.Domain/Persistence/SqlServerWorkflowTests.cs` هستند؛ آن‌ها را حفظ کن و پوشش کامل تمام Queryها یا تست موجود در Test.Query فرض نکن.
 - پوشه تست با feature هماهنگ باشد؛ مانند `Catalog/Books/SearchBooksQueryTests` و `Customers/Wishlists/GetWishlistMatchesQueryTests`. تست قراردادهای Common.Query در `Test.Query/Common` قرار گیرد.
 - تست واحد برای mapping خالص، null، فیلتر و محاسبات مناسب است. برای SQL، ترجمه EF، JOIN، collation، rounding، aggregate و pagination از SQL Server واقعی موقت استفاده کن؛ mock DbSet، LINQ-to-Objects و EF InMemory این موارد را اثبات نمی‌کنند.

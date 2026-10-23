@@ -1,3 +1,6 @@
+using Shop.Query.Catalog.Editions.Show;
+using Shop.Query.Marketplace.Listings.Books.Index;
+using Shop.Query.Marketplace.Listings.Show;
 using Shop.Query.Catalog.Books.Index.Search;
 using Shop.Domain.Shared.ValueObject;
 using Shop.Domain.Catalog.Authors;
@@ -9,8 +12,6 @@ using Shop.Domain.Marketplace.Listings;
 using Shop.Domain.Marketplace.Sellers.Enums;
 using Shop.Query.Catalog;
 using Shop.Query.Catalog.Books;
-using Shop.Query.Catalog.Editions;
-using Shop.Query.Marketplace.Listings;
 using Test.Query.Support;
 using Shop.Domain.Marketplace.Listings.Enums;
 using Shop.Query.Catalog.Books.Show;
@@ -40,6 +41,7 @@ namespace Test.Query.Integration
         [InlineData("text", "'; DROP TABLE Books;--", 0)]
         public async Task Search_filters_are_executed_in_sql_and_count_matches_the_filtered_offers(string filter, string value, int expected)
         {
+            //Arrange
             await using var session = await _database.OpenSession();
             var query = new SearchBooksQuery();
             query = filter switch
@@ -49,7 +51,9 @@ namespace Test.Query.Integration
                 "isbn" => query with { Isbn = value }, "condition" => query with { Condition = value == "good" ? BookCondition.Good : BookCondition.New },
                 _ => query with { MaximumPrice = value == "equal" ? 12345.67m : 12345.66m }
             };
+            //Acct
             var result = await session.Get<IMediator>().Send(query);
+            //Assert
             Assert.Equal(expected, result.TotalCount); Assert.Equal(expected, result.Items.Count);
             Assert.Equal(1, await session.Context.Books.CountAsync());
             Assert.Empty(session.Context.ChangeTracker.Entries());
@@ -63,6 +67,7 @@ namespace Test.Query.Integration
         [InlineData("expired", 1)]
         public async Task Public_offers_respect_seller_status_stock_and_reservation_expiry(string scenario, int expected)
         {
+            //Arrange
             await using var session = await _database.OpenSession();
             var listing = await session.Context.Listings.AsTracking().SingleAsync();
             if (scenario == "inactive") listing.Deactivate();
@@ -72,7 +77,9 @@ namespace Test.Query.Integration
             if (scenario == "rejected-seller")
                 (await session.Context.Sellers.AsTracking().SingleAsync()).ChangeStatus(SellerStatus.Rejected);
             await session.Context.SaveChangesAsync(); session.Context.ChangeTracker.Clear();
+            //Acct
             var result = await session.Get<IMediator>().Send(new SearchBooksQuery());
+            //Assert
             Assert.Equal(expected, result.TotalCount);
             if (expected > 0) Assert.Equal(3, Assert.Single(result.Items).AvailableCount);
             Assert.Empty(session.Context.ChangeTracker.Entries());
@@ -81,6 +88,7 @@ namespace Test.Query.Integration
         [SqlServerFact]
         public async Task Tied_prices_have_stable_pages_and_multiple_matching_authors_do_not_duplicate_offers()
         {
+            //Arrange
             await using var session = await _database.OpenSession();
             var book = await session.Context.Books.AsTracking().SingleAsync();
             var another = new Author(session.Get<IAuthorDomainService>(), "Another Author", new Slug("another-author"));
@@ -94,8 +102,10 @@ namespace Test.Query.Integration
             }
             await session.Context.SaveChangesAsync(); session.Context.ChangeTracker.Clear();
             var mediator = session.Get<IMediator>();
+            //Acct
             var first = await mediator.Send(new SearchBooksQuery(Author: "Author", Page: 1, Take: 2));
             var second = await mediator.Send(new SearchBooksQuery(Author: "Author", Page: 2, Take: 2));
+            //Assert
             Assert.Equal(3, first.TotalCount); Assert.Equal(3, second.TotalCount);
             Assert.Equal(2, first.Items.Count); Assert.Single(second.Items);
             Assert.Empty(first.Items.Select(x => x.ListingId).Intersect(second.Items.Select(x => x.ListingId)));
@@ -108,13 +118,16 @@ namespace Test.Query.Integration
         [SqlServerFact]
         public async Task Sql_rounding_matches_domain_half_unit_rule_and_combined_filters()
         {
+            //Arrange
             await using var session = await _database.OpenSession();
             var listing = await session.Context.Listings.AsTracking().SingleAsync();
             listing.Edit(3, 1.05m, 50, BookCondition.Good, "Used", "actual.jpg", SqlTestDatabase.Now);
             var expected = listing.SalePrice;
             await session.Context.SaveChangesAsync(); session.Context.ChangeTracker.Clear();
+            //Acct
             var result = await session.Get<IMediator>().Send(new SearchBooksQuery(Text: "Seed", Author: "Author", Publisher: "Publisher",
                 Translator: "Translator", Isbn: "0-306-40615-2", Condition: BookCondition.Good, MaximumPrice: 0.53m));
+            //Assert
             Assert.Equal(0.53m, expected); Assert.Equal(expected, Assert.Single(result.Items).Price);
             Assert.Empty((await session.Get<IMediator>().Send(new SearchBooksQuery(MaximumPrice: 0.52m))).Items);
         }
@@ -122,8 +135,13 @@ namespace Test.Query.Integration
         [SqlServerFact]
         public async Task Details_include_owned_content_and_missing_records_are_nullable()
         {
+            //Arrange
             await using var session = await _database.OpenSession(); var mediator = session.Get<IMediator>();
-            var book = await mediator.Send(new GetBookByIdQuery(_database.BookId)); Assert.NotNull(book);
+            //Acct
+            var book = await mediator.Send(new GetBookByIdQuery(_database.BookId));
+
+            //Assert
+            Assert.NotNull(book);
             Assert.Equal("Author", Assert.Single(book.Authors).Name); Assert.Equal("gallery.jpg", Assert.Single(book.Images).ImageName);
             Assert.Equal("Persian", Assert.Single(book.Specifications).Value); Assert.NotNull(book.SeoData);
             Assert.Null(await mediator.Send(new GetBookByIdQuery(long.MaxValue)));

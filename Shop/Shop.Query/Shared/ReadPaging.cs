@@ -5,7 +5,8 @@ namespace Shop.Query.Shared
 {
     internal static class ReadPaging
     {
-        public static async Task<PagedResult<T>> Read<T>(IQueryable<T> ordered, int page, int take, CancellationToken token)
+        public static async Task<PagedResult<T>> Read<T>(IQueryable<T> ordered, int page, int take,
+            CancellationToken token)
         {
             var skip = PageRequest.CalculateOffset(page, take);
             token.ThrowIfCancellationRequested();

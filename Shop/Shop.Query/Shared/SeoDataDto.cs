@@ -1,4 +1,3 @@
-using Shop.Domain.Catalog.Shared;
 using Shop.Domain.Catalog.Shared.ValueObject;
 
 namespace Shop.Query.Shared
@@ -11,6 +10,7 @@ namespace Shop.Query.Shared
         public bool IndexPage { get; set; }
         public string Canonical { get; set; } = string.Empty;
         public string Schema { get; set; } = string.Empty;
+
         internal static SeoDataDto From(SeoData value) => new()
         {
             MetaTitle = value.MetaTitle, MetaDescription = value.MetaDescription, MetaKeyWords = value.MetaKeyWords,
