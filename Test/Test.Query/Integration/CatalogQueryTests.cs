@@ -1,3 +1,4 @@
+using Shop.Query.Catalog.Books.Index.Search;
 using Shop.Domain.Shared.ValueObject;
 using Shop.Domain.Catalog.Authors;
 using Shop.Domain.Catalog.Authors.Services;
@@ -12,6 +13,7 @@ using Shop.Query.Catalog.Editions;
 using Shop.Query.Marketplace.Listings;
 using Test.Query.Support;
 using Shop.Domain.Marketplace.Listings.Enums;
+using Shop.Query.Catalog.Books.Show;
 
 namespace Test.Query.Integration
 {

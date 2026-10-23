@@ -2,6 +2,7 @@ using Common.Query;
 using Common.Query.Pagination;
 using Shop.Infrastructure.Persistent.Ef;
 using Shop.Query.Catalog.Books;
+using Shop.Query.Catalog.Books.Index.DTOs;
 using Shop.Query.Shared;
 
 namespace Shop.Query.Catalog.Authors.Books.Index

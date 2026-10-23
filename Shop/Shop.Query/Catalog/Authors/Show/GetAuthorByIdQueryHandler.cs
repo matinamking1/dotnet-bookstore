@@ -22,16 +22,11 @@ namespace Shop.Query.Catalog.Authors.Show
                              a.Name,
                              a.Slug,
                              a.Biography,
-                             COUNT(ba.BookId) AS BookCount
+                             (SELECT COUNT(*)
+                              FROM {DatabaseTables.BookAuthors.QualifiedName} AS ba
+                              WHERE ba.AuthorId = a.Id) AS BookCount
                          FROM {DatabaseTables.Authors.QualifiedName} AS a
-                         LEFT JOIN {DatabaseTables.BookAuthors.QualifiedName} AS ba
-                             ON ba.AuthorId = a.Id
-                         WHERE a.Id = @AuthorId
-                         GROUP BY
-                             a.Id,
-                             a.Name,
-                             a.Slug,
-                             a.Biography;
+                         WHERE a.Id = @AuthorId;
                          """;
 
             var command = new CommandDefinition(

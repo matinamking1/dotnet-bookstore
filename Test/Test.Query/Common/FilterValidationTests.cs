@@ -1,3 +1,4 @@
+using Shop.Query.Catalog.Books.Index.Search;
 using Shop.Domain.Sales.Orders.Policies;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;

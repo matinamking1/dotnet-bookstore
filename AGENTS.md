@@ -51,6 +51,7 @@
 - DomainEvent فعلاً قرارداد و collection دارد؛ انتشار خودکار و outbox پیاده نشده‌اند و نباید موجود فرض شوند.
 
 ## CQRS و هماهنگی use case
+- برای توسعه Query، ساختار فعلی Catalog/Authors و Catalog/Books مرجع است: Index، Show، عملیات مرتبط به‌صورت تو‌در‌تو، Query/Handler مستقل و DTOs کنار عملیات. جزئیات در Shop/Shop.Query/AGENTS.md ثبت شده‌اند؛ این نام‌گذاری عملیات خواندن را به پوشه‌بندی Domain یا Commandها تحمیل نکن. قواعد عملکرد با تست SQL و شمارش فرمان تأیید شوند، نه با فرض سریع‌تر بودن EF یا Dapper.
 - پوشه‌های Application با بخش‌های کسب‌وکار Domain هماهنگ‌اند؛ راهنمای اختصاصی در Shop/Shop.Application/AGENTS.md و جزئیات در docs/APPLICATION.md است.
 - Commandها در Application با IBaseCommand/IBaseCommandHandler و OperationResult باشند؛ Handler هماهنگی می‌کند و invariant در Domain می‌ماند.
 - ورودی‌ها با FluentValidation بررسی شوند؛ اعتبارسنجی Handler/Validator جایگزین Guard دامنه نیست. ثبت‌ها در ApplicationBootstrapper و QueryBootstrapper بررسی شوند.

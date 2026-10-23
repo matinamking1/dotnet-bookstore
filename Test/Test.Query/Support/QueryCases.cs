@@ -1,9 +1,14 @@
+using Shop.Query.Catalog.Books.Index.Search;
+using Shop.Query.Catalog.Authors.Books.Index;
+using Shop.Query.Catalog.Authors.Index;
 using Shop.Query.Catalog.Authors.Show;
 using Shop.Query.Catalog.Authors;
 using Common.Query;
 using MediatR;
 using Shop.Query.Catalog;
 using Shop.Query.Catalog.Books;
+using Shop.Query.Catalog.Books.Index;
+using Shop.Query.Catalog.Books.Show;
 using Shop.Query.Catalog.Editions;
 using Shop.Query.Categories.GetById;
 using Shop.Query.Categories.GetByParentId;

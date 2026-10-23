@@ -1,3 +1,5 @@
+using Shop.Query.Catalog.Authors.Books.Index;
+using Shop.Query.Catalog.Authors.Index;
 using Shop.Query.Catalog.Authors.Show;
 using Shop.Domain.Shared.ValueObject;
 using MediatR;
@@ -7,6 +9,7 @@ using Shop.Domain.Catalog.Authors.Services;
 using Shop.Domain.Catalog.Books.Repository;
 using Shop.Query.Catalog.Authors;
 using Shop.Query.Catalog.Books;
+using Shop.Query.Catalog.Books.Show;
 using Test.Query.Support;
 
 namespace Test.Query.Integration
