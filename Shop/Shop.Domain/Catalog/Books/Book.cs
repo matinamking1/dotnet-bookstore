@@ -38,11 +38,15 @@ namespace Shop.Domain.Catalog.Books
             long categoryId, long subCategoryId, long secondarySubCategoryId, Slug slug, SeoData seoData)
         {
             var validSlug = DomainGuard.Required(slug, nameof(slug));
+
             if (domainService.SlugIsExist(validSlug))
                 throw new SlugIsDuplicateDomainException("اسلاگ تکراری است");
+
             if (!domainService.CategoryHierarchyIsValid(categoryId, subCategoryId, secondarySubCategoryId))
                 throw new InvalidDomainException("مسیر دسته‌بندی نامعتبر است");
+
             SetDetails(title, description, categoryId, subCategoryId, secondarySubCategoryId, seoData);
+
             ImageName = DomainGuard.Text(imageName, nameof(ImageName), 110);
             Slug = validSlug;
         }
@@ -51,11 +55,15 @@ namespace Shop.Domain.Catalog.Books
             long categoryId, long subCategoryId, long secondarySubCategoryId, Slug slug, SeoData seoData)
         {
             var validSlug = DomainGuard.Required(slug, nameof(slug));
+
             if (validSlug != Slug && domainService.SlugIsExist(validSlug))
                 throw new SlugIsDuplicateDomainException("اسلاگ تکراری است");
+
             if (!domainService.CategoryHierarchyIsValid(categoryId, subCategoryId, secondarySubCategoryId))
                 throw new InvalidDomainException("مسیر دسته‌بندی نامعتبر است");
+
             SetDetails(title, description, categoryId, subCategoryId, secondarySubCategoryId, seoData);
+
             Slug = validSlug;
         }
 
@@ -64,12 +72,15 @@ namespace Shop.Domain.Catalog.Books
         {
             var validTitle = DomainGuard.Text(title, nameof(Title), 200);
             var validDescription = DomainGuard.Text(description, nameof(Description), 20000);
+
             DomainGuard.Id(categoryId, nameof(CategoryId));
             DomainGuard.Id(subCategoryId, nameof(SubCategoryId));
             DomainGuard.Id(secondarySubCategoryId, nameof(SecondarySubCategoryId));
+            DomainGuard.Required(seoData, nameof(seoData));
+
             if (new[] { categoryId, subCategoryId, secondarySubCategoryId }.Distinct().Count() != 3)
                 throw new InvalidDomainException("سطوح دسته‌بندی باید متفاوت باشند");
-            DomainGuard.Required(seoData, nameof(seoData));
+
             Title = validTitle;
             Description = validDescription;
             CategoryId = categoryId;
@@ -81,10 +92,14 @@ namespace Shop.Domain.Catalog.Books
         public void SetAuthors(IEnumerable<long> authorIds)
         {
             if (authorIds == null) throw new NullOrEmptyDomainException("شناسه نویسندگان نباید null باشد");
+
             var ids = authorIds.ToList();
+
             if (ids.Count == 0 || ids.Any(x => x <= 0) || ids.Distinct().Count() != ids.Count)
                 throw new InvalidDomainException("حداقل یک شناسه نویسنده معتبر و بدون تکرار لازم است");
+
             _authors.RemoveAll(link => !ids.Contains(link.AuthorId));
+
             foreach (var id in ids.Where(id => _authors.All(link => link.AuthorId != id)))
                 _authors.Add(new BookAuthor(Id, id));
         }
@@ -95,10 +110,13 @@ namespace Shop.Domain.Catalog.Books
         public void AddImage(BookImage image)
         {
             DomainGuard.Required(image, nameof(image));
+
             if (_images.Any(x => x.ImageName == image.ImageName || x.Sequence == image.Sequence))
                 throw new InvalidDomainException("تصویر یا ترتیب تکراری است");
+
             if (image.BookId != 0 && image.BookId != Id)
                 throw new InvalidDomainException("تصویر متعلق به کتاب دیگری است");
+
             _images.Add(new BookImage(image.ImageName, image.Sequence) { BookId = Id });
         }
 
@@ -106,19 +124,25 @@ namespace Shop.Domain.Catalog.Books
         {
             var image = _images.FirstOrDefault(x => x.Id == id)
                         ?? throw new InvalidDomainException("تصویر وجود ندارد");
+
             _images.Remove(image);
+
             return image.ImageName;
         }
 
         public void SetSpecification(List<BookSpecification> specifications)
         {
             specifications = DomainGuard.Items(specifications, nameof(specifications));
+
             if (specifications.Select(x => x.Key).Distinct(StringComparer.OrdinalIgnoreCase).Count() !=
                 specifications.Count)
                 throw new InvalidDomainException("کلید مشخصات تکراری است");
+
             if (specifications.Any(x => x.BookId != 0 && x.BookId != Id))
                 throw new InvalidDomainException("مشخصات متعلق به کتاب دیگری است");
+
             var copy = specifications.Select(x => new BookSpecification(x.Key, x.Value) { BookId = Id }).ToList();
+
             _specifications = copy;
         }
     }

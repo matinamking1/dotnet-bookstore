@@ -38,10 +38,14 @@ namespace Shop.Domain.Catalog.Authors
         {
             var validName = DomainGuard.Text(name, nameof(Name), 200);
             var validSlug = DomainGuard.Required(slug, nameof(slug));
-            var validBiography = biography == null ? null : DomainGuard.Text(biography, nameof(Biography), 20000);
+
             DomainGuard.Required(service, nameof(service));
+
+            var validBiography = biography == null ? null : DomainGuard.Text(biography, nameof(Biography), 20000);
+
             if (service.SlugIsInUse(validSlug, Id))
                 throw new SlugIsDuplicateDomainException("اسلاگ نویسنده تکراری است");
+
             Name = validName;
             Slug = validSlug;
             Biography = validBiography;

@@ -15,9 +15,12 @@ namespace Shop.Domain.Shared.ValueObject
         private Slug(string? value, bool normalize)
         {
             Validate(value, normalize);
+
             var result = normalize ? value.ToSlug() : value;
+
             if (result.Length == 0)
                 throw new InvalidSlugDomainException();
+
             Value = result;
         }
 
@@ -27,8 +30,10 @@ namespace Shop.Domain.Shared.ValueObject
         {
             if (string.IsNullOrWhiteSpace(value))
                 throw new SlugRequiredDomainException();
+
             if ((normalize ? value.Trim().Length : value.Length) > MaximumLength)
                 throw new SlugTooLongDomainException(MaximumLength);
+
             if (value.Any(char.IsControl))
                 throw new InvalidSlugDomainException();
         }

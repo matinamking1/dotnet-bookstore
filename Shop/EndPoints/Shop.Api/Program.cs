@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Http.Timeouts;
-using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.FileProviders;
 using Shop.Api.Security;
@@ -42,6 +41,7 @@ builder.Services.AddControllers().AddControllersAsServices().AddJsonOptions(opti
     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
 });
 builder.Services.AddOpenApi();
+builder.Services.AddSwaggerGen();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddHttpContextAccessor();
@@ -72,17 +72,19 @@ builder.Services.AddRateLimiter(options =>
             new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromHours(1), QueueLimit = 0 }));
 });
 builder.Services.AddRequestTimeouts(options => options.DefaultPolicy = new RequestTimeoutPolicy
-{ Timeout = TimeSpan.FromSeconds(30), TimeoutStatusCode = 504 });
+    { Timeout = TimeSpan.FromSeconds(30), TimeoutStatusCode = 504 });
 var origins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
 if (origins.Any(origin => !Uri.TryCreate(origin, UriKind.Absolute, out var uri) || uri.Scheme != "https" ||
-    uri.UserInfo.Length != 0 || origin != uri.GetLeftPart(UriPartial.Authority)))
+                          uri.UserInfo.Length != 0 || origin != uri.GetLeftPart(UriPartial.Authority)))
     throw new InvalidOperationException("CORS origins must be explicit HTTPS origins.");
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
 {
-    if (origins.Length > 0) policy.WithOrigins(origins).WithMethods("GET", "POST", "PUT", "PATCH", "DELETE")
-        .WithHeaders("Authorization", "Content-Type");
+    if (origins.Length > 0)
+        policy.WithOrigins(origins).WithMethods("GET", "POST", "PUT", "PATCH", "DELETE")
+            .WithHeaders("Authorization", "Content-Type");
 }));
-var trustedProxies = builder.Configuration.GetSection("ReverseProxy:KnownProxies").Get<string[]>() ?? Array.Empty<string>();
+var trustedProxies = builder.Configuration.GetSection("ReverseProxy:KnownProxies").Get<string[]>() ??
+                     Array.Empty<string>();
 if (trustedProxies.Any(value => !IPAddress.TryParse(value, out _)))
     throw new InvalidOperationException("Reverse proxy addresses must be explicit IP addresses.");
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
@@ -94,9 +96,9 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     foreach (var address in trustedProxies) options.KnownProxies.Add(IPAddress.Parse(address));
 });
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
+                       ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
 var shippingCost = builder.Configuration.GetValue<decimal?>("Checkout:PerSellerShippingCost")
-    ?? throw new InvalidOperationException("Checkout:PerSellerShippingCost (IRR) is required.");
+                   ?? throw new InvalidOperationException("Checkout:PerSellerShippingCost (IRR) is required.");
 var reservationMinutes = builder.Configuration.GetValue<int?>("Checkout:ReservationMinutes") ?? 15;
 builder.Services.RegisterShopDependency(connectionString,
     new CheckoutPolicy(new ShippingMethod("Post", shippingCost), TimeSpan.FromMinutes(reservationMinutes)),
@@ -104,8 +106,10 @@ builder.Services.RegisterShopDependency(connectionString,
 builder.Services.AddScoped<IOrderPaymentVerifier, UnconfiguredPaymentVerifier>();
 
 var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? throw new InvalidOperationException("Jwt:Issuer is required.");
-var jwtAudience = builder.Configuration["Jwt:Audience"] ?? throw new InvalidOperationException("Jwt:Audience is required.");
-var jwtPrivateKey = builder.Configuration["Jwt:PrivateKeyPem"] ?? throw new InvalidOperationException("Jwt:PrivateKeyPem is required in the secret store.");
+var jwtAudience = builder.Configuration["Jwt:Audience"] ??
+                  throw new InvalidOperationException("Jwt:Audience is required.");
+var jwtPrivateKey = builder.Configuration["Jwt:PrivateKeyPem"] ??
+                    throw new InvalidOperationException("Jwt:PrivateKeyPem is required in the secret store.");
 builder.Services.AddSingleton(new JwtAccessTokenOptions(jwtIssuer, jwtAudience, jwtPrivateKey));
 
 var app = builder.Build();
@@ -118,7 +122,13 @@ app.Use(async (context, next) =>
 {
     context.Response.Headers.XContentTypeOptions = "nosniff";
     context.Response.Headers["Referrer-Policy"] = "no-referrer";
-    context.Response.Headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'";
+    //context.Response.Headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'";
+    var isSwaggerUi = app.Environment.IsDevelopment()
+                      && context.Request.Path.StartsWithSegments("/swagger");
+
+    context.Response.Headers["Content-Security-Policy"] = isSwaggerUi
+        ? "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'"
+        : "default-src 'none'; frame-ancestors 'none'";
     context.Response.Headers.CacheControl = "no-store";
     if (!context.Request.IsHttps)
     {
@@ -126,8 +136,16 @@ app.Use(async (context, next) =>
         await context.Response.WriteAsJsonAsync(new { error = "HTTPS is required." });
         return;
     }
+
     await next();
 });
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
 app.UseRouting();
 app.UseCors();
 app.UseRequestTimeouts();
@@ -156,4 +174,6 @@ if (app.Environment.IsDevelopment()) app.MapOpenApi().RequireAuthorization("Mana
 app.MapControllers();
 app.Run();
 
-public partial class Program { }
+public partial class Program
+{
+}

@@ -12,7 +12,9 @@ namespace Shop.Domain.Catalog.Books
         public BookImage(string imageName, int sequence)
         {
             ImageName = DomainGuard.Text(imageName, nameof(ImageName), 100);
+
             if (sequence < 0) throw new InvalidDomainException("ترتیب تصویر نامعتبر است");
+
             Sequence = sequence;
         }
     }
